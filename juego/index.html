@@ -6,7 +6,7 @@
 <!-- artifact:start -->
 <title>Sueño No Encontrado</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Un juego incremental de teclas, bugs, café y pasto: programa, pon a tus IAs a trabajar y sal a tocar pasto.">
+<meta name="description" content="Un juego incremental de teclas, bugs, IAs y pasto: programa, pon a tus IAs a trabajar, mina CuackCoins y sal a tocar pasto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&family=VT323&display=swap">
@@ -22,6 +22,7 @@
   --bad:#ff5263;
   --cool:#7fd4ff;
   --grass:#8ee06a;
+  --coin:#f5b942;
   --kw:#ff9be0;
   --fn:#a6e3c4;
   --com:#6f6c78;
@@ -49,7 +50,7 @@ button{font:inherit;color:inherit}
 @media (min-width:960px){
   #app{
     height:100%;
-    grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr) minmax(330px,1.1fr);
+    grid-template-columns:minmax(0,1.5fr) minmax(200px,1fr) minmax(330px,1.1fr);
     grid-template-rows:auto clamp(130px,28vh,300px) minmax(210px,1fr) auto auto;
     grid-template-areas:"hud hud hud" "scene scene shop" "monitor agents shop" "actions actions shop" "dialog dialog dialog";
   }
@@ -65,7 +66,7 @@ button{font:inherit;color:inherit}
 .stat .v{font-family:var(--f-code);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:var(--w,0)}
 .stat.main .v{color:var(--hi);font-size:32px}
 .stat.bad .v{color:var(--bad)}
-.stat.xp .v{color:var(--grass)}
+.stat.coin .v{color:var(--coin)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .mini{font-family:var(--f-display);font-size:8px;background:none;border:2px solid var(--faint);padding:7px 8px;cursor:pointer;color:var(--dim)}
 .mini:hover{color:var(--fg);border-color:var(--fg)}
@@ -136,7 +137,7 @@ button{font:inherit;color:inherit}
 @media (max-width:959px){.ag-list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 .pane{border:2px solid var(--bezel);background:#05070a;min-width:0}
 .pane-h{display:flex;gap:6px;align-items:center;padding:3px 6px;border-bottom:2px solid var(--bezel);font-family:var(--f-code);font-size:16px;line-height:1.1}
-.pane-h .dot{width:7px;height:7px;flex:none}
+.pico{width:15px;height:18px;flex:none;image-rendering:pixelated}
 .pane-h .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pane-h .prt{color:var(--cool);flex:none}
 .pane-b{margin:0;padding:4px 6px;height:72px;font-family:var(--f-code);font-size:15px;line-height:16px;white-space:pre;overflow:hidden;color:#c9c5bb}
@@ -154,7 +155,7 @@ button{font:inherit;color:inherit}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font-family:var(--f-display);font-size:10px;letter-spacing:.04em;text-transform:uppercase;background:#000;border:3px solid var(--fg);padding:11px 12px;cursor:pointer;line-height:1.3}
 .btn small{font-size:inherit;color:var(--hi);margin-left:4px}
-.btn .cn{color:var(--dim);margin-left:4px}
+.btn .cn{color:var(--dim);margin-left:6px}
 .btn:hover:not(:disabled){color:var(--hi);border-color:var(--hi)}
 .btn:disabled{color:var(--dim);border-color:var(--faint);cursor:not-allowed}
 .btn:disabled small{color:var(--dim)}
@@ -162,6 +163,8 @@ button{font:inherit;color:inherit}
 .bugbtn.alert small{color:var(--bad)}
 .bugbtn.pulse{animation:pulse .5s steps(2) 3}
 .sleepbtn.alert{border-color:var(--cool);color:var(--cool);animation:breathe 1.6s steps(2) infinite}
+.coinbtn:not(:disabled){border-color:var(--coin);color:var(--coin)}
+.grassbtn:not(:disabled){border-color:var(--grass);color:var(--grass)}
 .tap{display:none}
 @media (hover:none){
   .tap{display:inline-block}
@@ -185,6 +188,9 @@ button{font:inherit;color:inherit}
 .slist{padding:12px;display:grid;gap:8px;align-content:start;min-height:0;flex:1}
 @media (min-width:960px){.slist{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--fg) #000}}
 .item{display:grid;gap:5px;width:100%;text-align:left;background:transparent;border:2px solid var(--faint);padding:10px 12px;cursor:pointer;color:var(--dim)}
+.item.has-ico{grid-template-columns:30px minmax(0,1fr);column-gap:12px;align-items:start}
+.item .ico{width:30px;height:36px;image-rendering:pixelated;margin-top:2px}
+.item .ib{display:grid;gap:5px;min-width:0}
 .item .r1,.item .r2{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .item .nm{font-family:var(--f-display);font-size:10px;line-height:1.5;min-width:0}
 .item .cnt{font-family:var(--f-code);font-size:24px;line-height:1;flex:none}
@@ -217,6 +223,7 @@ button{font:inherit;color:inherit}
 .psec:last-child{border-bottom:0;padding-bottom:0}
 .ph{font-family:var(--f-display);font-size:9px;color:var(--hi);letter-spacing:.06em;line-height:1.6}
 .psec.green .ph{color:var(--grass)}
+.psec.gold .ph{color:var(--coin)}
 .pd{margin:0;font-size:16px;line-height:1.35;color:#c9c5bb}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:2px solid var(--faint);padding:8px 10px}
 .prow .pt{font-size:17px;color:var(--fg)}
@@ -226,8 +233,35 @@ button{font:inherit;color:inherit}
 .prow.done{border-color:var(--grass)}
 .prow.done .pv{color:var(--grass)}
 .prow.done .pbar i{background:var(--grass)}
-.pgain{font-family:var(--f-code);font-size:19px;color:var(--cool);line-height:1.2}
-.grassbtn:not(:disabled){border-color:var(--grass);color:var(--grass)}
+.pgain{font-family:var(--f-code);font-size:19px;color:var(--coin);line-height:1.2}
+
+/* ---------- Árbol de desbloqueos ---------- */
+.box.wide{width:min(1000px,100%)}
+.tree-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.coins-big{font-family:var(--f-code);font-size:30px;color:var(--coin);line-height:1}
+.tree-scroll{overflow-x:auto;padding-bottom:6px}
+.tree{min-width:780px;display:grid;gap:0;justify-items:center}
+.troot{border:3px solid var(--coin);color:var(--coin);font-family:var(--f-display);font-size:9px;padding:9px 12px;letter-spacing:.06em}
+.tstem{width:3px;height:16px;background:var(--coin)}
+.tcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;border-top:3px solid var(--coin);padding-top:0}
+.tcol{display:grid;justify-items:stretch;align-content:start}
+.tbranch{justify-self:center;font-family:var(--f-display);font-size:8px;color:var(--dim);padding:14px 0 10px;letter-spacing:.08em;position:relative}
+.tbranch::before{content:"";position:absolute;left:50%;top:0;width:3px;height:12px;background:var(--coin);transform:translateX(-50%)}
+.tlink{justify-self:center;width:3px;height:16px;background:var(--faint)}
+.tlink.on{background:var(--coin)}
+.tnode{display:grid;gap:4px;text-align:left;background:#000;border:2px solid var(--faint);padding:9px 10px;cursor:pointer;color:var(--dim);min-width:0}
+.tnode .tn-n{font-family:var(--f-display);font-size:8px;line-height:1.6;color:inherit}
+.tnode .tn-l{font-family:var(--f-code);font-size:18px;line-height:1}
+.tnode .tn-d{font-size:15px;line-height:1.3}
+.tnode .tn-c{font-family:var(--f-code);font-size:18px;line-height:1}
+.tnode.avail{border-color:var(--fg);color:var(--fg)}
+.tnode.avail .tn-c{color:var(--coin)}
+.tnode.afford{border-color:var(--coin)}
+.tnode.afford:hover{background:#1a1406}
+.tnode.owned .tn-l{color:var(--coin)}
+.tnode.maxed{border-color:var(--coin);border-style:solid;color:var(--fg);cursor:default}
+.tnode.locked{border-style:dashed;cursor:not-allowed}
+.tnode.locked .tn-c{color:var(--bad)}
 
 /* ---------- Sueño: viñeta y párpados ---------- */
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.88) 100%);transition:opacity .8s}
@@ -294,6 +328,7 @@ button{font:inherit;color:inherit}
 .m-eyebrow{font-family:var(--f-display);font-size:9px;color:var(--dim);letter-spacing:.08em}
 .m-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(15px,3.6vw,22px);line-height:1.6;color:var(--hi);text-wrap:balance}
 .m-title.green{color:var(--grass)}
+.m-title.red{color:var(--bad)}
 .m-txt{margin:0;font-size:20px;line-height:1.45}
 .m-fx{margin:0;font-family:var(--f-code);font-size:20px;color:var(--cool)}
 .m-btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -302,8 +337,22 @@ button{font:inherit;color:inherit}
 .end-stats dt{font-family:var(--f-display);font-size:7px;color:var(--dim);letter-spacing:.08em;margin-bottom:6px}
 .end-stats dd{margin:0;font-family:var(--f-code);font-size:28px;line-height:1}
 #grassCv{width:100%;max-width:min(100%, calc(34vh * 16 / 9));aspect-ratio:16/9;image-rendering:pixelated;border:4px solid var(--fg);display:block;margin:0 auto}
-.go-line{opacity:0;animation:fadein .5s forwards}
-.go-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(26px,7vw,46px);color:var(--bad);text-align:center;letter-spacing:.06em}
+
+/* ---------- Minijuego: el laberinto de la pesadilla ---------- */
+.mgbox{border-color:var(--bad);width:min(560px,100%);justify-items:center;gap:12px}
+.mg-top{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;font-family:var(--f-display);font-size:8px;color:var(--bad);letter-spacing:.08em}
+.mg-top span:last-child{font-family:var(--f-code);font-size:20px;color:var(--fg);letter-spacing:0}
+.mg-txt{margin:0;font-size:19px;line-height:1.4;width:100%;min-height:2.8em}
+#mgCv{width:100%;max-width:min(100%, calc(52vh * 19 / 13));aspect-ratio:19/13;image-rendering:pixelated;border:3px solid #3a0d18;display:block;touch-action:none}
+.dpad{display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:6px}
+.dpad button{background:#000;border:3px solid var(--fg);font-family:var(--f-display);font-size:14px;cursor:pointer;touch-action:manipulation}
+.dpad [data-d="up"]{grid-column:2;grid-row:1}
+.dpad [data-d="left"]{grid-column:1;grid-row:2}
+.dpad [data-d="down"]{grid-column:2;grid-row:2}
+.dpad [data-d="right"]{grid-column:3;grid-row:2}
+@media (hover:none){.dpad{display:grid}}
+.mg-keys{margin:0;font-family:var(--f-display);font-size:7px;color:var(--dim);letter-spacing:.06em}
+@media (hover:none){.mg-keys{display:none}}
 
 .shake{animation:shake .3s steps(3)}
 @keyframes blink{50%{opacity:0}}
@@ -313,10 +362,8 @@ button{font:inherit;color:inherit}
 @keyframes shake{0%{transform:translate(0,0)}33%{transform:translate(-3px,1px)}66%{transform:translate(3px,-1px)}100%{transform:translate(0,0)}}
 @keyframes hurt{0%{transform:translate(0,0);border-color:var(--bad)}25%{transform:translate(-6px,0)}50%{transform:translate(6px,0);border-color:var(--bad)}100%{transform:translate(0,0)}}
 @keyframes float{50%{transform:translateY(-6px)}}
-@keyframes fadein{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .go-line{opacity:1}
 }
 </style>
 </head>
@@ -330,7 +377,7 @@ button{font:inherit;color:inherit}
       <div class="stat"><span class="k">POR TECLA</span><span class="v" id="hPk" style="--w:5ch">1</span></div>
       <div class="stat" id="hBugsWrap"><span class="k">BUGS</span><span class="v" id="hBugs" style="--w:9ch">0</span></div>
       <div class="stat wide"><span class="k">DIA</span><span class="v" id="hDay" style="--w:12ch">1 · 9:00 AM</span></div>
-      <div class="stat xp" id="hExpWrap" hidden><span class="k">EXPERIENCIA</span><span class="v" id="hExp" style="--w:9ch">0</span></div>
+      <div class="stat coin" id="hCoinWrap" hidden><span class="k">CUACKCOINS</span><span class="v" id="hCoin" style="--w:6ch">0</span></div>
     </div>
     <div class="opts">
       <button class="mini" id="sndBtn" type="button">SONIDO: SI</button>
@@ -371,7 +418,7 @@ button{font:inherit;color:inherit}
       <div class="ebar" id="ebar"><div class="efill" id="enFill"></div></div>
     </div>
     <div class="btns">
-      <button class="btn" id="cofBtn" type="button">CAFE <small id="cofCost">25</small><span class="cn" id="cofCnt">0/3</span></button>
+      <button class="btn" id="cofBtn" type="button" hidden>CAFE <small id="cofCost">25</small><span class="cn" id="cofCnt">0/1</span></button>
       <button class="btn sleepbtn" id="slpBtn" type="button">DORMIR</button>
       <button class="btn bugbtn" id="dbgBtn" type="button">DEBUGUEAR <small id="dbgCnt">0</small></button>
       <button class="btn tap" id="kbBtn" type="button">TECLADO</button>
@@ -398,7 +445,7 @@ button{font:inherit;color:inherit}
   <div class="box">
     <div class="t404">404</div>
     <h2 class="ttl">SUEÑO NO ENCONTRADO</h2>
-    <p class="tsub">Un incremental de teclas, bugs, café y pasto.</p>
+    <p class="tsub">Un incremental de teclas, bugs, IAs y pasto.</p>
     <button class="btn" id="startBtn" type="button">EMPEZAR</button>
     <p class="tfoot">CLIC O CUALQUIER TECLA</p>
   </div>
@@ -413,6 +460,23 @@ button{font:inherit;color:inherit}
       <button class="opt" id="askNo" type="button">NO</button>
     </div>
     <p class="ask-hint">FLECHAS PARA ELEGIR · ENTER PARA CONFIRMAR</p>
+  </div>
+</div>
+
+<!-- Minijuego de la pesadilla -->
+<div class="ov black" id="mgOv" hidden>
+  <div class="box mgbox">
+    <div class="mg-top"><span>PESADILLA</span><span id="mgInfo">Z 0/0 · VIDAS 2</span></div>
+    <p class="mg-txt" id="mgTxt"></p>
+    <canvas id="mgCv" width="152" height="104" aria-label="Laberinto de la pesadilla"></canvas>
+    <div class="dpad" id="dpad">
+      <button type="button" data-d="up" aria-label="Arriba">^</button>
+      <button type="button" data-d="left" aria-label="Izquierda">&lt;</button>
+      <button type="button" data-d="down" aria-label="Abajo">v</button>
+      <button type="button" data-d="right" aria-label="Derecha">&gt;</button>
+    </div>
+    <p class="mg-keys">FLECHAS O WASD PARA MOVERTE</p>
+    <button class="btn" id="mgGo" type="button">EMPEZAR [ENTER]</button>
   </div>
 </div>
 
@@ -451,7 +515,7 @@ button{font:inherit;color:inherit}
   </div>
 </div>
 
-<!-- Modal genérico: zonas, pasto, rebirth, game over, borrar -->
+<!-- Modal genérico: zonas, árbol, pasto, rebirth, repetir día, borrar -->
 <div class="ov" id="modal" hidden>
   <div class="box" id="modalBox"></div>
 </div>
@@ -467,43 +531,33 @@ const touch = matchMedia('(hover: none)').matches;
 const MAXBUGS = 15;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-/* =====================================================================
-   DATOS DEL JUEGO
+/* ==SIM:START== ========================================================
+   DATOS Y FÓRMULAS DEL JUEGO (el simulador de balance usa este bloque tal cual)
    ===================================================================== */
 
 const ZONES = [
   { name: 'Tu cuarto', desc: 'Cama sin hacer, tres tazas sucias y una fecha de entrega.', mult: 1, cost: 0, bugs: 0 },
-  { name: 'Cafetería con WiFi', desc: 'El WiFi es lento y el café es caro, pero hay enchufes.', mult: 1.5, cost: 400, bugs: 2 },
-  { name: 'Coworking hipster', desc: 'Kombucha de grifo y gente haciendo networking.', mult: 2, cost: 6000, bugs: 8 },
-  { name: 'Startup en un garage', desc: 'Tu socio dice que es "como Uber, pero para patos".', mult: 3, cost: 9e4, bugs: 25 },
-  { name: 'Rascacielos Tech', desc: 'Piso 42. Hay tobogán y nadie sonríe.', mult: 5, cost: 1.5e6, bugs: 55 },
-  { name: 'Tu propio Data Center', desc: 'Hace frío, hay mucho ruido y es perfecto.', mult: 8, cost: 3e7, bugs: 110 },
-  { name: 'La Nube', desc: 'Subiste tan alto que llegaste a la nube. Literal. Desde aquí se ve el pasto, muy lejos.', mult: 12, cost: 5e9, bugs: 200 },
+  { name: 'Cafetería con WiFi', desc: 'El WiFi es lento y el café es caro, pero hay enchufes.', mult: 1.5, cost: 2000, bugs: 3 },
+  { name: 'Coworking hipster', desc: 'Kombucha de grifo y gente haciendo networking.', mult: 2, cost: 60000, bugs: 12 },
+  { name: 'Startup en un garage', desc: 'Tu socio dice que es "como Uber, pero para patos".', mult: 2.5, cost: 3e6, bugs: 35 },
+  { name: 'Rascacielos Tech', desc: 'Piso 42. Hay tobogán y nadie sonríe.', mult: 3, cost: 3e8, bugs: 80 },
+  { name: 'Tu propio Data Center', desc: 'Hace frío, hay mucho ruido y es perfecto.', mult: 4, cost: 5e10, bugs: 160 },
+  { name: 'La Nube', desc: 'Subiste tan alto que llegaste a la nube. Literal. Desde aquí se ve el pasto, muy lejos.', mult: 5, cost: 1e13, bugs: 300 },
 ];
 
-const ZONE_LINES = [
-  '',
-  '* Empacaste la laptop, el patito y tres tazas sucias. El barista ya se sabe tu nombre. Lo escribe mal.',
-  '* Bienvenido al coworking. Alguien hace una videollamada en altavoz y nadie dice nada.',
-  '* El garage huele a aceite y a sueños. Tu socio ya imprimió tarjetas que dicen "CEO".',
-  '* Piso 42. Te dieron un gafete, una sudadera y una planta que no vas a regar.',
-  '* Compraste un data center. Uno entero. Tu mamá pregunta si eso es un trabajo de verdad.',
-  '* Llegaste a La Nube. Desde aquí arriba se ve el pasto. Está lejísimos. Aquí se desbloquea tu Clon digital.',
-];
-
-// Agentes: cada uno tiene un trabajo específico. rate = líneas/s, bug = bugs por minuto por unidad.
+// Agentes: cada uno es un guiño a una IA y tiene un trabajo específico. rate = líneas/s, bug = bugs/min por unidad.
 const GENS = [
-  { id: 'autocomplete', name: 'Autocompletado', desc: 'Escribe por delante de ti en tu pantalla (el texto gris).', cost: 15, rate: 0.3, zone: 0, bug: 0, col: '#a6e3c4' },
-  { id: 'junior', name: 'Agente IA junior', desc: 'Escribe código solo. También inventa librerías y bugs.', cost: 150, rate: 2.5, zone: 1, bug: 0.25, col: '#e6e6ee' },
-  { id: 'correo', name: 'Agente de correo', desc: 'Contesta tus correos con "Saludos cordiales".', cost: 600, rate: 4, zone: 1, bug: 0, col: '#7fd38f' },
-  { id: 'revisor', name: 'Bot revisor', desc: 'Aplasta un bug cada 25 s. No escribe código.', cost: 2500, rate: 0, zone: 2, bug: 0, growth: 1.35, col: '#7fd4ff' },
-  { id: 'senior', name: 'Agente IA senior', desc: 'Escribe código con tests. Casi nunca falla.', cost: 2000, rate: 16, zone: 2, bug: 0.05, col: '#5a8fd8' },
-  { id: 'avatar', name: 'Avatar de reuniones', desc: 'Va a tus videollamadas y asiente con la cabeza.', cost: 25000, rate: 60, zone: 3, bug: 0, col: '#f0a050' },
-  { id: 'swarm', name: 'Enjambre de agentes', desc: 'Cien agentes en un chat grupal. Mucho código, mucho caos.', cost: 3e4, rate: 110, zone: 3, bug: 0.2, col: '#9a6ad8' },
-  { id: 'devops', name: 'Agente DevOps', desc: 'Hace deploy por ti. Hasta los viernes a las 5 PM.', cost: 4e5, rate: 700, zone: 4, bug: 0.05, col: '#ff7a5a' },
-  { id: 'gpu', name: 'Granja de GPUs', desc: 'Entrena modelos y calienta medio barrio.', cost: 5e5, rate: 900, zone: 4, bug: 0, col: '#9aa3b5' },
-  { id: 'datacenter', name: 'Data Center', desc: 'Mantiene todo prendido. Todo el tiempo.', cost: 8e6, rate: 7500, zone: 5, bug: 0.08, col: '#4dd4ff' },
-  { id: 'clon', name: 'Clon digital', desc: 'Habla con tu jefe y con tu mamá por ti.', cost: 2e8, rate: 7e4, zone: 6, bug: 0, col: '#ffd447' },
+  { id: 'autocomplete', name: 'Copiloto', desc: 'Autocompleta en tu pantalla (el texto gris). Lleva gorra de piloto aunque nunca ha volado.', cost: 25, rate: 0.25, zone: 0, bug: 0, col: '#bfe6ff' },
+  { id: 'junior', name: 'Chatito', desc: 'Responde "¡Claro que sí!" a todo. Escribe rápido e inventa librerías (genera bugs).', cost: 300, rate: 2, zone: 1, bug: 0.3, col: '#f2f2f7' },
+  { id: 'correo', name: 'Géminis', desc: 'Gemelos que contestan tus correos. Cada correo sale en dos versiones.', cost: 1500, rate: 5, zone: 1, bug: 0, col: '#5aa7ff' },
+  { id: 'revisor', name: 'Grokcito', desc: 'Revisa tu código con lentes oscuros y sarcasmo. Aplasta un bug cada 25 s.', cost: 8000, rate: 0, zone: 2, bug: 0, growth: 1.35, col: '#ffd447' },
+  { id: 'senior', name: 'Claudio', desc: 'Escribe código con tests y te pregunta si estás seguro. Dos veces.', cost: 6000, rate: 15, zone: 2, bug: 0.05, col: '#d9774a' },
+  { id: 'avatar', name: 'Llama de reuniones', desc: 'Una llama con corbata que va a tus videollamadas y asiente.', cost: 1.2e5, rate: 70, zone: 3, bug: 0, col: '#e8dcc0' },
+  { id: 'swarm', name: 'Enjambre', desc: 'Cien mini agentes en un chat grupal. Mucho código, mucho caos.', cost: 2e5, rate: 120, zone: 3, bug: 0.2, col: '#9a6ad8' },
+  { id: 'devops', name: 'Ballena Profunda', desc: 'Hace deploy desde las profundidades. Hasta los viernes a las 5 PM.', cost: 6e6, rate: 900, zone: 4, bug: 0.05, col: '#3d6fb0' },
+  { id: 'gpu', name: 'Granja de GPUs', desc: 'Entrena modelos y calienta medio barrio.', cost: 1e7, rate: 1300, zone: 4, bug: 0, col: '#9aa3b5' },
+  { id: 'datacenter', name: 'Data Center', desc: 'Mantiene todo prendido. Todo el tiempo.', cost: 3e8, rate: 13000, zone: 5, bug: 0.08, col: '#4dd4ff' },
+  { id: 'clon', name: 'Clon digital', desc: 'Habla con tu jefe y con tu mamá por ti.', cost: 1e10, rate: 1.5e5, zone: 6, bug: 0, col: '#d9a62e' },
 ];
 const GEN = Object.fromEntries(GENS.map((g) => [g.id, g]));
 
@@ -519,34 +573,169 @@ const PLAN = [
 const PLAN_OF = Object.fromEntries(PLAN.map((p) => [p.gen, p]));
 
 const UPS = [
-  { id: 'teclado', name: 'Teclado mecánico', zone: 0, max: 10, cost: (l) => 20 * Math.pow(3, l), desc: '+1 línea y +1 carácter por tecla. Clac clac.' },
-  { id: 'silla', name: 'Silla ergonómica', zone: 0, max: 10, cost: (l) => 40 * Math.pow(2.6, l), desc: '+60 de energía máxima. Tu espalda te lo agradece.' },
-  { id: 'lentes', name: 'Lentes anti luz azul', zone: 0, max: 5, cost: (l) => 150 * Math.pow(4, l), desc: 'Cada tecla te cansa 12% menos.' },
-  { id: 'audifonos', name: 'Audífonos con cancelación', zone: 1, max: 1, cost: () => 600, desc: '-35% de bugs al teclear. Ya no escuchas tus errores.' },
-  { id: 'cafetera', name: 'Cafetera italiana', zone: 1, max: 3, cost: (l) => 500 * Math.pow(5, l), desc: 'Cada café restaura 50% más.' },
-  { id: 'colchon', name: 'Colchón viscoelástico', zone: 1, max: 3, cost: (l) => 800 * Math.pow(6, l), desc: 'Duermes 25% más rápido.' },
-  { id: 'ram', name: 'Descargar más RAM', zone: 2, max: 8, cost: (l) => 3000 * Math.pow(5, l), desc: (l) => 'Tienes ' + (8 * Math.pow(2, l)) + ' GB. x1.5 a toda la producción.' },
-  { id: 'monitor', name: 'Monitor extra', zone: 2, max: 3, cost: (l) => 5000 * Math.pow(12, l), desc: 'x2 líneas por tecla. Más pantallas, más productividad (eso dicen).' },
-  { id: 'linter', name: 'Linter estricto', zone: 2, max: 1, cost: () => 12000, desc: '-40% de bugs. También te juzga.' },
-  { id: 'dado', name: 'Dado de la suerte', zone: 2, max: 2, cost: (l) => 8000 * Math.pow(10, l), desc: '+1 a tu tirada de dado de cada mañana.' },
-  { id: 'tests', name: 'Tests unitarios', zone: 3, max: 1, cost: () => 150000, desc: 'Cada bug te frena la mitad.' },
-  { id: 'termo', name: 'Termo infinito', zone: 3, max: 1, cost: () => 250000, desc: 'Un café más al día y sube de precio más lento.' },
-  { id: 'inversion', name: 'Ronda de inversión', zone: 3, max: 1, cost: () => 400000, desc: 'x2 a todo. Te pagaron por decir "IA" en una reunión.' },
-  { id: 'teclado2', name: 'Teclado con IA', zone: 4, max: 1, cost: () => 3e6, desc: 'x3 líneas por tecla. Termina tus frases por ti.' },
-  { id: 'sinergia', name: 'Agentes que se hablan', zone: 4, max: 1, cost: () => 6e6, desc: 'x2 a todos los agentes. Ahora hacen reuniones.' },
-  { id: 'refri', name: 'Enfriamiento líquido', zone: 5, max: 1, cost: () => 2.5e8, desc: 'x3 a toda la producción. Los servidores en jacuzzi.' },
+  { id: 'teclado', name: 'Teclado mecánico', zone: 0, max: 10, cost: (l) => 30 * Math.pow(3.4, l), desc: '+1 línea y +1 carácter por tecla. Clac clac.' },
+  { id: 'silla', name: 'Silla ergonómica', zone: 0, max: 10, cost: (l) => 60 * Math.pow(3, l), desc: '+50 de energía máxima. Tu espalda te lo agradece.' },
+  { id: 'lentes', name: 'Lentes anti luz azul', zone: 0, max: 5, cost: (l) => 250 * Math.pow(4.5, l), desc: 'Cada tecla te cansa 10% menos.' },
+  { id: 'audifonos', name: 'Audífonos con cancelación', zone: 1, max: 1, cost: () => 2000, desc: '-35% de bugs al teclear. Ya no escuchas tus errores.' },
+  { id: 'colchon', name: 'Colchón viscoelástico', zone: 1, max: 3, cost: (l) => 2500 * Math.pow(7, l), desc: 'Duermes 20% más rápido.' },
+  { id: 'plantita', name: 'Plantita de escritorio', zone: 1, max: 1, cost: () => 4000, desc: 'x1.15 a toda la producción. No la riegas, pero vive.' },
+  { id: 'ram', name: 'Descargar más RAM', zone: 2, max: 6, cost: (l) => 15000 * Math.pow(8, l), desc: (l) => 'Tienes ' + (8 * Math.pow(2, l)) + ' GB. x1.3 a toda la producción.' },
+  { id: 'monitor', name: 'Monitor extra', zone: 2, max: 3, cost: (l) => 25000 * Math.pow(15, l), desc: 'x2 líneas por tecla. Más pantallas, más productividad (eso dicen).' },
+  { id: 'linter', name: 'Linter estricto', zone: 2, max: 1, cost: () => 60000, desc: '-40% de bugs. También te juzga.' },
+  { id: 'dado', name: 'Dado de la suerte', zone: 2, max: 2, cost: (l) => 50000 * Math.pow(12, l), desc: '+1 a tu tirada de dado de cada mañana.' },
+  { id: 'tests', name: 'Tests unitarios', zone: 3, max: 1, cost: () => 2e6, desc: 'Cada bug te frena la mitad.' },
+  { id: 'standing', name: 'Escritorio de pie', zone: 3, max: 1, cost: () => 3e6, desc: '+25% de energía máxima. Tus piernas no opinan igual.' },
+  { id: 'inversion', name: 'Ronda de inversión', zone: 3, max: 1, cost: () => 6e6, desc: 'x2 a todo. Te pagaron por decir "IA" en una reunión.' },
+  { id: 'teclado2', name: 'Teclado con IA', zone: 4, max: 1, cost: () => 1.5e8, desc: 'x3 líneas por tecla. Termina tus frases por ti.' },
+  { id: 'sinergia', name: 'Agentes que se hablan', zone: 4, max: 1, cost: () => 4e8, desc: 'x2 a todos los agentes. Ahora hacen reuniones.' },
+  { id: 'refri', name: 'Enfriamiento líquido', zone: 5, max: 1, cost: () => 2e10, desc: 'x3 a toda la producción. Los servidores en jacuzzi.' },
 ];
 
-// Habilidades permanentes (se compran con puntos que dan los rebirths).
-const PERKS = [
-  { id: 'memoria', name: 'Memoria muscular', desc: 'Empiezas cada partida con Teclado mecánico Nv.3.', cost: 1 },
-  { id: 'autopato', name: 'Autocompletado de fábrica', desc: 'Empiezas cada partida con 10 Autocompletados.', cost: 1 },
-  { id: 'termo', name: 'Termo heredado', desc: 'El café cuesta la mitad y puedes tomar uno más al día.', cost: 2 },
-  { id: 'piedra', name: 'Duermes como piedra', desc: 'Dormir tarda la mitad.', cost: 2 },
-  { id: 'contactos', name: 'Contactos', desc: 'Empiezas cada partida en la Cafetería con WiFi.', cost: 3 },
-  { id: 'ojo', name: 'Ojo de debugger', desc: 'Aplastar bugs da el triple de líneas.', cost: 3 },
-  { id: 'suerte', name: 'Nacido con suerte', desc: '+1 a todas tus tiradas de dado.', cost: 4 },
-  { id: 'jefe', name: 'Jefe comprensivo', desc: 'Todos los agentes producen x2.', cost: 6 },
+// Árbol de desbloqueos: se compra con CuackCoins. Cada nodo pide el anterior a cierto nivel.
+const BRANCHES = [
+  { id: 'cafe', name: 'CAFE' },
+  { id: 'sueno', name: 'DESCANSO' },
+  { id: 'codigo', name: 'CODIGO' },
+  { id: 'ias', name: 'IAS' },
+];
+const TREE = [
+  { id: 'cafetera', br: 'cafe', name: 'Cafetera', max: 3, cost: [1, 3, 6], desc: 'Desbloquea el café. Cada nivel: +1 taza al día.' },
+  { id: 'barista', br: 'cafe', name: 'Barista robot', max: 1, cost: [5], req: [['cafetera', 2]], desc: 'El café cuesta la mitad.' },
+  { id: 'espresso', br: 'cafe', name: 'Espresso doble', max: 2, cost: [6, 12], req: [['barista', 1]], desc: 'Cada café restaura +40% más por nivel.' },
+  { id: 'especialidad', br: 'cafe', name: 'Café de especialidad', max: 1, cost: [20], req: [['espresso', 2]], desc: '+1 taza al día y el café ya no te quita energía mañana.' },
+  { id: 'almohada', br: 'sueno', name: 'Almohada de plumas', max: 3, cost: [1, 2, 4], desc: 'Dormir tarda 20% menos por nivel.' },
+  { id: 'lucido', br: 'sueno', name: 'Sueño lúcido', max: 2, cost: [4, 10], req: [['almohada', 2]], desc: '+1 a tu dado de la mañana por nivel.' },
+  { id: 'cortinas', br: 'sueno', name: 'Cortinas blackout', max: 2, cost: [6, 12], req: [['lucido', 1]], desc: '+15% de energía máxima por nivel.' },
+  { id: 'despertador', br: 'sueno', name: 'Despertador amable', max: 1, cost: [20], req: [['cortinas', 2]], desc: 'Si el dado sale 1 o 2, se vuelve a tirar.' },
+  { id: 'memoria', br: 'codigo', name: 'Memoria muscular', max: 3, cost: [1, 2, 4], desc: 'Empiezas cada partida con el Teclado mecánico a este nivel.' },
+  { id: 'snippets', br: 'codigo', name: 'Snippets', max: 3, cost: [2, 5, 10], req: [['memoria', 1]], desc: '+50% líneas por tecla por nivel.' },
+  { id: 'ojo', br: 'codigo', name: 'Ojo de debugger', max: 1, cost: [8], req: [['snippets', 2]], desc: 'Aplastar bugs da el triple de líneas.' },
+  { id: 'flow', br: 'codigo', name: 'Flow state', max: 1, cost: [18], req: [['ojo', 1], ['memoria', 3]], desc: 'Con más de la mitad de energía no tecleas bugs.' },
+  { id: 'copiloto', br: 'ias', name: 'Copiloto de fábrica', max: 2, cost: [1, 3], desc: 'Empiezas cada partida con 5 Copilotos (Nv.2: 15).' },
+  { id: 'contactos', br: 'ias', name: 'Contactos', max: 2, cost: [3, 10], req: [['copiloto', 1]], desc: 'Empiezas en la Cafetería (Nv.2: en el Coworking).' },
+  { id: 'prompt', br: 'ias', name: 'Prompt engineering', max: 3, cost: [5, 10, 20], req: [['contactos', 1]], desc: '+50% a todos los agentes por nivel.' },
+  { id: 'sindicato', br: 'ias', name: 'Sindicato de IAs', max: 1, cost: [30], req: [['prompt', 3]], desc: 'Tus agentes ya no generan bugs. A cambio exigen café.' },
+];
+const TNODE = Object.fromEntries(TREE.map((t) => [t.id, t]));
+
+function freshMeta() {
+  return { coins: 0, minted: 0, tree: {}, grass: 0, rebirths: 0, nightmares: 0,
+    life: { keys: 0, squashed: 0, coffees: 0, lines: 0, days: 0 } };
+}
+function fresh() {
+  return {
+    v: 3, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
+    day: 1, coffeesToday: 0, coffees: 0, debt: 0, zone: 0,
+    gens: Object.fromEntries(GENS.map((g) => [g.id, 0])),
+    ups: Object.fromEntries(UPS.map((u) => [u.id, 0])),
+    bugs: [], squashed: 0, bugSeq: 0, commits: 0,
+    code: { file: 0, pos: 0, run: 0, done: false, msg: '', bonus: 0 },
+    flags: {}, roll: 3, sound: true, last: Date.now(), started: Date.now(),
+    tab: 'gens', amt: 1,
+    desvelo: false, pes: 0, dKeys: 0, askPes: 70, pesSaid: 0,
+    snap: '',
+    meta: freshMeta(),
+  };
+}
+
+const up = (id) => S.ups[id] || 0;
+const tl = (id) => (S.meta.tree && S.meta.tree[id]) || 0;
+function coinBonus() { return 0.2 * Math.pow(S.meta.minted, 0.8); }
+function metaMult() { return (1 + coinBonus()) * (1 + S.meta.grass); }
+function bugPenalty() { return Math.max(0.25, Math.pow(up('tests') ? 0.96 : 0.92, S.bugs.length)); }
+function globalMult() {
+  let m = ZONES[S.zone].mult * Math.pow(1.3, up('ram')) * metaMult();
+  if (up('plantita')) m *= 1.15;
+  if (up('inversion')) m *= 2;
+  if (up('refri')) m *= 3;
+  return m * bugPenalty();
+}
+function rateMult() {
+  let m = globalMult() * (1 + 0.5 * tl('prompt'));
+  if (up('sinergia')) m *= 2;
+  if (S.roll === 6) m *= 1.5;
+  return m;
+}
+function locPerKey() {
+  let b = (1 + up('teclado')) * Math.pow(2, up('monitor')) * (1 + 0.5 * tl('snippets'));
+  if (up('teclado2')) b *= 3;
+  if (S.roll === 5) b *= 2;
+  if (S.desvelo) b *= 1.5;
+  return b * globalMult();
+}
+function perSecond() { let s = 0; for (const g of GENS) s += (S.gens[g.id] || 0) * g.rate; return s * rateMult(); }
+function maxEnergy() {
+  let e = (250 + 50 * up('silla')) * (up('standing') ? 1.25 : 1) * (1 + 0.15 * tl('cortinas'));
+  if (S.roll === 1) e *= 0.75;
+  if (S.roll === 4) e *= 1.25;
+  e *= 1 - 0.06 * Math.min(5, S.debt || 0);
+  return Math.round(e);
+}
+function energyPerKey() { return Math.pow(0.9, up('lentes')); }
+function charsPerKey() { return Math.min(12, 3 + up('teclado')); }
+function sleepSecs() { return 8 * Math.pow(0.8, up('colchon')) * (1 - 0.2 * tl('almohada')); }
+const SLEEP_BOOST = 1.25;
+function coffeeMax() { return tl('cafetera') + (tl('especialidad') ? 1 : 0); }
+const COFFEE_GAIN = [0.4, 0.25, 0.15, 0.1, 0.08];
+function coffeeGain() {
+  let g = maxEnergy() * (COFFEE_GAIN[S.coffeesToday] || 0.08) * (1 + 0.4 * tl('espresso'));
+  if (S.roll === 2) g *= 0.5;
+  return g;
+}
+function coffeeCost() {
+  const base = 30 + locPerKey() * 40 + perSecond() * 30;
+  let c = base * Math.pow(1.8, S.coffeesToday);
+  if (tl('barista')) c *= 0.5;
+  return Math.ceil(c);
+}
+function coffeeDebt() { return tl('especialidad') ? 0 : 1; }
+function bugChance() {
+  if (tl('flow') && S.energy > maxEnergy() * 0.5) return 0;
+  let p = 0.004;
+  if (S.energy < maxEnergy() * 0.25) p *= 3;
+  if (S.coffeesToday >= 3) p *= 2;
+  if (up('audifonos')) p *= 0.65;
+  if (up('linter')) p *= 0.6;
+  if (S.desvelo) p *= 1 + S.pes / 25;
+  return p;
+}
+function agentBugRate() {
+  if (tl('sindicato')) return 0;
+  let r = 0; for (const g of GENS) r += (S.gens[g.id] || 0) * (g.bug || 0) / 60;
+  if (up('linter')) r *= 0.6;
+  return r;
+}
+function diceBonus() { return up('dado') + tl('lucido'); }
+function commitBonus() { return locPerKey() * 12 + perSecond() * 3; }
+function bugReward() { return Math.max(20, locPerKey() * 15 + perSecond() * 8) * (tl('ojo') ? 3 : 1); }
+function gcost(g, n) { const r = g.growth || 1.18; return g.cost * Math.pow(r, S.gens[g.id]) * (Math.pow(r, n) - 1) / (r - 1); }
+function gmax(g) {
+  const r = g.growth || 1.18, b = g.cost * Math.pow(r, S.gens[g.id]);
+  return Math.max(0, Math.floor(Math.log(S.loc * (r - 1) / b + 1) / Math.log(r)));
+}
+function canMove() { const nz = ZONES[S.zone + 1]; return !!nz && S.loc >= nz.cost && S.squashed >= nz.bugs; }
+function coinGain() { return Math.floor(Math.cbrt(S.total / 5e6)); }
+function nextCoinAt() { const n = coinGain() + 1; return 5e6 * n * n * n; }
+function planDone() { return PLAN.every((p) => (S.gens[p.gen] || 0) >= p.n); }
+function nodeReqOk(t) { return !t.req || t.req.every(([id, l]) => tl(id) >= l); }
+function nodeCost(t) { return t.cost[tl(t.id)]; }
+function applyStartPerks() {
+  if (up('teclado') < tl('memoria')) S.ups.teclado = tl('memoria');
+  const cp = [0, 5, 15][tl('copiloto')];
+  if (S.gens.autocomplete < cp) S.gens.autocomplete = cp;
+  if (S.zone < tl('contactos')) S.zone = tl('contactos');
+}
+
+/* ==SIM:END== ======================================================== */
+
+const ZONE_LINES = [
+  '',
+  '* Empacaste la laptop, el patito y tres tazas sucias. El barista ya se sabe tu nombre. Lo escribe mal.',
+  '* Bienvenido al coworking. Alguien hace una videollamada en altavoz y nadie dice nada.',
+  '* El garage huele a aceite y a sueños. Tu socio ya imprimió tarjetas que dicen "CEO".',
+  '* Piso 42. Te dieron un gafete, una sudadera y una planta que no vas a regar.',
+  '* Compraste un data center. Uno entero. Tu mamá pregunta si eso es un trabajo de verdad.',
+  '* Llegaste a La Nube. Desde aquí arriba se ve el pasto. Está lejísimos. Aquí se desbloquea tu Clon digital.',
 ];
 
 const BUGS = [
@@ -562,7 +751,7 @@ const BUGS = [
   { n: 'Div sin centrar', c: '#5aa7ff', w: ['flex', 'center', 'margin auto'], f: ['* Se niega a centrarse. Por principios.', '* Está a 3 píxeles del centro. Para siempre.'] },
   { n: 'En mi máquina funciona', c: '#8fe3a8', w: ['docker', 'deploy', 'container'], f: ['* Jura que en su máquina funcionaba.', '* Trae su propia máquina. No te la presta.'] },
   { n: 'Typo', c: '#f3f1ea', w: ['const', 'return', 'import'], f: ['* Escribiste "retrun". Todos lo vimos.', '* Una letra fuera de lugar. Una sola.'] },
-  { n: 'Alucinación de IA', c: '#ff5fd2', w: ['npm install', 'verify', 'fact check'], f: ['* Tu agente juró que esta librería existía.', '* Inventó una API con muchísima confianza.'], agent: true },
+  { n: 'Alucinación de IA', c: '#ff5fd2', w: ['npm install', 'verify', 'fact check'], f: ['* Chatito juró que esta librería existía.', '* Inventó una API con muchísima confianza.'], agent: true },
   { n: 'Pesadilla', c: '#9a1426', w: ['despierta', 'dormir', 'cierra los ojos'], f: ['* No tiene forma. Solo ojos.', '* Sabe tu nombre. Y tu contraseña.', '* Huele a café frío.'], night: true },
 ];
 const HALLU = BUGS.findIndex((b) => b.agent);
@@ -660,19 +849,18 @@ div.style.alignItems = "center";
 div.style.position = "absolute";
 // sigue sin centrarse. son las 3 AM.
 div.style.rezar = true;` },
-  { name: 'startup.js', lang: 'JavaScript', text:
-`const startup = {
-  nombre: "Patoo",
-  idea: "como Uber, pero para patos",
-  usuarios: 3, // mi mamá, mi tía y yo
-  valuacion: "mil millones",
+  { name: 'cuackcoin.js', lang: 'JavaScript', text:
+`const cuackcoin = {
+  simbolo: "CQK",
+  respaldo: "un patito de goma",
+  precio: "sube y baja según el humor de Pato",
 };
 
-function pitch(inversor) {
-  for (const palabra of ["IA", "nube", "escala"]) {
-    inversor.emocion += palabra.length * 1000;
+function minar(horasSinDormir) {
+  for (let i = 0; i < horasSinDormir; i++) {
+    cuackcoin.precio += Math.random() > 0.5 ? 1 : -1;
   }
-  return inversor.emocion > 9000 ? "cheque" : "otra ronda";
+  return "felicidades, ahora tienes 0.0001 CQK";
 }` },
 ];
 
@@ -687,56 +875,49 @@ const PANE_TXT = {
 > listo, de nada
 > ¿querías eso? ya es tarde`],
   junior: [
-`import { magia } from "npm-que-no-existe";
-function hacerTodo() {
-  return magia(); // confía
-}`,
-`const fecha = new Date("ayer");
-if (fecha) {
-  console.log("funciona en mi máquina");
-}`,
-`// copiado de un foro de 2009
-var x = x || x;
+`¡Claro que sí! Aquí tienes:
+import { magia } from "npm-fantasma";
+magia(); // funciona al 100%
+(no lo probé)`,
+`¡Excelente pregunta!
+const fecha = new Date("ayer");
+// esto definitivamente existe
 eval("¿por qué no?");`],
   correo: [
-`Para: jefe@empresa.com
-Asunto: Re: Re: Re: urgente
-Hola, quedo atento.
-Saludos cordiales.`,
-`Para: equipo@empresa.com
-Asunto: ¿quién borró main?
-Pregunto por un amigo.
-Saludos.`,
-`Para: rrhh@empresa.com
-Asunto: vacaciones
-Solicito vacaciones. Para siempre.
-Atte., yo (un agente).`],
+`[A] Para: jefe@empresa.com
+[A] Quedo atento. Saludos.
+[B] Para: jefe@empresa.com
+[B] Quedo atentísimo. Saludos.`,
+`[A] Asunto: ¿quién borró main?
+[A] Pregunto por un amigo.
+[B] Asunto: ¿quién borró main?
+[B] Pregunto por dos amigos.`],
   revisor: [
 `revisando PR #128...
-  ok: nombres de variables
-  ok: sin console.log
-aprobado`,
+"esto lo escribió un pato"
+"pero un pato con talento"
+aprobado, de mala gana`,
 `revisando PR #129...
-  hmm: función de 400 líneas
-  sugerencia: dividirla
+"función de 400 líneas. wow."
+"¿la escribiste dormido?"
 aprobado igual`],
   senior: [
-`test("el café funciona", () => {
-  expect(cafe.energia).toBeGreaterThan(0);
-});`,
-`describe("login", () => {
-  it("no deja entrar patos", () => {
-    expect(login("pato")).toBe(false);
-  });
-});`],
+`¿Quieres que agregue tests?
+Los agregué igual, por si acaso:
+test("el café funciona", ...);
+Espero que esto te ayude.`,
+`Antes de seguir, una pregunta:
+¿seguro que quieres borrar main?
+Lo pregunto con cariño.
+(no lo borré)`],
   avatar: [
 `[10:00] Jefe: ¿cómo vamos?
-[10:01] Tú (avatar): *asiente*
-[10:02] Tú (avatar): buen punto.
+[10:01] Llama: *asiente*
+[10:02] Llama: buen punto.
 [10:03] Jefe: excelente actitud.`,
 `[16:30] Cliente: ¿y si es blockchain?
-[16:31] Tú (avatar): *asiente fuerte*
-[16:32] Tú (avatar): lo reviso.`],
+[16:31] Llama: *asiente con el cuello*
+[16:32] Llama: lo reviso.`],
   swarm: [
 `agente-17: yo hago el login
 agente-42: no, yo hago el login
@@ -746,10 +927,10 @@ agente-88: fui yo, perdón`,
 agente-55: sobre la reunión
 agente-91: hice 3 frameworks nuevos`],
   devops: [
-`$ git push origin main
-$ deploy --viernes --5pm
-desplegando... 87%
-listo en producción`,
+`$ deploy --desde-el-fondo-del-mar
+blub... blub... 87%
+listo en producción
+(es viernes, 5:01 PM)`,
 `$ kubectl get pods
 pato-api  Running  9999 reinicios
 $ kubectl delete pod pato-api
@@ -774,22 +955,22 @@ Clon: sí ma.
 Mamá: ¿y cuándo sales?
 Clon: pronto. muy pronto.`],
 };
-const CODE_PANES = new Set(['junior', 'senior', 'devops']);
+const CODE_PANES = new Set(['junior', 'devops']);
 
 const COMMITS = ['arreglos', 'ahora sí', 'ya funciona (creo)', 'no preguntes', 'fix del fix', 'WIP', 'asdfgh',
   'antes de que se me olvide', 'refactor (rompí todo)', 'último commit, lo juro', 'quité un console.log', 'agregué un console.log'];
 
 const QUIPS = [
   '* Dato: si le explicas el bug a un pato, se arregla solo. Para eso estoy.',
-  '* ¿Ya tomaste agua? El café no cuenta.',
+  '* ¿Ya tomaste agua? Todavía no tienes café, así que no hay excusa.',
   '* No es un bug. Es una feature sin documentar.',
   '* Cuack.',
   '* Una vez centré un div. Nadie me cree.',
   '* El código que escribiste ayer ya es código legacy.',
-  '* Tus agentes IA dicen que todo está bien. Revisa de todos modos.',
-  '* Hay dos problemas difíciles: nombrar variables, invalidar caché y los errores por uno.',
+  '* Claudio te pidió permiso para pedirte permiso.',
+  '* Grokcito dice que tu código "tiene potencial". Es sarcasmo.',
+  '* Chatito dice que todo está perfecto. Chatito siempre dice eso.',
   '* ¿Te acuerdas del pasto? Es verde. Está afuera.',
-  '* Commit pequeño, problema pequeño. Commit gigante, fin de semana perdido.',
   '* Los patos de goma no dormimos. Tú sí deberías.',
 ];
 
@@ -800,7 +981,7 @@ const DREAMS = [
   '* Soñaste que centrabas un div. Despertaste llorando de felicidad.',
   '* No soñaste nada. Tu cerebro estaba en modo avión.',
   '* Soñaste que tocabas pasto. Se sentía rarísimo.',
-  '* Soñaste que leías la documentación. Nadie te va a creer.',
+  '* Soñaste que el precio de la CuackCoin se iba a la luna.',
 ];
 const NIGHTMARES = [
   '* Soñaste que el código se escribía solo. Con tu cara.',
@@ -810,12 +991,11 @@ const NIGHTMARES = [
 ];
 // Lo que pasa si no duermes (el jugador no sabe hasta dónde llega).
 const CREEPY = [
-  [15, '* ...¿Sigues despierto?'],
-  [30, '* Las letras se mueven solas. Eso es normal. Creo.'],
-  [45, '* Tus agentes te están mirando. No parpadean.'],
-  [60, '* Pato no está aquí ahora mismo. Deja tu mensaje después del cuack.'],
-  [75, '* d u e r m e'],
-  [90, '* ¿Por qué sigues aquí?'],
+  [10, '* ...¿Sigues despierto?'],
+  [22, '* Las letras se mueven solas. Eso es normal. Creo.'],
+  [35, '* Tus agentes te están mirando. No parpadean.'],
+  [48, '* Pato no está aquí ahora mismo. Deja tu mensaje después del cuack.'],
+  [60, '* d u e r m e'],
 ];
 const CREEPY_CODE = ['duerme', 'duerme duerme duerme', 'te estoy viendo', '¿por qué sigues despierto?', 'zzzzzzzzzzzzzz', 'no mires atrás', 'cuack', 'ya es muy tarde'];
 const GLITCH = '▓▒░#@%&?';
@@ -823,7 +1003,7 @@ const GLITCH = '▓▒░#@%&?';
 // El dado de cada mañana (1 a 6).
 const ROLLS = [null,
   { n: 'PESADILLA CON EL COMPILADOR', fx: 'Energía máxima -25% hoy.', say: 'Dormiste mal. Hoy tienes menos energía.' },
-  { n: 'CAFÉ DE AYER', fx: 'El café rinde la mitad hoy.', say: 'El café de hoy sabe a ayer. Rinde la mitad.' },
+  { n: 'CAFÉ DE AYER', fx: 'El café rinde la mitad hoy (si tienes).', say: 'Todo sabe a café de ayer. Hoy el café rinde la mitad.' },
   { n: 'DÍA NORMAL', fx: 'Nada raro. Sospechoso.', say: 'Un día normal. Sospechoso.' },
   { n: 'BUEN DESAYUNO', fx: 'Energía máxima +25% hoy.', say: 'Desayunaste bien. Tienes energía extra.' },
   { n: 'RACHA DE INSPIRACIÓN', fx: 'x2 líneas por tecla hoy.', say: 'Despertaste inspirado. Cada tecla vale el doble.' },
@@ -831,126 +1011,206 @@ const ROLLS = [null,
 ];
 const PIPS = [null, [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 
+/* ---------- Sprites de los agentes (10x12 pixeles cada uno) ---------- */
+const SPR = {
+  autocomplete: { m: [
+    '..........',
+    '...cccc...',
+    '..cccccc..',
+    '.cccyyccc.',
+    'cccccccccc',
+    '.gggggggg.',
+    '.gwwggwwg.',
+    '.mmmmmmmm.',
+    '.mmmmmmmm.',
+    '..mmssmm..',
+    '..jjjjjj..',
+    '..jj..jj..'], p: { c: '#2f4a7a', y: '#ffd447', g: '#6b4a2b', w: '#bfe6ff', m: '#c9ced8', s: '#2a2a33', j: '#8a5a3b' } },
+  junior: { m: [
+    '.wwwwwwww.',
+    'wwwwwwwwww',
+    'wwkwwwwkww',
+    'wwwwwwwwww',
+    'wwwkkkkwww',
+    'wwwwwwwwww',
+    '.wwwwwwww.',
+    '.ww.......',
+    '..w..ll...',
+    '.....ll...',
+    '....l..l..',
+    '....l..l..'], p: { w: '#f2f2f7', k: '#22242c', l: '#8e95a3' } },
+  correo: { m: [
+    '.bb....pp.',
+    'bbbb..pppp',
+    'bkbk..pkpk',
+    'bbbb..pppp',
+    '.bb....pp.',
+    '.eeeeeeee.',
+    '.veeeeeev.',
+    '.evveevve.',
+    '.eeevveee.',
+    '.eeeeeeee.',
+    '..bb..pp..',
+    '..bb..pp..'], p: { b: '#5aa7ff', p: '#b99cff', k: '#14161c', e: '#f3f1ea', v: '#c96f4a' } },
+  revisor: { m: [
+    '.....z....',
+    '....zz....',
+    '..dddddd..',
+    '.dddddddd.',
+    '.sssddsss.',
+    '.swsddsws.',
+    '.dddddddd.',
+    '.ddddwwdd.',
+    '..dddddd..',
+    '...dddd...',
+    '..dd..dd..',
+    '..dd..dd..'], p: { z: '#ffd447', d: '#3a3a46', s: '#0a0a0e', w: '#f3f1ea' } },
+  senior: { m: [
+    '....s.....',
+    '...sss....',
+    '....s.....',
+    '..oooooo..',
+    '.oooooooo.',
+    '.ookookoo.',
+    '.oooooooo.',
+    '.ooommooo.',
+    '..oooooo..',
+    '.obbbbbbo.',
+    '..bbbbbb..',
+    '..oo..oo..'], p: { s: '#f5e6c8', o: '#d9774a', k: '#2a1a14', m: '#f5e6c8', b: '#f5e6c8' } },
+  avatar: { m: [
+    '.l....l...',
+    '.ll..ll...',
+    '.llllll...',
+    '.lkllkl...',
+    '.llllll...',
+    '..lllnnn..',
+    '..llllll..',
+    '...lll....',
+    '..rrtrr...',
+    '..rrtrrr..',
+    '..rr..rr..',
+    '..rr..rr..'], p: { l: '#e8dcc0', k: '#2a1a14', n: '#c9b48a', r: '#2c3150', t: '#d1495b' } },
+  swarm: { m: [
+    '..........',
+    '..........',
+    '..........',
+    '...vvvv...',
+    '...vkkv...',
+    '...vvvv...',
+    '....uu....',
+    'vvvv..vvvv',
+    'vkkv..vkkv',
+    'vvvv..vvvv',
+    '.uu....uu.',
+    '.u.u..u.u.'], p: { v: '#9a6ad8', k: '#ff8fd0', u: '#6b4a99' } },
+  devops: { m: [
+    '..........',
+    '..........',
+    '...c.c....',
+    '....c.....',
+    '..........',
+    '..bbbbb...',
+    '.bbbbbbb.b',
+    'bbkbbbbbbb',
+    'bbbbbbbbb.',
+    'bwwwwwbb..',
+    '.wwwwwb...',
+    '..........'], p: { c: '#bfe6ff', b: '#3d6fb0', k: '#0a0a0e', w: '#dfe8f5' } },
+  gpu: { m: [
+    '..........',
+    '..........',
+    '..........',
+    '..........',
+    'gggggggggg',
+    'gddddddddg',
+    'gdffddffdg',
+    'gdfhddfhdg',
+    'gddddddddg',
+    'gggggggggg',
+    '.l......l.',
+    '.l......l.'], p: { g: '#3d4250', d: '#1a1d24', f: '#555b6a', h: '#9aa3b5', l: '#2b2f3a' } },
+  datacenter: { m: [
+    '.rrrrrrrr.',
+    '.rkkkkkkr.',
+    '.rkgkbkkr.',
+    '.rkkkkkkr.',
+    '.rkbkgkkr.',
+    '.rkkkkkkr.',
+    '.rkgkgkkr.',
+    '.rkkkkkkr.',
+    '.rkkbkkkr.',
+    '.rkkkkkkr.',
+    '.rrrrrrrr.',
+    '.r......r.'], p: { r: '#1c2433', k: '#0f1622', g: '#5cff9d', b: '#4dd4ff' } },
+  clon: { m: [
+    '...hhhh...',
+    '..hhhhhh..',
+    '..hssssh..',
+    '..sskssk..',
+    '..ssssss..',
+    '...ssss...',
+    '..yyyyyy..',
+    '.yyyyyyyy.',
+    '.syyyyyys.',
+    '..pppppp..',
+    '..pp..pp..',
+    '..ww..ww..'], p: { h: '#2a1a14', s: '#f0c39e', k: '#222222', y: '#d9a62e', p: '#2c3150', w: '#eeeeee' } },
+};
+function paintMap(ctx, map, pal, ox, oy, override) {
+  for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) {
+    const c = map[y][x];
+    if (c === '.') continue;
+    const col = (override && override[c]) || pal[c];
+    if (!col) continue;
+    ctx.fillStyle = col; ctx.fillRect(ox + x, oy + y, 1, 1);
+  }
+}
+function drawIcon(canvas, id) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const s = SPR[id];
+  if (s) paintMap(ctx, s.m, s.p, 0, 0);
+}
+
 /* =====================================================================
    ESTADO
    ===================================================================== */
 
-function freshMeta() {
-  return { expTotal: 0, skill: 0, perks: {}, grass: 0, rebirths: 0, gameovers: 0,
-    life: { keys: 0, squashed: 0, coffees: 0, lines: 0, days: 0 } };
-}
-function fresh() {
-  return {
-    v: 2, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
-    day: 1, coffeesToday: 0, coffees: 0, debt: 0, zone: 0,
-    gens: Object.fromEntries(GENS.map((g) => [g.id, 0])),
-    ups: Object.fromEntries(UPS.map((u) => [u.id, 0])),
-    bugs: [], squashed: 0, bugSeq: 0, commits: 0,
-    code: { file: 0, pos: 0, run: 0, done: false, msg: '', bonus: 0 },
-    flags: {}, roll: 3, sound: true, last: Date.now(), started: Date.now(),
-    tab: 'gens', amt: 1,
-    desvelo: false, pes: 0, dKeys: 0, askNext: 50, pesSaid: 0,
-    meta: freshMeta(),
-  };
-}
 function merge(o) {
   const f = fresh();
   if (!o || typeof o !== 'object') return f;
   for (const k in f) {
-    if (o[k] === undefined) continue;
+    if (o[k] === undefined || k === 'meta') continue;
     if (f[k] && typeof f[k] === 'object' && !Array.isArray(f[k])) f[k] = Object.assign(f[k], o[k]);
     else f[k] = o[k];
   }
   const om = o.meta || {};
+  Object.assign(f.meta, om);
   f.meta.life = Object.assign(freshMeta().life, om.life || {});
-  f.meta.perks = Object.assign({}, om.perks || {});
+  f.meta.tree = Object.assign({}, om.tree || {});
+  // Partidas viejas: la experiencia de antes se convierte en CuackCoins.
+  if (om.expTotal && !om.minted) { f.meta.minted = om.expTotal; f.meta.coins = om.skill || 0; }
+  delete f.meta.expTotal; delete f.meta.skill; delete f.meta.perks; delete f.meta.gameovers;
   f.bugs = (f.bugs || []).filter((b) => b && BUGS[b.t]);
   if (typeof f.pes !== 'number') f.pes = 0;
+  if (typeof f.askPes !== 'number') f.askPes = 70;
   return f;
 }
 
 let S = fresh();
-let enc = null, sleeping = null, modalOpen = false, modalLock = false, titleOpen = true, asking = false;
+let enc = null, sleeping = null, modalOpen = false, modalLock = false, titleOpen = true, asking = false, mg = null;
 let isNew = true, pendingWelcome = '';
 let lastKeyAt = -1e9, lastKeydownAt = -1e9, lastEncKeyAt = -1e9;
 let bugAcc = 0, revAcc = 0, acAcc = 0, acWait = 0, popAcc = 0, lastPopAt = 0, lastSave = performance.now();
 let lastTick = performance.now();
 let askSel = 0, askUnlock = 0;
 
-/* =====================================================================
-   FÓRMULAS
-   ===================================================================== */
-
-const up = (id) => S.ups[id] || 0;
-const perk = (id) => !!(S.meta.perks && S.meta.perks[id]);
-function busy() { return titleOpen || !!sleeping || modalOpen || !!enc || asking; }
-function metaMult() { return (1 + 0.1 * S.meta.expTotal) * (1 + S.meta.grass); }
-function bugPenalty() { return Math.max(0.25, Math.pow(up('tests') ? 0.96 : 0.92, S.bugs.length)); }
-function globalMult() {
-  let m = ZONES[S.zone].mult * Math.pow(1.5, up('ram')) * metaMult();
-  if (up('inversion')) m *= 2;
-  if (up('refri')) m *= 3;
-  return m * bugPenalty();
-}
-function rateMult() {
-  let m = globalMult();
-  if (up('sinergia')) m *= 2;
-  if (perk('jefe')) m *= 2;
-  if (S.roll === 6) m *= 1.5;
-  return m;
-}
-function locPerKey() {
-  let b = (1 + up('teclado')) * Math.pow(2, up('monitor'));
-  if (up('teclado2')) b *= 3;
-  if (S.roll === 5) b *= 2;
-  if (S.desvelo) b *= 1.5;
-  return b * globalMult();
-}
-function perSecond() { let s = 0; for (const g of GENS) s += (S.gens[g.id] || 0) * g.rate; return s * rateMult(); }
-function maxEnergy() {
-  let e = 250 + 60 * up('silla');
-  if (S.roll === 1) e *= 0.75;
-  if (S.roll === 4) e *= 1.25;
-  e *= 1 - 0.06 * Math.min(5, S.debt || 0);
-  return Math.round(e);
-}
-function energyPerKey() { return Math.pow(0.88, up('lentes')); }
-function charsPerKey() { return Math.min(12, 3 + up('teclado')); }
-function sleepSecs() { let s = 8 * Math.pow(0.75, up('colchon')); if (perk('piedra')) s *= 0.5; return s; }
-function coffeeMax() { return 3 + up('termo') + (perk('termo') ? 1 : 0); }
-const COFFEE_GAIN = [0.4, 0.25, 0.15, 0.1, 0.08];
-function coffeeGain() {
-  let g = maxEnergy() * (COFFEE_GAIN[S.coffeesToday] || 0.08) * (1 + 0.5 * up('cafetera'));
-  if (S.roll === 2) g *= 0.5;
-  return g;
-}
-function coffeeCost() {
-  const base = 20 + locPerKey() * 25 + perSecond() * 20;
-  let c = base * Math.pow(up('termo') ? 1.4 : 1.8, S.coffeesToday);
-  if (perk('termo')) c *= 0.5;
-  return Math.ceil(c);
-}
-function bugChance() {
-  let p = 0.004;
-  if (S.energy < maxEnergy() * 0.25) p *= 3;
-  if (S.coffeesToday >= 3) p *= 2;
-  if (up('audifonos')) p *= 0.65;
-  if (up('linter')) p *= 0.6;
-  if (S.desvelo) p *= 1 + S.pes / 25;
-  return p;
-}
-function agentBugRate() { let r = 0; for (const g of GENS) r += (S.gens[g.id] || 0) * (g.bug || 0) / 60; if (up('linter')) r *= 0.6; return r; }
-function gcost(g, n) { const r = g.growth || 1.15; return g.cost * Math.pow(r, S.gens[g.id]) * (Math.pow(r, n) - 1) / (r - 1); }
-function gmax(g) {
-  const r = g.growth || 1.15, b = g.cost * Math.pow(r, S.gens[g.id]);
-  return Math.max(0, Math.floor(Math.log(S.loc * (r - 1) / b + 1) / Math.log(r)));
-}
-function clockMin() { return 9 * 60 + (S.spent / maxEnergy()) * 15 * 60 + (S.desvelo ? S.dKeys * 2 : 0); }
+function busy() { return titleOpen || !!sleeping || modalOpen || !!enc || asking || !!mg; }
 function sleepiness() { const f = S.energy / maxEnergy(); return f < 0.35 ? (0.35 - f) / 0.35 : 0; }
-function expGain() { return Math.floor(Math.pow(S.total / 1e5, 0.45)); }
-function nextExpAt() { return 1e5 * Math.pow(expGain() + 1, 1 / 0.45); }
-function planDone() { return PLAN.every((p) => (S.gens[p.gen] || 0) >= p.n); }
+function clockMin() { return 9 * 60 + (S.spent / maxEnergy()) * 15 * 60 + (S.desvelo ? S.dKeys * 2 : 0); }
 function addLoc(n) { S.loc += n; S.total += n; }
+function takeSnap() { const c = Object.assign({}, S); delete c.snap; delete c.meta; S.snap = JSON.stringify(c); }
 
 /* =====================================================================
    FORMATO
@@ -976,6 +1236,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // La fuente pixel de títulos no tiene mayúsculas con tilde: en MAYÚSCULAS se quitan (la Ñ se queda).
 function caps(s) { return String(s).toUpperCase().normalize('NFD').replace(/([AEIOU])́/g, '$1').normalize('NFC'); }
 function setT(el, v) { if (el._v !== v) { el._v = v; el.textContent = v; } }
+const coinsTxt = (n) => n + (n === 1 ? ' CuackCoin' : ' CuackCoins');
 
 /* =====================================================================
    SONIDO (WebAudio, sin archivos)
@@ -1019,21 +1280,24 @@ function keyClick() {
 }
 const SFX = {
   key: keyClick,
-  blip: () => tone(S.desvelo && S.pes > 50 ? 180 + Math.random() * 40 : 620 + Math.random() * 60, 0.04, 'square', 0.022),
+  blip: () => tone(S.desvelo && S.pes > 40 ? 180 + Math.random() * 40 : 620 + Math.random() * 60, 0.04, 'square', 0.022),
   bug: () => { tone(520, 0.08, 'square', 0.05); tone(390, 0.08, 'square', 0.05, 0.08); tone(260, 0.14, 'square', 0.05, 0.16); },
   enc: () => { tone(220, 0.09, 'square', 0.05); tone(330, 0.09, 'square', 0.05, 0.1); tone(440, 0.18, 'square', 0.05, 0.2); },
   hit: () => tone(880 + Math.random() * 120, 0.05, 'square', 0.035),
+  dot: () => tone(1200 + Math.random() * 200, 0.025, 'square', 0.015),
   err: () => tone(110, 0.18, 'sawtooth', 0.06),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'square', 0.045, i * 0.08)),
   buy: () => { tone(988, 0.06, 'square', 0.045); tone(1319, 0.12, 'square', 0.045, 0.06); },
+  coin: () => [1319, 1568, 2093].forEach((f, i) => tone(f, 0.09, 'square', 0.04, i * 0.06)),
   coffee: () => tone(300, 0.25, 'triangle', 0.08, 0, 640),
   sleep: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.4, 'triangle', 0.06, i * 0.22)),
   ask: () => { tone(660, 0.12, 'triangle', 0.06); tone(440, 0.25, 'triangle', 0.06, 0.12); },
   zone: () => [262, 330, 392, 523, 659].forEach((f, i) => tone(f, 0.16, 'square', 0.045, i * 0.1)),
   die: () => tone(200 + Math.random() * 400, 0.03, 'square', 0.035),
-  over: () => [220, 196, 165, 110, 82].forEach((f, i) => tone(f, 0.5, 'sawtooth', 0.05, i * 0.35)),
+  lose: () => [220, 196, 165, 110].forEach((f, i) => tone(f, 0.45, 'sawtooth', 0.05, i * 0.3)),
   grass: () => [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(f, 0.22, 'triangle', 0.05, i * 0.12)),
   creep: () => tone(70, 1.2, 'sine', 0.08, 0, 50),
+  power: () => tone(200, 0.4, 'square', 0.04, 0, 800),
 };
 function sfx(n) { try { if (SFX[n]) SFX[n](); } catch (e) { /* sin sonido */ } }
 
@@ -1044,7 +1308,7 @@ function sfx(n) { try { if (SFX[n]) SFX[n](); } catch (e) { /* sin sonido */ } }
 const el = {
   app: $('#app'), vig: $('#vignette'), lids: $('#lids'),
   hLoc: $('#hLoc'), hPs: $('#hPs'), hPk: $('#hPk'), hBugs: $('#hBugs'), hBugsWrap: $('#hBugsWrap'), hDay: $('#hDay'),
-  hExp: $('#hExp'), hExpWrap: $('#hExpWrap'),
+  hCoin: $('#hCoin'), hCoinWrap: $('#hCoinWrap'),
   zoneLbl: $('#zoneLbl'), dlgTxt: $('#dlgTxt'), srLive: $('#srLive'), dialog: $('#dialog'), who: $('#who'),
   editor: $('#editor'), code: $('#code'), fileName: $('#fileName'), lang: $('#lang'), lnCol: $('#lnCol'), ev: $('#ev'),
   focusMsg: $('#focusMsg'), kbd: $('#kbd'), led: $('#led'),
@@ -1055,6 +1319,7 @@ const el = {
   slist: $('#slist'), buyAmt: $('#buyAmt'),
   titleOv: $('#titleOv'), startBtn: $('#startBtn'),
   askOv: $('#askOv'), askBox: $('#askBox'), askTxt: $('#askTxt'), askYes: $('#askYes'), askNo: $('#askNo'),
+  mgOv: $('#mgOv'), mgInfo: $('#mgInfo'), mgTxt: $('#mgTxt'), mgCv: $('#mgCv'), mgGo: $('#mgGo'), dpad: $('#dpad'),
   encOv: $('#encOv'), battle: $('#battle'), encName: $('#encName'), encTxt: $('#encTxt'), encWord: $('#encWord'),
   encHp: $('#encHp'), encFlee: $('#encFlee'), encNext: $('#encNext'), encKb: $('#encKb'),
   sleepOv: $('#sleepOv'), sleepBox: $('#sleepBox'), slDay: $('#slDay'), slClock: $('#slClock'), slFill: $('#slFill'), slBar: $('#slBar'),
@@ -1138,8 +1403,8 @@ function hl(line) {
   return out + esc(line.slice(last));
 }
 function glitch(s) {
-  if (!S.desvelo || S.pes < 20) return s;
-  const pr = (S.pes - 20) / 400;
+  if (!S.desvelo || S.pes < 15) return s;
+  const pr = (S.pes - 15) / 300;
   let o = '';
   for (const ch of s) o += (ch !== ' ' && Math.random() < pr) ? GLITCH[Math.floor(Math.random() * GLITCH.length)] : ch;
   return o;
@@ -1189,7 +1454,7 @@ function renderCode() {
     rows.push({ no: '$', html: 'git commit -m "' + esc(C.msg) + '"  OK +' + fmt(C.bonus), cls: ' commit' });
     rows.push({ no: '', html: '<span class="t-com">// ' + (S.gens.autocomplete ? 'abriendo otro archivo...' : 'cualquier tecla abre otro archivo') + '</span><span class="caret"></span>', cls: '' });
   }
-  if (S.desvelo && S.pes > 45 && rows.length > 2 && Math.random() < (S.pes - 45) / 160) {
+  if (S.desvelo && S.pes > 35 && rows.length > 2 && Math.random() < (S.pes - 35) / 120) {
     const r = rows[Math.floor(Math.random() * (rows.length - 1))];
     r.html = '<span class="t-red">// ' + esc(pick(CREEPY_CODE)) + '</span>';
   }
@@ -1212,7 +1477,7 @@ function advanceChars(k) {
   C.pos = Math.min(f.text.length, C.pos + k);
   if (C.pos >= f.text.length) {
     C.done = true; C.msg = pick(COMMITS);
-    C.bonus = locPerKey() * 20 + perSecond() * 5;
+    C.bonus = commitBonus();
     addLoc(C.bonus); S.commits++;
     status('Commit hecho: +' + fmt(C.bonus) + ' líneas');
     if (!S.flags.commit1) { S.flags.commit1 = 1; say('* ¡Terminaste un archivo! Cada commit te da un bono de líneas.'); }
@@ -1266,18 +1531,18 @@ function syncPanes() {
   el.agList.innerHTML = '';
   setT(el.agCount, owned.length + (owned.length === 1 ? ' TIPO' : ' TIPOS'));
   if (!owned.length) {
-    el.agList.innerHTML = '<p class="ag-empty">Todavía no tienes agentes. Cuando compres uno, aparece aquí haciendo su trabajo solo. El Autocompletado escribe directo en tu pantalla.</p>';
+    el.agList.innerHTML = '<p class="ag-empty">Todavía no tienes agentes. Cuando compres uno, aparece aquí haciendo su trabajo solo. El Copiloto escribe directo en tu pantalla.</p>';
     return;
   }
   for (const g of owned) {
     let st = panes[g.id];
-    if (!st) {
-      st = panes[g.id] = { id: g.id, txt: pick(PANE_TXT[g.id]), pos: 0, wait: 0, shown: -1, queue: [] };
-    }
+    if (!st) st = panes[g.id] = { id: g.id, txt: pick(PANE_TXT[g.id]), pos: 0, wait: 0, shown: -1, queue: [] };
     const d = document.createElement('div');
     d.className = 'pane';
-    d.innerHTML = '<div class="pane-h"><span class="dot" style="background:' + g.col + '"></span><span class="pn"></span><span class="prt"></span></div><pre class="pane-b"></pre>';
+    d.innerHTML = '<div class="pane-h"><canvas class="pico" width="10" height="12"></canvas><span class="pn"></span><span class="prt"></span></div><pre class="pane-b"></pre>';
+    drawIcon(d.querySelector('.pico'), g.id);
     st.el = d; st.name = d.querySelector('.pn'); st.rate = d.querySelector('.prt'); st.body = d.querySelector('.pane-b'); st.shown = -1;
+    st.name._v = undefined; st.rate._v = undefined;
     el.agList.appendChild(d);
   }
 }
@@ -1293,7 +1558,7 @@ function tickPanes(dt) {
     if (st.pos >= st.txt.length) {
       st.wait += dt;
       if (st.wait > 0.9) { st.wait = 0; st.pos = 0; st.txt = st.queue.length ? st.queue.shift() : pick(PANE_TXT[g.id]); }
-    } else if (!sleeping || g.id !== 'autocomplete') {
+    } else {
       st.pos += Math.min(40, 6 + Math.sqrt(n) * 6) * dt;
     }
     const k = Math.floor(Math.min(st.pos, st.txt.length));
@@ -1316,7 +1581,7 @@ function keystroke() {
   const cost = energyPerKey();
   if (!S.desvelo && S.energy + 1e-9 < cost) { askSleep(); return; }
   if (S.desvelo) {
-    S.pes = Math.min(100, S.pes + 0.6);
+    S.pes = Math.min(100, S.pes + 1);
     S.dKeys++;
   } else {
     S.energy = Math.max(0, S.energy - cost);
@@ -1332,19 +1597,14 @@ function keystroke() {
   sfx('key');
   popAt(g);
   el.led.classList.add('typing'); clearTimeout(ledTimer); ledTimer = setTimeout(() => el.led.classList.remove('typing'), 90);
-  if (S.desvelo) {
-    nightmareStep();
-    if (S.pes >= 100) { gameOver(); return; }
-    if (S.dKeys >= S.askNext) { S.askNext += 50; askSleep(); }
-  } else if (S.energy + 1e-9 < cost) {
-    askSleep();
-  }
+  if (S.desvelo) desveloStep();
+  else if (S.energy + 1e-9 < cost) askSleep();
   updateHUD();
 }
 function spawnBug(src) {
   if (S.bugs.length >= MAXBUGS) return;
   let t;
-  if (S.desvelo && S.pes > 40 && Math.random() < 0.45) t = NIGHT;
+  if (S.desvelo && S.pes > 30 && Math.random() < 0.45) t = NIGHT;
   else if (src === 'agent' && Math.random() < 0.5) t = HALLU;
   else t = pick(NORMAL_BUGS);
   const T = BUGS[t];
@@ -1366,16 +1626,17 @@ function squashBug(idx, by) {
   const b = S.bugs.splice(idx, 1)[0];
   if (!b) return;
   S.squashed++;
-  if (by === 'bot') { status('Bot revisor aplastó ' + BUGS[b.t].n); paneSay('revisor', 'bug encontrado:\n  ' + BUGS[b.t].n + '\naplastando...\nlisto, aplastado'); }
+  if (by === 'bot') { status('Grokcito aplastó ' + BUGS[b.t].n); paneSay('revisor', 'bug encontrado: ' + BUGS[b.t].n + '\n"en serio, ¿quién escribe así?"\naplastando...\nlisto. de nada.'); }
   renderCode();
 }
 function coffee() {
-  if (busy()) return;
+  if (busy() || coffeeMax() === 0) return;
   audioUnlock();
   if (S.desvelo) {
     S.pes = Math.min(99, S.pes + 8);
     sfx('err');
     say('* El café ya no te hace nada. Solo ves colores.', true);
+    desveloStep();
     return;
   }
   if (S.coffeesToday >= coffeeMax()) { sfx('err'); say('* Ya no te hace efecto. Solo te tiembla el ojo izquierdo.'); return; }
@@ -1387,7 +1648,10 @@ function coffee() {
   S.coffeesToday++; S.coffees++;
   sfx('coffee');
   status('Café ' + S.coffeesToday + '/' + coffeeMax() + ' del día');
-  if (!S.flags.coffee2) { S.flags.coffee2 = 1; say('* El café ayuda, pero se cobra: mañana tendrás menos energía máxima por cada taza. Y cada taza rinde menos.'); }
+  if (!S.flags.coffee3) {
+    S.flags.coffee3 = 1;
+    say(coffeeDebt() ? '* El café ayuda, pero se cobra: mañana tendrás 6% menos energía máxima por cada taza. Y cada taza rinde menos.' : '* Café de especialidad: sin cobrarte mañana. Disfrútalo.');
+  }
   if (S.coffeesToday === 3) say('* Tercer café. Te tiemblan las manos y tecleas más bugs.', true);
   updateHUD();
 }
@@ -1398,8 +1662,7 @@ function coffee() {
 
 function askText() {
   if (!S.desvelo) return '* Tienes muchísimo sueño.\n* ¿Ir a dormir?';
-  if (S.pes < 40) return '* Los ojos te pesan.\n* ¿Ahora sí, ir a dormir?';
-  if (S.pes < 70) return '* Ya no sabes si estás despierto.\n* ¿Ir a dormir?';
+  if (S.pes < 60) return '* Ya no sabes si estás despierto.\n* ¿Ahora sí, ir a dormir?';
   return '* ¿ I R   A   D O R M I R ?';
 }
 function setAskSel(i) {
@@ -1408,7 +1671,7 @@ function setAskSel(i) {
   el.askNo.classList.toggle('sel', i === 1);
 }
 function askSleep() {
-  if (asking || sleeping || modalOpen || titleOpen) return;
+  if (asking || sleeping || modalOpen || titleOpen || mg) return;
   if (enc) closeEnc(false);
   asking = true;
   askUnlock = performance.now() + 700;
@@ -1425,40 +1688,29 @@ function answerAsk(yes) {
   el.askOv.hidden = true;
   if (yes) { goSleep(); return; }
   if (!S.desvelo) {
-    S.desvelo = true; S.dKeys = 0; S.askNext = 50; S.pesSaid = 0;
+    S.desvelo = true; S.dKeys = 0; S.askPes = 70; S.pesSaid = 0;
     say('* Bueno. Tú sabrás.', true);
+    updateHUD();
   } else {
-    say(pick(['* ...', '* Como quieras.', '* Pato no dijo nada.']), true);
+    // Segundo NO: la pesadilla te atrapa.
+    openMinigame();
   }
-  updateHUD();
 }
-function nightmareStep() {
+// Cada paso del desvelo: mensajes raros, segunda pregunta y, al final, la pesadilla.
+function desveloStep() {
   while (S.pesSaid < CREEPY.length && S.pes >= CREEPY[S.pesSaid][0]) {
     say(CREEPY[S.pesSaid][1], true);
     if (S.pesSaid >= 2) sfx('creep');
     S.pesSaid++;
   }
-}
-function gameOver() {
-  if (modalOpen && modalLock) return;
-  asking = false; el.askOv.hidden = true;
-  if (enc) { enc = null; el.encOv.hidden = true; }
-  sfx('over');
-  const chars = fmt(S.keys * 37 + 4000);
-  openModal(
-    '<p class="m-txt go-line" style="animation-delay:.3s">* Te quedaste dormido sobre el teclado.</p>' +
-    '<p class="m-txt go-line" style="animation-delay:1.6s">* Tu frente escribió ' + chars + ' caracteres directo en producción.</p>' +
-    '<p class="m-txt go-line" style="animation-delay:3s">* Se cayó todo. Tus agentes renunciaron. Pato también.</p>' +
-    '<h2 class="go-title go-line" style="animation-delay:4.4s">GAME OVER</h2>' +
-    '<p class="m-fx go-line" style="animation-delay:5.4s">Perdiste tus líneas, agentes, mejoras y zona. Conservas tus años de experiencia y habilidades.</p>' +
-    '<div class="m-btns go-line" style="animation-delay:6s"><button class="btn" type="button" data-act="gameover">DESPERTAR</button></div>',
-    { lock: true, black: true });
+  if (S.pes >= S.askPes) { S.askPes = 999; askSleep(); return; }
+  if (S.pes >= 100) openMinigame();
 }
 
 /* ---------- Dormir y el dado de la mañana ---------- */
 
 function goSleep() {
-  if (titleOpen || sleeping || enc || modalOpen || asking) return;
+  if (titleOpen || sleeping || enc || modalOpen || asking || mg) return;
   audioUnlock();
   const night = S.desvelo && S.pes > 0;
   sleeping = { t0: performance.now(), dur: sleepSecs() * 1000 * (night ? 1 + S.pes / 100 : 1), startMin: clockMin(),
@@ -1483,19 +1735,25 @@ function sleepFrame(now) {
   if (p >= 1) wake();
 }
 function setDie(n) { el.die.querySelectorAll('i').forEach((p, i) => p.classList.toggle('on', PIPS[n].includes(i))); }
+function rollDie() {
+  const raw = 1 + Math.floor(Math.random() * 6);
+  return { raw, r: Math.min(6, raw + diceBonus()) };
+}
 function wake() {
   sleeping.phase = 'wake';
   const earned = S.total - sleeping.loc0;
-  S.debt = S.coffeesToday;
+  S.debt = S.coffeesToday * coffeeDebt();
   S.day++; S.coffeesToday = 0; S.spent = 0; S.keysToday = 0;
-  let raw = 1 + Math.floor(Math.random() * 6);
-  let r = Math.min(6, raw + up('dado') + (perk('suerte') ? 1 : 0));
+  let { raw, r } = rollDie();
+  let rerolled = false;
+  if (tl('despertador') && r <= 2) { ({ raw, r } = rollDie()); rerolled = true; }
   const forced = sleeping.night && sleeping.pes >= 40;
   if (forced) { raw = 1; r = 1; }
   S.roll = r;
-  S.desvelo = false; S.pes = 0; S.dKeys = 0; S.pesSaid = 0; S.askNext = 50;
+  S.desvelo = false; S.pes = 0; S.dKeys = 0; S.pesSaid = 0; S.askPes = 70;
   S.energy = maxEnergy();
   if (r === 6) { for (let i = 0; i < 3 && S.bugs.length; i++) squashBug(0, 'dream'); }
+  takeSnap();
   el.slBar.hidden = true;
   el.slClock.textContent = '7:00 AM';
   let sum = earned >= 1 ? '* Tus agentes escribieron ' + fmt(earned) + ' líneas mientras dormías.' : '* Dormiste como bebé. Un bebé con fecha de entrega.';
@@ -1505,13 +1763,13 @@ function wake() {
   el.rollName.textContent = 'TIRANDO EL DADO...';
   el.rollFx.textContent = '';
   el.slWake.hidden = false;
-  const bonus = up('dado') + (perk('suerte') ? 1 : 0);
+  const bonus = diceBonus();
   const settle = () => {
     el.die.classList.remove('rolling');
     setDie(r);
     el.rollName.textContent = r + ' · ' + caps(ROLLS[r].n);
     el.rollFx.textContent = forced ? 'Dormiste con pesadillas. ' + ROLLS[1].fx
-      : ROLLS[r].fx + (bonus ? ' (Sacaste ' + raw + ', +' + bonus + ' de suerte.)' : '');
+      : ROLLS[r].fx + (bonus ? ' (Sacaste ' + raw + ', +' + bonus + ' de suerte.)' : '') + (rerolled ? ' El despertador amable te dejó tirar otra vez.' : '');
     el.slGo.hidden = false;
     sleeping.ready = true;
     try { el.slGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
@@ -1536,10 +1794,232 @@ function endSleep() {
   renderCode(); updateHUD(); updateShop();
 }
 
+/* =====================================================================
+   MINIJUEGO: EL LABERINTO DE LA PESADILLA
+   Si pierdes, repites el día desde la mañana. Si ganas, por fin duermes.
+   ===================================================================== */
+
+const MAZE = [
+  '###################',
+  '#P....#.....#....o#',
+  '#.##..#.###.#.##..#',
+  '#.#.......#.....#.#',
+  '#.#.###.#.#.###.#.#',
+  '#.....#.#...#.....#',
+  '###.#.#.#####.#.#.#',
+  '#...#...........#.#',
+  '#.###.##.#.##.###.#',
+  '#.....#..#..#.....#',
+  '#.###.#.###.#.###.#',
+  '#o...............o#',
+  '###################',
+];
+const MG_START = [1, 1];
+const MG_HOMES = [[16, 11], [9, 7], [17, 5]];
+const MG_PLAYER = ['.hhhh.', 'hhhhhh', 'shhhhs', 'skssks', 'ssssss', '.ssss.'];
+const MG_BUG = ['.k..k.', '..bb..', '.bbbb.', 'bwbbwb', 'bbbbbb', 'k.bb.k'];
+const MG_BUGCOL = ['#ff5263', '#ff8fd0', '#ff9a4d'];
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const mgCtx = el.mgCv.getContext('2d');
+
+function mgEnt(xy) { return { tx: xy[0], ty: xy[1], nx: xy[0], ny: xy[1], p: 0, dir: null }; }
+function mgOpen(x, y) { const r = mg.grid[y]; return !!r && r[x] !== undefined && r[x] !== '#'; }
+function mgPos(e) { return [e.tx + (e.nx - e.tx) * e.p, e.ty + (e.ny - e.ty) * e.p]; }
+function mgAdvance(e, speed, dt, decide, arrive) {
+  let d = speed * dt;
+  let guard = 0;
+  while (d > 0 && guard++ < 8) {
+    if (e.nx === e.tx && e.ny === e.ty) {
+      const nd = decide(e);
+      if (!nd) return;
+      e.dir = nd; e.nx = e.tx + nd[0]; e.ny = e.ty + nd[1]; e.p = 0;
+    }
+    const need = 1 - e.p;
+    if (d < need) { e.p += d; return; }
+    d -= need;
+    e.tx = e.nx; e.ty = e.ny; e.p = 0;
+    if (arrive) arrive(e);
+    if (!mg || mg.state !== 'play') return;
+  }
+}
+function mgPlayerDecide(e) {
+  const w = mg.want;
+  if (w && mgOpen(e.tx + w[0], e.ty + w[1])) return w;
+  if (e.dir && mgOpen(e.tx + e.dir[0], e.ty + e.dir[1])) return e.dir;
+  return null;
+}
+function mgPlayerArrive(e) {
+  const c = mg.grid[e.ty][e.tx];
+  if (c === '.') {
+    mg.grid[e.ty][e.tx] = ' '; mg.dots--;
+    if (mg.dots % 3 === 0) sfx('dot');
+    if (mg.dots <= 0) mgEnd(true);
+  } else if (c === 'o') {
+    mg.grid[e.ty][e.tx] = ' '; mg.scared = 6; sfx('power');
+    setT(el.mgTxt, '* ¡Una almohada! Por unos segundos, los bugs te tienen miedo a ti.');
+  }
+}
+function mgBugDecide(b) {
+  const all = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter((d) => mgOpen(b.tx + d[0], b.ty + d[1]));
+  let opts = all.filter((d) => !b.dir || !(d[0] === -b.dir[0] && d[1] === -b.dir[1]));
+  if (!opts.length) opts = all;
+  if (!opts.length) return null;
+  if (Math.random() < [0.15, 0.3, 0.5][b.i]) return pick(opts);
+  const scared = mg.scared > 0, t = mg.p;
+  let best = opts[0], bv = scared ? -1 : 1e9;
+  for (const d of opts) {
+    const dist = Math.abs(b.tx + d[0] - t.tx) + Math.abs(b.ty + d[1] - t.ty);
+    if (scared ? dist > bv : dist < bv) { bv = dist; best = d; }
+  }
+  return best;
+}
+function mgSetWant(name) {
+  if (!mg || mg.state !== 'play') return;
+  const d = DIRS[name];
+  mg.want = d;
+  const e = mg.p;
+  if (e.dir && (e.nx !== e.tx || e.ny !== e.ty) && d[0] === -e.dir[0] && d[1] === -e.dir[1]) {
+    [e.tx, e.nx] = [e.nx, e.tx]; [e.ty, e.ny] = [e.ny, e.ty]; e.p = 1 - e.p; e.dir = d;
+  }
+}
+function mgResetPositions() {
+  mg.p = mgEnt(MG_START); mg.want = null;
+  mg.bugs.forEach((b) => Object.assign(b, mgEnt(b.home), { dead: 0 }));
+}
+function openMinigame() {
+  if (mg) return;
+  asking = false; el.askOv.hidden = true;
+  if (enc) { enc = null; el.encOv.hidden = true; }
+  const grid = MAZE.map((r) => r.replace('P', ' ').split(''));
+  let dots = 0;
+  grid.forEach((r) => r.forEach((c) => { if (c === '.') dots++; }));
+  mg = { grid, dots, total: dots, lives: 2, scared: 0, state: 'intro', pause: 0, want: null,
+    p: mgEnt(MG_START), bugs: MG_HOMES.map((h, i) => Object.assign(mgEnt(h), { home: h, dead: 0, i })), last: performance.now() };
+  el.mgTxt.textContent = '* La pesadilla te atrapó. Junta todas las Z para poder dormir. Que no te alcancen los bugs.';
+  el.mgGo.textContent = 'EMPEZAR [ENTER]';
+  el.mgGo.hidden = false;
+  mgInfo();
+  el.mgOv.hidden = false;
+  sfx('creep');
+  try { el.mgGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  requestAnimationFrame(mgFrame);
+}
+function mgInfo() { setT(el.mgInfo, 'Z ' + (mg.total - mg.dots) + '/' + mg.total + ' · VIDAS ' + mg.lives); }
+function mgGoPressed() {
+  if (!mg) return;
+  if (mg.state === 'intro') {
+    mg.state = 'play'; mg.last = performance.now();
+    el.mgGo.hidden = true;
+    el.mgTxt.textContent = '* Las Z son pedacitos de sueño. Las almohadas asustan a los bugs.';
+  } else if (mg.state === 'end') {
+    const won = mg.won;
+    el.mgOv.hidden = true;
+    mg = null;
+    if (won) { S.pes = 0; S.desvelo = false; goSleep(); }
+    else repeatDay();
+  }
+}
+function mgEnd(won) {
+  mg.state = 'end'; mg.won = won;
+  el.mgGo.hidden = false;
+  el.mgGo.textContent = 'CONTINUAR [ENTER]';
+  if (won) { sfx('win'); el.mgTxt.textContent = '* Juntaste todo el sueño. La pesadilla se deshace. Por fin te duermes.'; }
+  else { sfx('lose'); el.mgTxt.textContent = '* Un bug te alcanzó. Todo se pone negro...'; }
+  try { el.mgGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+}
+function mgUpdate(dt) {
+  if (mg.pause > 0) { mg.pause -= dt; return; }
+  if (mg.scared > 0) mg.scared -= dt;
+  mgAdvance(mg.p, 5.5, dt, mgPlayerDecide, mgPlayerArrive);
+  if (mg.state !== 'play') return;
+  for (const b of mg.bugs) {
+    if (b.dead > 0) { b.dead -= dt; continue; }
+    mgAdvance(b, mg.scared > 0 ? 2.6 : 4.0, dt, mgBugDecide, null);
+  }
+  const pp = mgPos(mg.p);
+  for (const b of mg.bugs) {
+    if (b.dead > 0) continue;
+    const bp = mgPos(b);
+    if (Math.abs(bp[0] - pp[0]) + Math.abs(bp[1] - pp[1]) < 0.6) {
+      if (mg.scared > 0) { Object.assign(b, mgEnt(b.home)); b.dead = 2.5; sfx('hit'); }
+      else {
+        mg.lives--; sfx('err');
+        if (mg.lives <= 0) { mgInfo(); mgEnd(false); return; }
+        el.mgTxt.textContent = '* ¡Te alcanzó! Te queda ' + mg.lives + ' vida. Cuidado.';
+        mgResetPositions(); mg.pause = 1.2;
+        break;
+      }
+    }
+  }
+  mgInfo();
+}
+function mgDraw(now) {
+  const c = mgCtx;
+  c.fillStyle = '#07030a'; c.fillRect(0, 0, 152, 104);
+  const g = mg.grid, H = g.length, W = g[0].length;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = g[y][x], px = x * 8, py = y * 8;
+    if (ch === '#') {
+      c.fillStyle = '#240a1e'; c.fillRect(px, py, 8, 8);
+      c.fillStyle = '#9a1a44';
+      if (!g[y - 1] || g[y - 1][x] !== '#') c.fillRect(px, py, 8, 1);
+      if (!g[y + 1] || g[y + 1][x] !== '#') c.fillRect(px, py + 7, 8, 1);
+      if (g[y][x - 1] !== '#' && x > 0) c.fillRect(px, py, 1, 8);
+      if (g[y][x + 1] !== '#' && x < W - 1) c.fillRect(px + 7, py, 1, 8);
+    } else if (ch === '.') {
+      c.fillStyle = '#c9c3ff';
+      c.fillRect(px + 3, py + 3, 3, 1); c.fillRect(px + 4, py + 4, 1, 1); c.fillRect(px + 3, py + 5, 3, 1);
+    } else if (ch === 'o') {
+      if (reduce || Math.floor(now / 250) % 2) { c.fillStyle = '#f3f1ea'; c.fillRect(px + 1, py + 2, 6, 4); c.fillStyle = '#c9c5bb'; c.fillRect(px + 1, py + 5, 6, 1); }
+    }
+  }
+  const pp = mgPos(mg.p);
+  paintMap(c, MG_PLAYER, { h: '#2a1a14', s: '#f0c39e', k: '#222222' }, Math.round(pp[0] * 8 + 1), Math.round(pp[1] * 8 + 1));
+  for (const b of mg.bugs) {
+    if (b.dead > 0) continue;
+    const bp = mgPos(b);
+    let col = MG_BUGCOL[b.i];
+    if (mg.scared > 0) col = mg.scared < 1.5 && Math.floor(now / 150) % 2 ? '#f3f1ea' : '#5aa7ff';
+    paintMap(c, MG_BUG, { b: col, w: '#ffffff', k: '#e8e8e8' }, Math.round(bp[0] * 8 + 1), Math.round(bp[1] * 8 + 1));
+  }
+  if (mg.state === 'play' && !reduce) {
+    c.fillStyle = 'rgba(120,0,30,' + (0.05 + 0.04 * Math.sin(now / 300)).toFixed(3) + ')';
+    c.fillRect(0, 0, 152, 104);
+  }
+}
+function mgFrame(now) {
+  if (!mg) return;
+  requestAnimationFrame(mgFrame);
+  const dt = Math.min(0.05, (now - mg.last) / 1000);
+  mg.last = now;
+  if (mg.state === 'play') mgUpdate(dt);
+  if (mg) mgDraw(now);
+}
+// Perder la pesadilla: vuelves a la mañana de este mismo día.
+function repeatDay() {
+  const m = S.meta, snd = S.sound, snap = S.snap, tab = S.tab, amt = S.amt;
+  if (snap) {
+    try { S = merge(JSON.parse(snap)); } catch (e) { /* snapshot dañado: se queda el estado actual */ }
+    S.meta = m; S.snap = snap; S.sound = snd; S.tab = tab; S.amt = amt;
+  }
+  S.desvelo = false; S.pes = 0; S.dKeys = 0; S.pesSaid = 0; S.askPes = 70;
+  if (!snap) { S.energy = maxEnergy(); S.spent = 0; }
+  m.nightmares++;
+  enc = null; sleeping = null; asking = false;
+  bugAcc = 0; revAcc = 0; acAcc = 0; acWait = 0;
+  clearDialog(); resetPanes(); renderCode(); buildShop(); updateHUD(); save();
+  openModal(
+    '<div class="m-eyebrow">DIA ' + S.day + ' · OTRA VEZ</div>' +
+    '<h2 class="m-title red">Es otra vez el día ' + S.day + '</h2>' +
+    '<p class="m-txt">* Despertaste sudando frío. Son las 9:00 AM.<br>* Todo lo que hiciste hoy nunca pasó: las mismas líneas, los mismos bugs, el mismo café frío.</p>' +
+    '<div class="m-btns"><button class="btn" type="button" data-close>REPETIR EL DIA</button></div>');
+  say('* ¿Otra vez el día ' + S.day + '? Qué raro. Esta vez duerme cuando te lo pida, ¿sí?');
+}
+
 /* ---------- Encuentro con bugs ---------- */
 
 function openEnc() {
-  if (titleOpen || enc || sleeping || modalOpen || asking || !S.bugs.length) return;
+  if (titleOpen || enc || sleeping || modalOpen || asking || mg || !S.bugs.length) return;
   audioUnlock();
   const b = S.bugs[0], T = BUGS[b.t];
   enc = { id: b.id, b, i: 0, won: false };
@@ -1581,7 +2061,7 @@ function winEnc() {
   const idx = S.bugs.findIndex((x) => x.id === enc.id);
   if (idx >= 0) S.bugs.splice(idx, 1);
   S.squashed++;
-  const rw = Math.max(25, locPerKey() * 25 + perSecond() * 15) * (perk('ojo') ? 3 : 1);
+  const rw = bugReward();
   addLoc(rw);
   el.encTxt.textContent = '* Aplastaste a ' + T.n + '. Ganaste ' + fmt(rw) + ' líneas.';
   el.battle.classList.add('won');
@@ -1603,36 +2083,39 @@ function closeEnc(fled) {
 function nextEnc() { if (!enc || !enc.won) return; enc = null; el.encOv.hidden = true; openEnc(); }
 
 /* =====================================================================
-   ZONAS, PASTO, REBIRTH Y MODALES
+   ZONAS, ÁRBOL, PASTO, REBIRTH Y MODALES
    ===================================================================== */
 
-let grassTimer = 0;
+let grassTimer = 0, treeOpen = false;
 function openModal(html, opts) {
   opts = opts || {};
   el.modalBox.innerHTML = html;
+  el.modalBox.classList.toggle('wide', !!opts.wide);
   el.modal.classList.toggle('black', !!opts.black);
   el.modal.hidden = false;
   modalOpen = true;
   modalLock = !!opts.lock;
-  const b = el.modalBox.querySelector('button');
-  if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  treeOpen = !!opts.tree;
+  if (!opts.keepFocus) {
+    const b = el.modalBox.querySelector('[data-close], button');
+    if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  }
 }
 function closeModal() {
-  el.modal.hidden = true; modalOpen = false; modalLock = false; el.modalBox.innerHTML = '';
+  el.modal.hidden = true; modalOpen = false; modalLock = false; treeOpen = false; el.modalBox.innerHTML = '';
   clearInterval(grassTimer); grassTimer = 0;
 }
 el.modalBox.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.node) { buyNode(b.dataset.node); return; }
   if (b.dataset.close !== undefined) closeModal();
   const act = b.dataset.act;
   if (act === 'reset') doReset();
   if (act === 'rebirth') endRun('rebirth');
-  if (act === 'gameover') endRun('gameover');
   if (act === 'grass') endRun('grass');
 });
 
-function canMove() { const nz = ZONES[S.zone + 1]; return !!nz && S.loc >= nz.cost && S.squashed >= nz.bugs; }
 function moveZone() {
   if (!canMove()) { sfx('err'); return; }
   const n = S.zone + 1, Z = ZONES[n];
@@ -1647,23 +2130,80 @@ function moveZone() {
   say('* Nueva zona, nuevos problemas. Revisa la tienda.');
 }
 
+/* ---------- Árbol de desbloqueos ---------- */
+function nodeState(t) {
+  const l = tl(t.id);
+  if (l >= t.max) return 'maxed';
+  if (!nodeReqOk(t)) return 'locked';
+  return S.meta.coins >= nodeCost(t) ? 'afford' : 'avail';
+}
+function treeHTML() {
+  let h = '<div class="tree-top"><div><div class="m-eyebrow">ARBOL DE DESBLOQUEOS</div><h2 class="m-title" style="color:var(--coin)">Cartera cripto</h2></div>' +
+    '<div class="coins-big">' + coinsTxt(S.meta.coins) + '</div></div>' +
+    '<p class="pd">Cada nodo se compra con CuackCoins y algunos piden que el anterior tenga cierto nivel. Lo que compras aquí se queda para siempre, aunque renuncies.</p>' +
+    '<div class="tree-scroll"><div class="tree"><div class="troot">TU PORTAFOLIO</div><div class="tstem"></div><div class="tcols">';
+  for (const br of BRANCHES) {
+    h += '<div class="tcol"><div class="tbranch">' + br.name + '</div>';
+    TREE.filter((t) => t.br === br.id).forEach((t, i) => {
+      const st = nodeState(t), l = tl(t.id);
+      if (i > 0) h += '<div class="tlink' + (st !== 'locked' ? ' on' : '') + '"></div>';
+      const cls = 'tnode ' + (st === 'afford' ? 'avail afford' : st) + (l > 0 ? ' owned' : '');
+      let foot;
+      if (st === 'maxed') foot = 'COMPLETO';
+      else if (st === 'locked') foot = 'Requiere ' + t.req.filter(([id, lv]) => tl(id) < lv).map(([id, lv]) => TNODE[id].name + ' Nv.' + lv).join(' y ');
+      else foot = nodeCost(t) + ' CQK';
+      h += '<button type="button" class="' + cls + '" data-node="' + t.id + '"' + (st === 'locked' || st === 'maxed' ? ' aria-disabled="true"' : '') + '>' +
+        '<span class="tn-n">' + esc(caps(t.name)) + '</span><span class="tn-l">Nv ' + l + '/' + t.max + '</span>' +
+        '<span class="tn-d">' + esc(t.desc) + '</span><span class="tn-c">' + esc(foot) + '</span></button>';
+    });
+    h += '</div>';
+  }
+  h += '</div></div></div><div class="m-btns"><button class="btn" type="button" data-close>CERRAR</button></div>';
+  return h;
+}
+function openTree() {
+  if (busy()) return;
+  openModal(treeHTML(), { wide: true, tree: true });
+  if (!S.flags.tree1) { S.flags.tree1 = 1; say('* Este es tu árbol. Te recomiendo la Cafetera: sin ella no hay café.'); }
+}
+function buyNode(id) {
+  const t = TNODE[id];
+  if (!t || nodeState(t) !== 'afford') { sfx('err'); return; }
+  S.meta.coins -= nodeCost(t);
+  S.meta.tree[id] = tl(id) + 1;
+  applyStartPerks();
+  sfx('coin');
+  status('Desbloqueaste: ' + t.name + ' Nv.' + tl(id));
+  if (id === 'cafetera' && tl(id) === 1) say('* ¡Desbloqueaste el café! Aparece junto a DORMIR. Úsalo con cuidado: se cobra al día siguiente.', true);
+  save();
+  const scroller = el.modalBox.querySelector('.tree-scroll');
+  const sx = scroller ? scroller.scrollLeft : 0, sy = el.modalBox.scrollTop;
+  el.modalBox.innerHTML = treeHTML();
+  const sc2 = el.modalBox.querySelector('.tree-scroll');
+  if (sc2) sc2.scrollLeft = sx;
+  el.modalBox.scrollTop = sy;
+  const again = el.modalBox.querySelector('[data-node="' + id + '"]');
+  if (again) try { again.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  syncPanes(); buildShop(); updateHUD();
+}
+
 function askRebirth() {
-  const g = expGain();
+  const g = coinGain();
   if (g < 1 || busy()) return;
   openModal(
     '<div class="m-eyebrow">RENUNCIAR (REBIRTH)</div>' +
-    '<p class="m-txt">* ¿Renunciar? Empiezas otra vez desde tu cuarto, en otro trabajo.</p>' +
-    '<p class="m-fx">Te llevas ' + g + (g > 1 ? ' años' : ' año') + ' de experiencia: +' + (g * 10) + '% de producción para siempre y ' + g + (g > 1 ? ' puntos' : ' punto') + ' de habilidad.</p>' +
+    '<p class="m-txt">* ¿Renunciar? Vendes tus acciones, te pagan en CuackCoins y empiezas otra vez desde tu cuarto.</p>' +
+    '<p class="m-fx" style="color:var(--coin)">Te llevas ' + coinsTxt(g) + '. Las monedas minadas suben tu producción para siempre (las primeras valen más) y sirven para el árbol.</p>' +
     '<div class="m-btns"><button class="btn" type="button" data-close>CANCELAR</button>' +
-    '<button class="btn" type="button" data-act="rebirth" style="border-color:var(--cool);color:var(--cool)">RENUNCIAR</button></div>');
+    '<button class="btn coinbtn" type="button" data-act="rebirth">RENUNCIAR</button></div>');
 }
 function touchGrass() {
   if (!planDone() || busy()) return;
-  const g = expGain() + 25;
+  const g = coinGain() + 25;
   sfx('grass');
   openModal(
     '<canvas id="grassCv" width="160" height="90" aria-label="Tú tocando pasto"></canvas>' +
-    '<p class="m-txt">* Tus IAs escriben el código, aplastan los bugs, contestan correos, van a las reuniones y hacen deploy.<br>' +
+    '<p class="m-txt">* Claudio escribe el código, Grokcito aplasta los bugs, Géminis contesta correos, la Llama va a las reuniones y la Ballena hace deploy.<br>' +
     '* Tu clon le dice a tu jefe que vas al 90%.<br>* Abres la puerta. Hay un cielo. No tiene modo oscuro.<br>' +
     '* Tocas el pasto. Se siente en altísima resolución.</p>' +
     '<h2 class="m-title green">TOCASTE PASTO</h2>' +
@@ -1674,7 +2214,7 @@ function touchGrass() {
     '<div><dt>CAFES</dt><dd>' + fmt(S.coffees) + '</dd></div>' +
     '<div><dt>LINEAS</dt><dd>' + fmt(S.total) + '</dd></div>' +
     '<div><dt>VECES AFUERA</dt><dd>' + (S.meta.grass + 1) + '</dd></div></dl>' +
-    '<p class="m-fx">Ganas ' + g + ' años de experiencia y Vitamina D: +100% de producción para siempre.</p>' +
+    '<p class="m-fx">Ganas ' + coinsTxt(g) + ' y Vitamina D: +100% de producción para siempre.</p>' +
     '<div class="m-btns"><button class="btn grassbtn" type="button" data-act="grass">VOLVER A LA COMPU (REBIRTH)</button></div>',
     { lock: true });
   const cv2 = $('#grassCv');
@@ -1684,17 +2224,13 @@ function touchGrass() {
     if (!reduce) { let t = 0; grassTimer = setInterval(() => { t++; drawGrass(ctx, t); }, 160); }
   }
 }
-function applyStartPerks() {
-  if (perk('memoria') && up('teclado') < 3) S.ups.teclado = 3;
-  if (perk('autopato') && S.gens.autocomplete < 10) S.gens.autocomplete = 10;
-  if (perk('contactos') && S.zone < 1) S.zone = 1;
-}
 function startRun(meta, snd) {
   S = fresh();
   S.meta = meta;
   S.sound = snd;
   applyStartPerks();
   S.energy = maxEnergy();
+  takeSnap();
   enc = null; sleeping = null; asking = false;
   el.encOv.hidden = true; el.sleepOv.hidden = true; el.askOv.hidden = true;
   bugAcc = 0; revAcc = 0; acAcc = 0; acWait = 0;
@@ -1705,26 +2241,24 @@ function startRun(meta, snd) {
 function endRun(kind) {
   const m = S.meta;
   m.life.keys += S.keys; m.life.squashed += S.squashed; m.life.coffees += S.coffees; m.life.lines += S.total; m.life.days += S.day;
-  let gain = 0;
-  if (kind !== 'gameover') { gain = expGain() + (kind === 'grass' ? 25 : 0); m.expTotal += gain; m.skill += gain; m.rebirths++; }
+  const gain = coinGain() + (kind === 'grass' ? 25 : 0);
+  m.coins += gain; m.minted += gain; m.rebirths++;
   if (kind === 'grass') m.grass++;
-  if (kind === 'gameover') m.gameovers++;
   closeModal();
   startRun(m, S.sound);
+  sfx('coin');
   if (kind === 'rebirth') {
-    say('* Nuevo trabajo. Tu jefe valora tus ' + m.expTotal + ' años de experiencia. Te sentó junto al baño.');
-    say('* Gasta tus puntos de habilidad en la pestaña PASTO.');
-  } else if (kind === 'grass') {
-    say('* Volviste a la compu. Pero ahora sabes que afuera existe. Tu producción se duplicó para siempre.');
+    say('* Renunciaste. Te pagaron ' + coinsTxt(gain) + '. Tu nuevo jefe te sentó junto al baño.');
+    say('* Gasta tus CuackCoins en el ÁRBOL (pestaña PASTO). La Cafetera desbloquea el café.');
   } else {
-    say('* Despertaste en tu cuarto. Te duele la frente. No recuerdas qué pasó.');
+    say('* Volviste a la compu. Pero ahora sabes que afuera existe. Tu producción se duplicó para siempre.');
   }
 }
 function askReset() {
-  if (enc || sleeping || asking) return;
+  if (enc || sleeping || asking || mg) return;
   openModal(
     '<div class="m-eyebrow">BORRAR PARTIDA</div>' +
-    '<p class="m-txt">* ¿Seguro? Se borra TODO: líneas, agentes, años de experiencia, habilidades y algo de dignidad.</p>' +
+    '<p class="m-txt">* ¿Seguro? Se borra TODO: líneas, agentes, CuackCoins, el árbol y algo de dignidad.</p>' +
     '<div class="m-btns"><button class="btn" type="button" data-close>CANCELAR</button>' +
     '<button class="btn" type="button" data-act="reset" style="border-color:var(--bad);color:var(--bad)">SI, BORRAR TODO</button></div>');
 }
@@ -1740,11 +2274,14 @@ function doReset() {
    ===================================================================== */
 
 let shopRefs = [];
-function makeItem(withPlan) {
+function makeItem(opts) {
+  opts = opts || {};
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'item';
-  b.innerHTML = '<span class="r1"><span class="nm"></span><span class="cnt"></span></span><span class="ds"></span>' +
-    (withPlan ? '<span class="plan"></span>' : '') + '<span class="r2"><span class="fx"></span><span class="pr"></span></span>';
+  b.type = 'button'; b.className = 'item' + (opts.icon ? ' has-ico' : '');
+  b.innerHTML = (opts.icon ? '<canvas class="ico" width="10" height="12"></canvas>' : '') +
+    '<span class="ib"><span class="r1"><span class="nm"></span><span class="cnt"></span></span><span class="ds"></span>' +
+    (opts.plan ? '<span class="plan"></span>' : '') + '<span class="r2"><span class="fx"></span><span class="pr"></span></span></span>';
+  if (opts.icon) drawIcon(b.querySelector('.ico'), opts.icon);
   return { b, nm: b.querySelector('.nm'), cnt: b.querySelector('.cnt'), ds: b.querySelector('.ds'), fx: b.querySelector('.fx'), pr: b.querySelector('.pr'), plan: b.querySelector('.plan') };
 }
 function addDiv(cls, html) { const d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; el.slist.appendChild(d); return d; }
@@ -1766,7 +2303,7 @@ function buildGens() {
   for (const g of GENS) {
     if (g.zone > S.zone) { teaser(g.zone); break; }
     const pl = PLAN_OF[g.id];
-    const it = makeItem(!!pl);
+    const it = makeItem({ icon: g.id, plan: !!pl });
     it.nm.textContent = g.name; it.ds.textContent = g.desc;
     it.b.addEventListener('click', () => buyGen(g));
     el.slist.appendChild(it.b);
@@ -1836,7 +2373,20 @@ function buildZones() {
   }
 }
 function buildGrass() {
-  // 1. Plan para tocar pasto
+  // 1. CuackCoins y árbol
+  const cw = addDiv('psec gold', '<div class="ph">CUACKCOINS</div><div class="pgain"></div><p class="pd"></p>');
+  const cwv = cw.querySelector('.pgain'), cwd = cw.querySelector('.pd');
+  const tb = document.createElement('button');
+  tb.className = 'btn coinbtn'; tb.type = 'button'; tb.textContent = 'ABRIR ARBOL DE DESBLOQUEOS';
+  tb.addEventListener('click', openTree);
+  cw.appendChild(tb);
+  shopRefs.push(() => {
+    setT(cwv, 'Tienes ' + coinsTxt(S.meta.coins) + '.');
+    setT(cwd, 'Has minado ' + S.meta.minted + ' en total: +' + Math.round(coinBonus() * 100) + '% de producción para siempre' +
+      (S.meta.grass ? ' y x' + (1 + S.meta.grass) + ' por la Vitamina D.' : '.') + ' Las ganas al renunciar.');
+  });
+
+  // 2. Plan para tocar pasto
   const plan = addDiv('psec green', '<div class="ph">PLAN PARA TOCAR PASTO</div><p class="pd">Para salir sin que nadie lo note, tus IAs tienen que hacer todo tu trabajo. Cada tarea necesita un agente específico.</p>');
   for (const p of PLAN) {
     const g = GEN[p.gen];
@@ -1859,45 +2409,26 @@ function buildGrass() {
   plan.appendChild(gb);
   shopRefs.push(() => { gb.disabled = !planDone(); });
 
-  // 2. Rebirth
-  const reb = addDiv('psec', '<div class="ph">RENUNCIAR (REBIRTH)</div><p class="pd">Vuelves a empezar desde tu cuarto en otro trabajo. Te llevas años de experiencia: cada uno da +10% de producción para siempre y un punto de habilidad.</p><div class="pgain"></div>');
+  // 3. Rebirth
+  const reb = addDiv('psec', '<div class="ph">RENUNCIAR (REBIRTH)</div><p class="pd">Vuelves a empezar desde tu cuarto. Te llevas CuackCoins según las líneas que produjiste en esta partida. El árbol y las monedas no se pierden.</p><div class="pgain"></div>');
   const gainEl = reb.querySelector('.pgain');
   const rb = document.createElement('button');
-  rb.className = 'btn'; rb.type = 'button'; rb.textContent = 'RENUNCIAR';
+  rb.className = 'btn coinbtn'; rb.type = 'button'; rb.textContent = 'RENUNCIAR';
   rb.addEventListener('click', askRebirth);
   reb.appendChild(rb);
   shopRefs.push(() => {
-    const g = expGain();
+    const g = coinGain();
     setT(gainEl, g >= 1
-      ? 'Ganarías ' + g + (g > 1 ? ' años' : ' año') + '. El siguiente llega a las ' + fmt(nextExpAt()) + ' líneas de esta partida.'
-      : 'Tu primer año llega a las ' + fmt(nextExpAt()) + ' líneas de esta partida (llevas ' + fmt(S.total) + ').');
+      ? 'Ganarías ' + coinsTxt(g) + '. La siguiente llega a las ' + fmt(nextCoinAt()) + ' líneas de esta partida.'
+      : 'Tu primera CuackCoin llega a las ' + fmt(nextCoinAt()) + ' líneas de esta partida (llevas ' + fmt(S.total) + ').');
     rb.disabled = g < 1;
   });
-
-  // 3. Habilidades
-  const sk = addDiv('psec', '<div class="ph"></div>');
-  const skh = sk.querySelector('.ph');
-  shopRefs.push(() => setT(skh, 'HABILIDADES · ' + S.meta.skill + (S.meta.skill === 1 ? ' PUNTO' : ' PUNTOS')));
-  for (const pk of PERKS) {
-    const it = makeItem();
-    it.nm.textContent = pk.name; it.ds.textContent = pk.desc;
-    it.b.addEventListener('click', () => buyPerk(pk));
-    sk.appendChild(it.b);
-    shopRefs.push(() => {
-      const own = perk(pk.id), ok = !own && S.meta.skill >= pk.cost;
-      setT(it.cnt, own ? 'LISTO' : '');
-      setT(it.pr, own ? 'APRENDIDA' : pk.cost + (pk.cost > 1 ? ' pts' : ' pt'));
-      it.b.classList.toggle('ok', ok);
-      it.b.classList.toggle('maxed', own);
-      it.b.setAttribute('aria-disabled', String(!ok));
-    });
-  }
 }
 function updateShop() {
   for (const f of shopRefs) f();
   const anyGen = GENS.some((g) => g.zone <= S.zone && S.loc >= gcost(g, 1));
   const anyUp = UPS.some((u) => u.zone <= S.zone && up(u.id) < u.max && S.loc >= u.cost(up(u.id)));
-  const anyGrass = planDone() || PERKS.some((p) => !perk(p.id) && S.meta.skill >= p.cost);
+  const anyGrass = planDone() || TREE.some((t) => nodeState(t) === 'afford');
   tabEls.gens.classList.toggle('has', anyGen && S.tab !== 'gens');
   tabEls.ups.classList.toggle('has', anyUp && S.tab !== 'ups');
   tabEls.zones.classList.toggle('has', canMove() && S.tab !== 'zones');
@@ -1913,9 +2444,10 @@ function buyGen(g) {
   sfx('buy');
   status('Compraste ' + n + ' × ' + g.name);
   const F = S.flags;
-  if (g.id === 'autocomplete' && !F.auto1) { F.auto1 = 1; say('* ¡Autocompletado! Mira tu pantalla: el texto gris se escribe solo.'); }
-  if (g.id === 'junior' && !F.junior1) { F.junior1 = 1; say('* Tu agente junior ya está escribiendo en su ventana. También alucina bugs. Vigílalo.'); }
-  if (g.id === 'revisor' && !F.rev1) { F.rev1 = 1; say('* Tu bot revisor aplasta bugs solo. No pide aumento.'); }
+  if (g.id === 'autocomplete' && !F.auto1) { F.auto1 = 1; say('* ¡Copiloto a bordo! Mira tu pantalla: el texto gris se escribe solo.'); }
+  if (g.id === 'junior' && !F.junior1) { F.junior1 = 1; say('* Chatito ya está escribiendo en su ventana. Dice que todo funciona. No le creas: alucina bugs.'); }
+  if (g.id === 'revisor' && !F.rev1) { F.rev1 = 1; say('* Grokcito aplasta bugs solo. Y te los restriega en la cara.'); }
+  if (g.id === 'senior' && !F.sen1) { F.sen1 = 1; say('* Claudio llegó. Te preguntó tres veces si estabas seguro antes de empezar.'); }
   if (PLAN_OF[g.id] && !F.plan1) { F.plan1 = 1; say('* Ese agente sirve para tu plan de tocar pasto. Revisa la pestaña PASTO.'); }
   syncPanes(); updateShop(); updateHUD();
 }
@@ -1926,20 +2458,11 @@ function buyUp(u) {
   if (S.loc + 1e-6 < c) { sfx('err'); return; }
   audioUnlock();
   S.loc -= c; S.ups[u.id] = l + 1;
-  if (u.id === 'silla') S.energy += 60;
+  if (u.id === 'silla') S.energy += 50;
   sfx('buy');
   status('Mejora: ' + u.name);
   if (u.id === 'ram' && l === 0) say('* Descargaste RAM. De un sitio muy confiable. Funciona, no preguntes.');
   updateShop(); updateHUD(); renderCode();
-}
-function buyPerk(pk) {
-  if (perk(pk.id) || S.meta.skill < pk.cost) { sfx('err'); return; }
-  S.meta.skill -= pk.cost;
-  S.meta.perks[pk.id] = 1;
-  applyStartPerks();
-  sfx('buy');
-  status('Habilidad: ' + pk.name);
-  save(); syncPanes(); buildShop(); updateHUD();
 }
 
 /* =====================================================================
@@ -1947,7 +2470,7 @@ function buyPerk(pk) {
    ===================================================================== */
 
 function updateHUD() {
-  const deep = S.desvelo && S.pes > 75;
+  const deep = S.desvelo && S.pes > 60;
   setT(el.hLoc, deep && Math.random() < 0.25 ? '▓▓▓▓' : fmt(S.loc));
   setT(el.hPs, '+' + fmt(perSecond(), true) + '/s');
   setT(el.hPk, fmt(locPerKey(), true));
@@ -1955,18 +2478,22 @@ function updateHUD() {
   setT(el.hBugs, S.bugs.length + (pen ? ' (-' + pen + '%)' : ''));
   el.hBugsWrap.classList.toggle('bad', S.bugs.length > 0);
   setT(el.hDay, S.day + ' · ' + fmtClock(clockMin()));
-  const showXp = S.meta.expTotal > 0 || S.meta.grass > 0;
-  el.hExpWrap.hidden = !showXp;
-  if (showXp) setT(el.hExp, S.meta.expTotal + ' · x' + fmt(metaMult(), true));
+  const showCoin = S.meta.minted > 0;
+  el.hCoinWrap.hidden = !showCoin;
+  if (showCoin) setT(el.hCoin, String(S.meta.coins));
   const me = maxEnergy(), fr = Math.max(0, Math.min(1, S.energy / me));
   el.enFill.style.width = (fr * 100).toFixed(1) + '%';
   el.enFill.classList.toggle('low', fr < 0.25);
-  setT(el.enLbl, S.desvelo ? (S.pes > 50 ? 'E N E R G I A' : 'ENERGIA ???') : 'ENERGIA');
-  setT(el.enTxt, (S.desvelo && S.pes > 50 ? '???' : Math.floor(S.energy)) + '/' + me);
-  const cc = coffeeCost(), cmax = coffeeMax(), cfull = S.coffeesToday >= cmax;
-  setT(el.cofCost, cfull ? '-' : fmt(cc));
-  setT(el.cofCnt, S.coffeesToday + '/' + cmax);
-  el.cofBtn.disabled = !S.desvelo && (cfull || S.loc < cc);
+  setT(el.enLbl, S.desvelo ? (S.pes > 40 ? 'E N E R G I A' : 'ENERGIA ???') : 'ENERGIA');
+  setT(el.enTxt, (S.desvelo && S.pes > 40 ? '???' : Math.floor(S.energy)) + '/' + me);
+  const cmax = coffeeMax();
+  el.cofBtn.hidden = cmax === 0;
+  if (cmax > 0) {
+    const cc = coffeeCost(), cfull = S.coffeesToday >= cmax;
+    setT(el.cofCost, cfull ? '-' : fmt(cc));
+    setT(el.cofCnt, S.coffeesToday + '/' + cmax);
+    el.cofBtn.disabled = !S.desvelo && (cfull || S.loc < cc);
+  }
   setT(el.dbgCnt, String(S.bugs.length));
   el.dbgBtn.disabled = !S.bugs.length;
   el.dbgBtn.classList.toggle('alert', S.bugs.length > 0);
@@ -1983,13 +2510,13 @@ function updateHUD() {
 
 function checkHints() {
   const F = S.flags;
-  if (!F.loc15 && S.loc >= 15 && !S.gens.autocomplete) { F.loc15 = 1; say('* Ya juntaste 15 líneas. Compra AUTOCOMPLETADO en la tienda: escribe solo en tu pantalla.'); }
+  if (!F.loc25 && S.loc >= 25 && !S.gens.autocomplete) { F.loc25 = 1; say('* Ya juntaste 25 líneas. Compra un COPILOTO en la tienda: escribe solo en tu pantalla.'); }
   if (!F.tired2 && sleepiness() > 0.3 && !S.desvelo) { F.tired2 = 1; say('* Todo se está poniendo borroso. Es el sueño. Cansado tecleas más bugs.'); }
   const nz = ZONES[S.zone + 1];
   if (nz && !F['z' + (S.zone + 1)] && canMove()) { F['z' + (S.zone + 1)] = 1; say('* ¡Ya puedes mudarte a ' + nz.name + '! Abre la pestaña ZONAS.'); }
-  if (!F.many && S.bugs.length >= 8) { F.many = 1; say('* Tu código ya parece queso suizo. Debuguea o compra un BOT REVISOR.'); }
+  if (!F.many && S.bugs.length >= 8) { F.many = 1; say('* Tu código ya parece queso suizo. Debuguea o contrata a GROKCITO.'); }
   if (!F.grass1 && S.zone >= 2) { F.grass1 = 1; say('* Tu meta real es salir a tocar pasto. En la pestaña PASTO está el plan: cada IA tiene un trabajo.'); }
-  if (!F.reb1 && expGain() >= 1) { F.reb1 = 1; say('* Ya podrías RENUNCIAR (pestaña PASTO): empiezas de cero, pero con experiencia que te hace más rápido.'); }
+  if (!F.coin1 && coinGain() >= 1 && S.meta.rebirths === 0) { F.coin1 = 1; say('* Ya podrías RENUNCIAR (pestaña PASTO) y cobrar en CuackCoins. Con ellas desbloqueas el café y más.'); }
   if (!F.planok && planDone()) { F.planok = 1; say('* Tus IAs ya hacen todo tu trabajo. Pestaña PASTO. Es hora de salir.', true); }
 }
 function intro() {
@@ -1998,7 +2525,7 @@ function intro() {
   say(touch
     ? '* Toca TECLEAR para programar. Con teclado es más rápido: cualquier tecla sirve.'
     : '* Escribe en el teclado para programar. Cualquier tecla sirve. Nadie lo va a notar.');
-  say('* Cada tecla cansa. Cuando todo se ponga borroso, ve a dormir.');
+  say('* Cada tecla cansa. Cuando todo se ponga borroso, ve a dormir. Y no, todavía no hay café.');
 }
 
 /* =====================================================================
@@ -2009,17 +2536,17 @@ let fxKey = '', nextBlink = 0;
 function applyFx(now) {
   const sl = sleepiness();
   const p = S.desvelo ? S.pes / 100 : 0;
-  let blur = titleOpen || sleeping ? 0 : sl * 1.4 + (S.desvelo ? 1 + p * 2.8 : 0);
+  let blur = titleOpen || sleeping || mg ? 0 : sl * 1.4 + (S.desvelo ? 1 + p * 2.8 : 0);
   blur = Math.round(blur * 20) / 20;
   let f = blur > 0 ? 'blur(' + blur + 'px)' : '';
   if (S.desvelo && !sleeping) f += ' saturate(' + (1 - p * 0.5).toFixed(2) + ') hue-rotate(' + Math.round(-p * 40) + 'deg) contrast(' + (1 + p * 0.3).toFixed(2) + ')';
   f = f.trim();
   if (f !== fxKey) { fxKey = f; el.app.style.filter = f || 'none'; }
-  const vo = sleeping || titleOpen ? 0 : Math.min(1, sl * 0.6 + (S.desvelo ? 0.35 + p * 0.6 : 0));
+  const vo = sleeping || titleOpen || mg ? 0 : Math.min(1, sl * 0.6 + (S.desvelo ? 0.35 + p * 0.6 : 0));
   const vs = vo.toFixed(2);
   if (el.vig._o !== vs) { el.vig._o = vs; el.vig.style.opacity = vs; }
   el.vig.classList.toggle('red', S.desvelo);
-  if (!reduce && !sleeping && !titleOpen && !modalOpen && (sl > 0.6 || S.desvelo) && now > nextBlink) {
+  if (!reduce && !sleeping && !titleOpen && !modalOpen && !mg && (sl > 0.6 || S.desvelo) && now > nextBlink) {
     const dur = S.desvelo ? 260 + p * 520 : 220;
     el.lids.classList.add('shut');
     setTimeout(() => el.lids.classList.remove('shut'), dur);
@@ -2032,7 +2559,7 @@ function tick() {
   lastTick = now;
   if (dt <= 0) return;
   if (dt > 7200) dt = 7200;
-  const boost = sleeping && sleeping.phase === 'sleep' ? 1.5 : 1;
+  const boost = sleeping && sleeping.phase === 'sleep' ? SLEEP_BOOST : 1;
   addLoc(perSecond() * dt * boost);
   const br = agentBugRate();
   if (br > 0) { bugAcc += br * dt; while (bugAcc >= 1) { bugAcc -= 1; spawnBug('agent'); } }
@@ -2047,11 +2574,13 @@ function tick() {
     if (!S.bugs.length) revAcc = Math.min(revAcc, 1);
   }
   if (sleeping) sleepFrame(now);
+  // El desvelo no se queda quieto: aunque no teclees, la pesadilla avanza.
+  if (S.desvelo && !busy()) { S.pes = Math.min(100, S.pes + 0.8 * Math.min(dt, 1)); desveloStep(); }
   tickAutocomplete(Math.min(dt, 1));
   tickPanes(Math.min(dt, 1));
   if (!titleOpen) {
     checkHints();
-    if (!dcur && !dq.length && !sleeping && !enc && !modalOpen && !asking && !S.desvelo && now - lastDialogEnd > 80000) say(pick(QUIPS));
+    if (!dcur && !dq.length && !busy() && !S.desvelo && now - lastDialogEnd > 80000) say(pick(QUIPS));
   }
   applyFx(now);
   updateHUD();
@@ -2319,7 +2848,7 @@ function drawDev(bx, now) {
   const hy = 37 + droop;
   R(bx + 1, hy, 10, 11, SKIN); R(bx, hy - 2, 11, 4, HAIR); R(bx, hy, 4, 8, HAIR); R(bx + 11, hy + 5, 1, 2, SKIN);
   const blink = !reduce && (now % 3400) < 130;
-  const eye = S.desvelo && S.pes > 40 ? '#ff2030' : '#222222';
+  const eye = S.desvelo && S.pes > 30 ? '#ff2030' : '#222222';
   if (S.desvelo) { R(bx + 7, hy + 4, 3, 2, eye); R(bx + 7, hy + 6, 3, 1, '#7a5a8a'); }
   else if (fr < 0.25 || blink) R(bx + 8, hy + 5, 2, 1, eye);
   else R(bx + 8, hy + 4, 1, 2, eye);
@@ -2329,61 +2858,27 @@ function drawDev(bx, now) {
   R(bx + 5, 52, 4, 7, HOOD); R(bx + 7, 56 + o, 12, 3, HOOD); R(bx + 19, 56 + o, 3, 3, SKIN);
 }
 function drawMiniDuck(x, y) {
-  const c = S.desvelo && S.pes > 50 ? '#6b6b73' : '#ffd447';
-  R(x + 1, y, 3, 2, c); R(x + 3, y, 1, 1, S.desvelo && S.pes > 50 ? '#ff2030' : '#111111'); R(x + 4, y + 1, 2, 1, '#ff8a3d');
+  const c = S.desvelo && S.pes > 40 ? '#6b6b73' : '#ffd447';
+  R(x + 1, y, 3, 2, c); R(x + 3, y, 1, 1, S.desvelo && S.pes > 40 ? '#ff2030' : '#111111'); R(x + 4, y + 1, 2, 1, '#ff8a3d');
   R(x, y + 2, 5, 3, c); R(x - 1, y + 2, 1, 1, c);
 }
-function robot(x, now, i, body, eye) {
-  const b = reduce ? 0 : (Math.floor(now / 300) + i) % 2;
-  const y = 68 - b;
-  R(x + 3, y - 3, 1, 3, '#9a9aa6'); R(x + 3, y - 4, 1, 1, '#ff5263');
-  R(x, y, 7, 5, body); R(x + 1, y + 1, 5, 3, '#14161c');
-  const bl = !reduce && (Math.floor(now / 2000) + i) % 4 === 0 && (now % 2000) < 150;
-  const ec = S.desvelo && S.pes > 45 ? '#ff2030' : eye;
-  if (!bl || (S.desvelo && S.pes > 45)) { R(x + 2, y + 2, 1, 1, ec); R(x + 4, y + 2, 1, 1, ec); }
-  R(x + 1, y + 5, 5, 4, body); R(x + 2, y + 6, 3, 1, '#14161c');
-  R(x + 1, y + 9, 2, 80 - (y + 9), '#55555f'); R(x + 4, y + 9, 2, 80 - (y + 9), '#55555f');
-}
-const UNIT = {
-  j: (x, now, i) => robot(x, now, i, '#e6e6ee', '#4dd4ff'),
-  e: (x, now, i) => robot(x, now, i, '#7fd38f', '#ffffff'),
-  s: (x, now, i) => robot(x, now, i, '#5a8fd8', '#ffd447'),
-  a: (x, now, i) => robot(x, now, i, '#f0a050', '#ffffff'),
-  w: (x, now, i) => robot(x, now, i, '#9a6ad8', '#ff8fd0'),
-  o: (x, now, i) => robot(x, now, i, '#ff7a5a', '#ffd447'),
-  g: (x, now, i) => {
-    R(x, 68, 10, 12, '#2b2f3a'); R(x, 68, 10, 1, '#3d4250'); R(x + 2, 70, 6, 6, '#1a1d24'); R(x + 4, 72, 2, 2, '#555b6a');
-    const fp = [[4, 71], [6, 72], [5, 74], [3, 73]][reduce ? 0 : (Math.floor(now / 80) + i) % 4];
-    R(x + fp[0], fp[1], 1, 1, '#9aa3b5'); R(x + 8, 78, 1, 1, '#5cff9d');
-  },
-  d: (x, now) => {
-    R(x, 54, 10, 26, '#1c2433'); R(x + 1, 55, 8, 24, '#0f1622');
-    const t = reduce ? 0 : Math.floor(now / 300);
-    for (let y = 57; y < 78; y += 3) {
-      R(x + 2, y, 6, 2, '#1c2738');
-      R(x + 3, y, 1, 1, hsh(x + y + t) < 0.6 ? '#5cff9d' : '#1c2738');
-      R(x + 5, y, 1, 1, hsh(x * 3 + y + t * 2) < 0.5 ? '#4dd4ff' : '#1c2738');
-    }
-  },
-  c: (x, now, i) => {
-    const b = reduce ? 0 : (Math.floor(now / 400) + i) % 2;
-    R(x + 2, 61 - b, 5, 5, SKIN); R(x + 2, 60 - b, 5, 2, HAIR); R(x + 5, 63 - b, 1, 1, '#222222');
-    R(x + 1, 66, 7, 7, '#d9a62e'); R(x + 2, 73, 2, 7, PANTS); R(x + 5, 73, 2, 7, PANTS);
-  },
-};
-const UNIT_W = { c: 10, d: 12, g: 12, o: 10, w: 10, a: 10, s: 10, e: 10, j: 10 };
-const UNIT_ORDER = [['clon', 'c', 2], ['datacenter', 'd', 3], ['gpu', 'g', 3], ['devops', 'o', 3], ['swarm', 'w', 3], ['avatar', 'a', 3], ['senior', 's', 4], ['correo', 'e', 4], ['junior', 'j', 5]];
+// Tus IAs paradas junto al escritorio, cada una con su monito.
+const UNIT_ORDER = [['clon', 2], ['datacenter', 3], ['gpu', 3], ['devops', 3], ['swarm', 3], ['avatar', 3], ['senior', 3], ['correo', 3], ['revisor', 3], ['junior', 4]];
+const HARDWARE = new Set(['gpu', 'datacenter']);
 function drawUnits(ax, W, now) {
-  const counts = UNIT_ORDER.map((o) => Math.min(S.gens[o[0]] || 0, o[2]));
+  const counts = UNIT_ORDER.map((o) => Math.min(S.gens[o[0]] || 0, o[1]));
   const units = [];
   const maxR = Math.max(0, ...counts);
-  for (let r = 0; r < maxR; r++) UNIT_ORDER.forEach((o, i) => { if (counts[i] > r) units.push(o[1]); });
+  for (let r = 0; r < maxR; r++) UNIT_ORDER.forEach((o, i) => { if (counts[i] > r) units.push(o[0]); });
+  const scary = S.desvelo && S.pes > 30 ? { k: '#ff2030', s: '#ff2030' } : null;
   let x = ax;
   for (let i = 0; i < units.length; i++) {
-    const k = units[i];
-    if (x + UNIT_W[k] - 2 > W) break;
-    UNIT[k](x, now, i);
-    x += UNIT_W[k];
+    if (x + 10 > W) break;
+    const id = units[i], s = SPR[id];
+    const bob = HARDWARE.has(id) || reduce ? 0 : (Math.floor(now / 320) + i) % 2;
+    paintMap(sg, s.m, s.p, x, 68 - bob, scary);
+    if (id === 'datacenter' && !reduce && (Math.floor(now / 300) + i) % 2) R(x + 3, 70, 1, 1, '#1c2433');
+    x += 11;
   }
 }
 function drawCrawlers(W, now) {
@@ -2409,14 +2904,14 @@ function drawScene(now) {
   const night = isNight(hr);
   const bx = Math.max(44, cx - 52);
   let jx = 0, jy = 0;
-  const shaky = (S.coffeesToday >= 3 && now - lastKeyAt < 200) || (S.desvelo && S.pes > 70);
+  const shaky = (S.coffeesToday >= 3 && now - lastKeyAt < 200) || (S.desvelo && S.pes > 55);
   if (shaky && !reduce) { jx = Math.round(Math.random() * 2 - 1); jy = Math.round(Math.random() * 2 - 1); }
   sg.setTransform(1, 0, 0, 1, jx, jy);
   R(-2, -2, W + 4, SH + 4, P.wall);
   BG[z](W, bx, now, hr, P);
   if (z !== 6) floorDraw(W, P, z); else cloudFloor(W);
   if (night && z !== 4 && z !== 6) R(-2, -2, W + 4, SH + 4, 'rgba(6,8,32,0.32)');
-  if (S.desvelo && S.pes > 55 && !reduce && Math.floor(now / 1400) % 3 === 0) bigDuck(Math.max(0, bx - 40), 14, '#1a0508');
+  if (S.desvelo && S.pes > 40 && !reduce && Math.floor(now / 1400) % 3 === 0) bigDuck(Math.max(0, bx - 40), 14, '#1a0508');
   drawDesk(bx, P);
   drawMonitor(bx, now);
   drawMugs(bx, now);
@@ -2449,19 +2944,17 @@ function drawGrass(ctx, t) {
     P(x + 1, 66 + Math.floor(hsh(x) * 20), 1, 2, '#3f8a32');
   }
   for (let i = 0; i < 8; i++) { const fx = Math.floor(hsh(i * 13) * 150) + 4, fy = 64 + Math.floor(hsh(i * 17) * 22); P(fx, fy, 2, 2, ['#ffffff', '#ffd447', '#ff8fd0'][i % 3]); P(fx, fy + 2, 1, 2, '#3f8a32'); }
-  // árbol
   P(14, 30, 6, 32, '#6b432b'); P(2, 14, 30, 20, '#3f8a32'); P(6, 8, 22, 10, '#4fa040'); P(0, 22, 34, 8, '#3f8a32');
-  // tú, agachado tocando el pasto
   const x = 72;
   P(x + 2, 74, 3, 12, PANTS); P(x + 8, 74, 3, 12, PANTS); P(x + 1, 85, 5, 2, '#eeeeee'); P(x + 8, 85, 5, 2, '#eeeeee');
   P(x, 62, 13, 13, HOOD);
   P(x + 9, 54, 9, 9, SKIN); P(x + 8, 52, 10, 3, HAIR); P(x + 8, 52, 3, 7, HAIR); P(x + 15, 57, 1, 1, '#222222');
   P(x + 13, 66, 4, 3, HOOD); P(x + 16, 68, 3, 12, HOOD); P(x + 16, 80, 3, 3, SKIN);
   P(x + 13, 77, 1, 1, '#ffd447'); P(x + 22, 79, 1, 1, '#ffd447');
-  // Pato, feliz
   const d = 104;
   P(d + 1, 74, 4, 3, '#ffd447'); P(d + 4, 74, 1, 1, '#111111'); P(d + 5, 75, 2, 1, '#ff8a3d'); P(d, 77, 7, 4, '#ffd447'); P(d - 1, 77, 1, 2, '#ffd447');
-  // laptop cerrada, tirada en el pasto
+  // Tus IAs se quedaron adentro trabajando; Claudio se asoma por la ventana.
+  P(124, 54, 22, 18, '#d8d0c0'); P(126, 56, 18, 14, '#5fb0e8'); paintMap(ctx, SPR.senior.m, SPR.senior.p, 130, 58);
   P(40, 82, 16, 2, '#9aa3b5'); P(40, 81, 16, 1, '#c4cbd8');
 }
 
@@ -2529,18 +3022,14 @@ const BUG_SPLAT = [
 ];
 function drawMap(ctx, map, pal) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) {
-    const c = map[y][x];
-    if (c === '.' || !pal[c]) continue;
-    ctx.fillStyle = pal[c]; ctx.fillRect(x, y, 1, 1);
-  }
+  paintMap(ctx, map, pal, 0, 0);
 }
 const duckCtx = $('#duckCv').getContext('2d');
 const bugCtx = $('#bugCv').getContext('2d');
 let duckState = '', bugState = '';
 function drawDuck(now) {
   const open = dTyper && !reduce ? Math.floor(now / 110) % 2 : 0;
-  const dark = S.desvelo && S.pes > 50;
+  const dark = S.desvelo && S.pes > 40;
   const key = open + (dark ? 'n' : 'd');
   if (key === duckState) return;
   duckState = key;
@@ -2579,11 +3068,17 @@ function frame(now) {
 
 const IGN = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'OS', 'ContextMenu', 'NumLock', 'ScrollLock', 'Fn', 'AltGraph', 'Hyper', 'Super', 'Escape']);
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab']);
+const MG_KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
 document.addEventListener('keydown', (e) => {
   lastKeydownAt = performance.now();
   if (e.ctrlKey || e.metaKey) return;
   const k = e.key || '';
   if (titleOpen) { if (!IGN.has(k)) { e.preventDefault(); startGame(); } return; }
+  if (mg) {
+    if (MG_KEYS[k]) { e.preventDefault(); mgSetWant(MG_KEYS[k]); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (mg.state !== 'play') mgGoPressed(); }
+    return;
+  }
   if (modalOpen) { if (k === 'Escape' && !modalLock) closeModal(); return; }
   if (asking) {
     if (ARROWS.has(k)) { e.preventDefault(); setAskSel(1 - askSel); }
@@ -2612,7 +3107,7 @@ document.addEventListener('keydown', (e) => {
 el.kbd.addEventListener('input', () => {
   const v = el.kbd.value;
   el.kbd.value = '';
-  if (!v || asking) return;
+  if (!v || asking || mg) return;
   const now = performance.now();
   if (enc) { if (now - lastEncKeyAt < 40) return; for (const ch of v) encKey(ch); return; }
   if (now - lastKeydownAt < 40) return;
@@ -2631,6 +3126,17 @@ el.encNext.addEventListener('click', nextEnc);
 el.slGo.addEventListener('click', endSleep);
 el.askYes.addEventListener('click', () => { setAskSel(0); answerAsk(true); });
 el.askNo.addEventListener('click', () => { setAskSel(1); answerAsk(false); });
+el.mgGo.addEventListener('click', mgGoPressed);
+el.dpad.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); mgSetWant(b.dataset.d); }));
+let swipe = null;
+el.mgCv.addEventListener('pointerdown', (e) => { swipe = [e.clientX, e.clientY]; });
+el.mgCv.addEventListener('pointerup', (e) => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1];
+  swipe = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+  mgSetWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+});
 el.startBtn.addEventListener('click', startGame);
 el.titleOv.addEventListener('click', startGame);
 el.sndBtn.addEventListener('click', () => { S.sound = !S.sound; if (S.sound) audioUnlock(); updateHUD(); save(); });
@@ -2643,7 +3149,7 @@ el.buyAmt.querySelectorAll('.amt').forEach((b) => b.addEventListener('click', ()
 // Que un clic con el mouse no deje el foco en un botón (si no, Espacio/Enter lo volverían a activar al teclear).
 document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('button');
-  if (b && e.detail > 0) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0);
+  if (b && e.detail > 0 && !b.dataset.node) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0);
 });
 window.addEventListener('blur', () => { if (!touch && !titleOpen) el.focusMsg.hidden = false; });
 window.addEventListener('focus', () => { el.focusMsg.hidden = true; });
@@ -2671,12 +3177,15 @@ function boot(data) {
   else { try { const raw = localStorage.getItem(KEY); if (raw) loaded = JSON.parse(raw); } catch (e) { loaded = null; } }
   S = merge(loaded);
   isNew = !loaded;
-  if (isNew) S.energy = maxEnergy();
-  else if (!hot) {
-    const away = (Date.now() - (S.last || Date.now())) / 1000;
-    if (away > 60) {
-      const g = perSecond() * Math.min(away, 4 * 3600) * 0.5;
-      if (g >= 1) { addLoc(g); pendingWelcome = '* Volviste. Mientras no estabas, tus agentes escribieron ' + fmt(g) + ' líneas.'; }
+  if (isNew) { S.energy = maxEnergy(); takeSnap(); }
+  else {
+    if (!S.snap) takeSnap();
+    if (!hot) {
+      const away = (Date.now() - (S.last || Date.now())) / 1000;
+      if (away > 60) {
+        const g = perSecond() * Math.min(away, 2 * 3600) * 0.25;
+        if (g >= 1) { addLoc(g); pendingWelcome = '* Volviste. Mientras no estabas, tus agentes escribieron ' + fmt(g) + ' líneas.'; }
+      }
     }
   }
   if (!isNew) el.startBtn.textContent = 'CONTINUAR · DIA ' + S.day;
