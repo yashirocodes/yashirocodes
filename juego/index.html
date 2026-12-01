@@ -6,13 +6,13 @@
 <!-- artifact:start -->
 <title>Sueño No Encontrado</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Un juego incremental de teclas, bugs y café: programa, debuguea, duerme y desbloquea zonas hasta llegar a La Nube.">
+<meta name="description" content="Un juego incremental de teclas, bugs, café y pasto: programa, pon a tus IAs a trabajar y sal a tocar pasto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&family=VT323&display=swap">
 <style>
 :root{
-  /* Layout: pantalla de RPG. HUD arriba; escena, editor y acciones a la izquierda; tienda a la derecha; caja de diálogo abajo. */
+  /* Layout: pantalla de RPG. HUD arriba; escena; monitor CRT fijo + ventanas de agentes; acciones; tienda a la derecha; diálogo abajo. */
   --bg:#000000;
   --panel:#08080c;
   --fg:#f3f1ea;
@@ -21,9 +21,11 @@
   --hi:#ffd447;
   --bad:#ff5263;
   --cool:#7fd4ff;
+  --grass:#8ee06a;
   --kw:#ff9be0;
   --fn:#a6e3c4;
   --com:#6f6c78;
+  --bezel:#24232a;
   --f-display:"Press Start 2P", ui-monospace, "Courier New", monospace;
   --f-body:"Pixelify Sans", "Trebuchet MS", system-ui, sans-serif;
   --f-code:"VT323", ui-monospace, "Courier New", monospace;
@@ -42,14 +44,14 @@ button{font:inherit;color:inherit}
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
   grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"hud" "scene" "dialog" "editor" "actions" "shop";
+  grid-template-areas:"hud" "scene" "dialog" "monitor" "actions" "agents" "shop";
 }
 @media (min-width:960px){
   #app{
     height:100%;
-    grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);
-    grid-template-rows:auto clamp(150px,34vh,360px) minmax(150px,1fr) auto auto;
-    grid-template-areas:"hud hud" "scene shop" "editor shop" "actions shop" "dialog dialog";
+    grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr) minmax(330px,1.1fr);
+    grid-template-rows:auto clamp(130px,28vh,300px) minmax(210px,1fr) auto auto;
+    grid-template-areas:"hud hud hud" "scene scene shop" "monitor agents shop" "actions actions shop" "dialog dialog dialog";
   }
 }
 
@@ -58,14 +60,21 @@ button{font:inherit;color:inherit}
 .logo{margin:0;font-family:var(--f-display);font-size:12px;line-height:1.6;letter-spacing:.02em;font-weight:400}
 .logo .e404{color:var(--bad)}
 .stats{display:flex;flex-wrap:wrap;gap:6px 24px;flex:1;min-width:0}
-.stat{display:grid;gap:3px}
+.stat{display:grid;gap:3px;min-width:0}
 .stat .k{font-family:var(--f-display);font-size:8px;color:var(--dim);letter-spacing:.08em}
-.stat .v{font-family:var(--f-code);font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.stat .v{font-family:var(--f-code);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:var(--w,0)}
 .stat.main .v{color:var(--hi);font-size:32px}
 .stat.bad .v{color:var(--bad)}
+.stat.xp .v{color:var(--grass)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .mini{font-family:var(--f-display);font-size:8px;background:none;border:2px solid var(--faint);padding:7px 8px;cursor:pointer;color:var(--dim)}
 .mini:hover{color:var(--fg);border-color:var(--fg)}
+@media (max-width:959px){
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;flex-basis:100%}
+  .stat .v{font-size:22px;min-width:0}
+  .stat.main .v{font-size:26px}
+  .stat.wide{grid-column:span 2}
+}
 
 /* ---------- Escena ---------- */
 .scene{grid-area:scene;position:relative;border:4px solid var(--fg);background:#000;min-height:0;aspect-ratio:16/9;overflow:hidden}
@@ -73,37 +82,65 @@ button{font:inherit;color:inherit}
 .scene canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated}
 .zl{position:absolute;left:8px;top:8px;background:#000;padding:5px 7px;font-family:var(--f-display);font-size:8px;line-height:1.4;max-width:calc(100% - 16px)}
 
-/* ---------- Diálogo ---------- */
-.dialog{grid-area:dialog;border:4px solid var(--fg);background:#000;display:flex;gap:16px;align-items:flex-start;padding:12px 16px;min-height:112px;cursor:pointer;user-select:none}
+/* ---------- Diálogo (altura fija: nada se mueve) ---------- */
+.dialog{grid-area:dialog;border:4px solid var(--fg);background:#000;display:flex;gap:16px;align-items:flex-start;padding:12px 16px;height:124px;overflow:hidden;cursor:pointer;user-select:none}
 .dialog canvas{width:64px;height:64px;flex:none;image-rendering:pixelated;margin-top:2px}
 .dbody{min-width:0;flex:1}
 .who{font-family:var(--f-display);font-size:9px;color:var(--hi);margin-bottom:8px;letter-spacing:.08em}
-.txt{margin:0;font-size:20px;line-height:1.4;white-space:pre-wrap;max-width:70ch;min-height:2.8em}
+.txt{margin:0;font-size:20px;line-height:1.4;white-space:pre-wrap;max-width:70ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+@media (max-width:959px){
+  .dialog{height:142px;gap:12px;padding:10px 12px}
+  .dialog canvas{width:48px;height:48px}
+  .txt{font-size:17px}
+}
 
-/* ---------- Editor ---------- */
-.editor{grid-area:editor;display:flex;flex-direction:column;border:2px solid var(--faint);background:var(--panel);min-height:230px;position:relative;overflow:hidden}
-@media (min-width:960px){.editor{min-height:0}}
-.tabs{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:2px solid var(--faint);font-family:var(--f-code);font-size:19px;color:var(--dim)}
+/* ---------- Monitor CRT (tamaño fijo) ---------- */
+.monitor{grid-area:monitor;display:flex;flex-direction:column;background:var(--bezel);border:4px solid var(--fg);padding:10px 10px 6px;height:260px;min-height:0}
+@media (min-width:960px){.monitor{height:auto}}
+.crt{flex:1;min-height:0;display:flex;flex-direction:column;background:#05070a;position:relative;overflow:hidden;border:2px solid #000;box-shadow:inset 0 0 26px rgba(0,0,0,.95)}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.tabs{display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:2px solid #15151c;font-family:var(--f-code);font-size:17px;color:var(--dim);flex:none}
 .tabs .file{color:var(--fg);background:#15151c;padding:0 8px;border-top:2px solid var(--hi);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tabs .mod{color:var(--hi);font-size:14px}
+.tabs .mod{color:var(--hi);font-size:13px}
 .tabs .spacer{flex:1}
-.code{flex:1;padding:8px 0;overflow:hidden;font-family:var(--f-code);font-size:20px;line-height:1.18;min-height:0}
-.ln{display:flex;padding-right:12px}
-.ln .no{width:3.4em;flex:none;text-align:right;padding-right:14px;color:#4b4943;user-select:none}
-.ln .tx{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.code{flex:1;min-height:0;overflow:hidden;padding:6px 0;font-family:var(--f-code);font-size:19px;line-height:22px;text-shadow:0 0 6px rgba(255,255,255,.12)}
+@media (max-width:959px){.code{font-size:17px;line-height:20px}}
+.ln{display:flex;white-space:pre;padding-right:8px}
+.ln .no{width:2.8em;flex:none;text-align:right;padding-right:10px;color:#4b4943;user-select:none}
+.ln .tx{min-width:0;overflow:hidden}
 .ln.cur{background:#ffffff09}
 .ln.bug .tx{text-decoration:underline wavy var(--bad);text-underline-offset:4px;text-decoration-thickness:1px}
 .ln.bug .no{color:var(--bad)}
-.ln.commit .tx{color:var(--hi)}
-.ln.commit .no{color:var(--hi)}
+.ln.commit .tx,.ln.commit .no{color:var(--hi)}
+.ghost{color:#56606b}
+.t-red{color:var(--bad)}
 .caret{display:inline-block;width:.55em;height:1em;background:var(--fg);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+.caret.sm{width:.5em;height:.9em;background:var(--dim)}
 .t-kw{color:var(--kw)} .t-str{color:var(--hi)} .t-com{color:var(--com)} .t-num{color:var(--cool)} .t-fn{color:var(--fn)}
-.status{display:flex;justify-content:space-between;gap:14px;padding:3px 10px;border-top:2px solid var(--faint);font-family:var(--f-code);font-size:18px;color:var(--dim)}
+.status{display:flex;justify-content:space-between;gap:14px;padding:2px 8px;border-top:2px solid #15151c;font-family:var(--f-code);font-size:16px;color:var(--dim);flex:none}
 .status .ev{color:var(--fg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;text-align:right}
-.pop{position:absolute;font-family:var(--f-display);font-size:10px;color:var(--hi);pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:2px 2px 0 #000;white-space:nowrap}
-.focusmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(0,0,0,.78);font-family:var(--f-display);font-size:10px;line-height:1.8;color:var(--hi);cursor:pointer}
+.bezel{display:flex;justify-content:space-between;align-items:center;padding-top:6px;font-family:var(--f-display);font-size:7px;color:#77757f;letter-spacing:.14em;flex:none}
+.led{width:8px;height:8px;background:#5cff9d;box-shadow:0 0 6px #5cff9d}
+.led.typing{background:var(--hi);box-shadow:0 0 6px var(--hi)}
+.led.night{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.pop{position:absolute;font-family:var(--f-display);font-size:10px;color:var(--hi);pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:2px 2px 0 #000;white-space:nowrap;z-index:2}
+.focusmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(0,0,0,.8);font-family:var(--f-display);font-size:10px;line-height:1.8;color:var(--hi);cursor:pointer;z-index:3}
 #kbd{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;background:transparent;color:transparent}
+
+/* ---------- Ventanas de agentes ---------- */
+.agents{grid-area:agents;border:2px solid var(--faint);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.ag-head{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:2px solid var(--faint);font-family:var(--f-display);font-size:8px;color:var(--dim);letter-spacing:.06em;flex:none}
+.ag-list{padding:8px;display:grid;gap:8px;align-content:start;min-height:0}
+@media (min-width:960px){.ag-list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--dim) #000}}
+@media (max-width:959px){.ag-list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.pane{border:2px solid var(--bezel);background:#05070a;min-width:0}
+.pane-h{display:flex;gap:6px;align-items:center;padding:3px 6px;border-bottom:2px solid var(--bezel);font-family:var(--f-code);font-size:16px;line-height:1.1}
+.pane-h .dot{width:7px;height:7px;flex:none}
+.pane-h .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pane-h .prt{color:var(--cool);flex:none}
+.pane-b{margin:0;padding:4px 6px;height:72px;font-family:var(--f-code);font-size:15px;line-height:16px;white-space:pre;overflow:hidden;color:#c9c5bb}
+.ag-empty{font-size:16px;color:var(--dim);padding:4px;line-height:1.35;margin:0;grid-column:1/-1;max-width:60ch}
 
 /* ---------- Acciones ---------- */
 .actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
@@ -117,12 +154,14 @@ button{font:inherit;color:inherit}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font-family:var(--f-display);font-size:10px;letter-spacing:.04em;text-transform:uppercase;background:#000;border:3px solid var(--fg);padding:11px 12px;cursor:pointer;line-height:1.3}
 .btn small{font-size:inherit;color:var(--hi);margin-left:4px}
+.btn .cn{color:var(--dim);margin-left:4px}
 .btn:hover:not(:disabled){color:var(--hi);border-color:var(--hi)}
 .btn:disabled{color:var(--dim);border-color:var(--faint);cursor:not-allowed}
 .btn:disabled small{color:var(--dim)}
 .bugbtn.alert{border-color:var(--bad);color:var(--bad)}
 .bugbtn.alert small{color:var(--bad)}
 .bugbtn.pulse{animation:pulse .5s steps(2) 3}
+.sleepbtn.alert{border-color:var(--cool);color:var(--cool);animation:breathe 1.6s steps(2) infinite}
 .tap{display:none}
 @media (hover:none){
   .tap{display:inline-block}
@@ -131,14 +170,15 @@ button{font:inherit;color:inherit}
 
 /* ---------- Tienda ---------- */
 .shop{grid-area:shop;border:4px solid var(--fg);background:#000;display:flex;flex-direction:column;min-height:0}
-.stabs{display:flex;border-bottom:4px solid var(--fg)}
-.stab{flex:1;background:none;border:0;padding:13px 6px;font-family:var(--f-display);font-size:9px;cursor:pointer;color:var(--dim);position:relative;letter-spacing:.04em}
+.stabs{display:flex;border-bottom:4px solid var(--fg);flex:none}
+.stab{flex:1;background:none;border:0;padding:13px 4px;font-family:var(--f-display);font-size:8px;cursor:pointer;color:var(--dim);position:relative;letter-spacing:.04em}
 .stab + .stab{border-left:4px solid var(--fg)}
 .stab:hover{color:var(--fg)}
 .stab[aria-selected="true"]{color:var(--hi)}
 .stab[aria-selected="true"]::before{content:"> "}
 .stab.has::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--hi)}
-.buyamt{display:flex;gap:6px;align-items:center;padding:12px 12px 0;font-family:var(--f-display);font-size:8px;color:var(--dim)}
+.stab[data-tab="grass"].has::after{background:var(--grass)}
+.buyamt{display:flex;gap:6px;align-items:center;padding:12px 12px 0;font-family:var(--f-display);font-size:8px;color:var(--dim);flex:none}
 .buyamt span{margin-right:4px}
 .amt{border:2px solid var(--faint);background:none;padding:6px 8px;font-family:var(--f-display);font-size:8px;cursor:pointer;color:var(--dim)}
 .amt[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
@@ -151,6 +191,7 @@ button{font:inherit;color:inherit}
 .item .ds{font-size:16px;line-height:1.3}
 .item .fx{font-family:var(--f-code);font-size:18px;line-height:1}
 .item .pr{font-family:var(--f-code);font-size:21px;line-height:1;flex:none}
+.item .plan{font-family:var(--f-display);font-size:7px;line-height:1.6;color:var(--grass);letter-spacing:.06em}
 .item.ok{border-color:var(--fg);color:var(--fg)}
 .item.ok .fx{color:var(--cool)}
 .item.ok .pr{color:var(--hi)}
@@ -169,13 +210,38 @@ button{font:inherit;color:inherit}
 .zc .zd{font-size:16px;line-height:1.3;color:#c9c5bb}
 .zc .zm{font-family:var(--f-code);font-size:19px;color:var(--cool)}
 .req{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-family:var(--f-code);font-size:18px}
-.pbar{height:12px;border:2px solid var(--fg);position:relative;background:#111}
+.pbar{height:12px;border:2px solid var(--fg);position:relative;background:#111;display:block}
 .pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--hi)}
 .req.done .pbar i{background:var(--cool)}
+.psec{display:grid;gap:8px;padding-bottom:16px;border-bottom:2px dashed var(--faint)}
+.psec:last-child{border-bottom:0;padding-bottom:0}
+.ph{font-family:var(--f-display);font-size:9px;color:var(--hi);letter-spacing:.06em;line-height:1.6}
+.psec.green .ph{color:var(--grass)}
+.pd{margin:0;font-size:16px;line-height:1.35;color:#c9c5bb}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:2px solid var(--faint);padding:8px 10px}
+.prow .pt{font-size:17px;color:var(--fg)}
+.prow .pv{font-family:var(--f-code);font-size:19px;color:var(--dim)}
+.prow .pa{grid-column:1/-1;font-family:var(--f-code);font-size:16px;color:var(--dim)}
+.prow .pbar{grid-column:1/-1;height:10px}
+.prow.done{border-color:var(--grass)}
+.prow.done .pv{color:var(--grass)}
+.prow.done .pbar i{background:var(--grass)}
+.pgain{font-family:var(--f-code);font-size:19px;color:var(--cool);line-height:1.2}
+.grassbtn:not(:disabled){border-color:var(--grass);color:var(--grass)}
+
+/* ---------- Sueño: viñeta y párpados ---------- */
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.88) 100%);transition:opacity .8s}
+.vignette.red{background:radial-gradient(ellipse at center,transparent 30%,rgba(80,0,12,.92) 100%)}
+.lids{position:fixed;inset:0;pointer-events:none;z-index:41}
+.lids::before,.lids::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height .16s ease-in}
+.lids::before{top:0}
+.lids::after{bottom:0}
+.lids.shut::before,.lids.shut::after{height:51%}
 
 /* ---------- Overlays ---------- */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;
   padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.ov.black{background:#000}
 .box{border:4px solid var(--fg);background:#000;width:min(600px,100%);padding:22px;display:grid;gap:16px;max-height:100%;overflow:auto}
 .title .box{text-align:center;justify-items:center;gap:14px;padding:30px 22px}
 .title{background:rgba(0,0,0,.82)}
@@ -183,10 +249,18 @@ button{font:inherit;color:inherit}
 .ttl{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(16px,4vw,26px);line-height:1.5;text-wrap:balance}
 .tsub{margin:0;font-size:20px;color:#c9c5bb}
 .tfoot{margin:0;font-family:var(--f-display);font-size:8px;color:var(--dim);animation:blink 1.2s steps(1) infinite}
+.askbox{width:min(520px,100%);gap:24px;padding:26px 24px}
+.ask-txt{margin:0;font-size:24px;line-height:1.45;white-space:pre-line}
+.ask-opts{display:flex;justify-content:center;gap:64px}
+.opt{background:none;border:0;font-family:var(--f-body);font-size:30px;font-weight:600;color:var(--fg);cursor:pointer;padding:4px 10px;position:relative}
+.opt.sel{color:var(--hi)}
+.opt.sel::before{content:">";position:absolute;left:-14px}
+.askbox.locked .opt{opacity:.45}
+.ask-hint{margin:0;text-align:center;font-family:var(--f-display);font-size:7px;color:var(--dim);letter-spacing:.06em;line-height:1.8}
 .battle{text-align:center;justify-items:center}
 .enc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;font-family:var(--f-display);font-size:8px;color:var(--dim)}
 .hp{display:flex;align-items:center;gap:8px}
-.hpbar{width:110px;height:12px;border:2px solid var(--fg);position:relative;background:#2a0d12}
+.hpbar{width:110px;height:12px;border:2px solid var(--fg);position:relative;background:#2a0d12;display:inline-block}
 .hpbar i{position:absolute;left:0;top:0;bottom:0;background:var(--bad)}
 #bugCv{width:128px;height:96px;image-rendering:pixelated}
 .enc-name{font-family:var(--f-display);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
@@ -202,14 +276,16 @@ button{font:inherit;color:inherit}
 .battle.won #bugCv{opacity:.7}
 .sleep{text-align:center;justify-items:center}
 .zz{font-family:var(--f-display);font-size:18px;color:var(--cool);letter-spacing:.3em;animation:float 2s ease-in-out infinite}
+.sleep.night .zz{color:var(--bad)}
 .sl-day{font-family:var(--f-display);font-size:12px;color:var(--dim)}
 .sl-clock{font-family:var(--f-code);font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
 .sleep .ebar{width:100%}
 .sleep .efill{background:var(--cool)}
+.sleep.night .efill{background:var(--bad)}
 .sl-dream{margin:0;font-size:20px;line-height:1.4;text-align:left;width:100%}
 .sl-wake{display:grid;gap:12px;justify-items:center;width:100%;border-top:2px solid var(--faint);padding-top:16px}
 .die{width:72px;height:72px;border:4px solid var(--fg);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:3px;background:#000}
-.die i{display:block;border-radius:0;background:transparent;margin:3px}
+.die i{display:block;margin:3px}
 .die i.on{background:var(--fg)}
 .die.rolling{animation:shake .12s steps(2) infinite}
 .roll-name{font-family:var(--f-display);font-size:11px;line-height:1.6;color:var(--hi)}
@@ -217,24 +293,30 @@ button{font:inherit;color:inherit}
 .sl-sum{margin:0;font-size:18px;text-align:left;width:100%}
 .m-eyebrow{font-family:var(--f-display);font-size:9px;color:var(--dim);letter-spacing:.08em}
 .m-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(15px,3.6vw,22px);line-height:1.6;color:var(--hi);text-wrap:balance}
+.m-title.green{color:var(--grass)}
 .m-txt{margin:0;font-size:20px;line-height:1.45}
 .m-fx{margin:0;font-family:var(--f-code);font-size:20px;color:var(--cool)}
 .m-btns{display:flex;gap:8px;flex-wrap:wrap}
-.end-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(18px,5vw,30px);line-height:1.6;text-align:center;color:var(--hi)}
-.end-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
+.end-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
 .end-stats div{border:2px solid var(--faint);padding:10px}
 .end-stats dt{font-family:var(--f-display);font-size:7px;color:var(--dim);letter-spacing:.08em;margin-bottom:6px}
 .end-stats dd{margin:0;font-family:var(--f-code);font-size:28px;line-height:1}
+#grassCv{width:100%;max-width:min(100%, calc(34vh * 16 / 9));aspect-ratio:16/9;image-rendering:pixelated;border:4px solid var(--fg);display:block;margin:0 auto}
+.go-line{opacity:0;animation:fadein .5s forwards}
+.go-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(26px,7vw,46px);color:var(--bad);text-align:center;letter-spacing:.06em}
 
 .shake{animation:shake .3s steps(3)}
 @keyframes blink{50%{opacity:0}}
 @keyframes pop{from{transform:translateY(0);opacity:1}to{transform:translateY(-38px);opacity:0}}
 @keyframes pulse{50%{background:var(--bad);color:#000}}
+@keyframes breathe{50%{border-color:var(--fg);color:var(--fg)}}
 @keyframes shake{0%{transform:translate(0,0)}33%{transform:translate(-3px,1px)}66%{transform:translate(3px,-1px)}100%{transform:translate(0,0)}}
 @keyframes hurt{0%{transform:translate(0,0);border-color:var(--bad)}25%{transform:translate(-6px,0)}50%{transform:translate(6px,0);border-color:var(--bad)}100%{transform:translate(0,0)}}
 @keyframes float{50%{transform:translateY(-6px)}}
+@keyframes fadein{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
+  .go-line{opacity:1}
 }
 </style>
 </head>
@@ -243,11 +325,12 @@ button{font:inherit;color:inherit}
   <header class="hud">
     <h1 class="logo"><span class="e404">404</span> SUEÑO NO ENCONTRADO</h1>
     <div class="stats">
-      <div class="stat main"><span class="k">LINEAS</span><span class="v" id="hLoc">0</span></div>
-      <div class="stat"><span class="k">POR SEGUNDO</span><span class="v" id="hPs">+0/s</span></div>
-      <div class="stat"><span class="k">POR TECLA</span><span class="v" id="hPk">1</span></div>
-      <div class="stat" id="hBugsWrap"><span class="k">BUGS</span><span class="v" id="hBugs">0</span></div>
-      <div class="stat"><span class="k">DIA</span><span class="v" id="hDay">1 · 9:00 AM</span></div>
+      <div class="stat main"><span class="k">LINEAS</span><span class="v" id="hLoc" style="--w:7ch">0</span></div>
+      <div class="stat"><span class="k">POR SEGUNDO</span><span class="v" id="hPs" style="--w:8ch">+0/s</span></div>
+      <div class="stat"><span class="k">POR TECLA</span><span class="v" id="hPk" style="--w:5ch">1</span></div>
+      <div class="stat" id="hBugsWrap"><span class="k">BUGS</span><span class="v" id="hBugs" style="--w:9ch">0</span></div>
+      <div class="stat wide"><span class="k">DIA</span><span class="v" id="hDay" style="--w:12ch">1 · 9:00 AM</span></div>
+      <div class="stat xp" id="hExpWrap" hidden><span class="k">EXPERIENCIA</span><span class="v" id="hExp" style="--w:9ch">0</span></div>
     </div>
     <div class="opts">
       <button class="mini" id="sndBtn" type="button">SONIDO: SI</button>
@@ -262,26 +345,34 @@ button{font:inherit;color:inherit}
 
   <section class="dialog" id="dialog" title="Clic para avanzar">
     <canvas id="duckCv" width="16" height="16" aria-hidden="true"></canvas>
-    <div class="dbody"><div class="who">PATO</div><p class="txt" id="dlgTxt" aria-hidden="true"></p><p class="sr" id="srLive" aria-live="polite"></p></div>
+    <div class="dbody"><div class="who" id="who">PATO</div><p class="txt" id="dlgTxt" aria-hidden="true"></p><p class="sr" id="srLive" aria-live="polite"></p></div>
   </section>
 
-  <section class="editor" id="editor">
-    <div class="tabs"><span class="file" id="fileName">tarea.js</span><span class="mod">●</span><span class="spacer"></span><span id="lang">JavaScript</span></div>
-    <div class="code" id="code"></div>
-    <div class="status"><span id="lnCol">Ln 1, Col 1</span><span class="ev" id="ev">listo</span></div>
-    <div class="focusmsg" id="focusMsg" hidden>HAZ CLIC AQUI PARA<br>SEGUIR ESCRIBIENDO</div>
-    <input id="kbd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Teclado" tabindex="-1">
+  <section class="monitor" aria-label="Tu pantalla">
+    <div class="crt" id="editor">
+      <div class="tabs"><span class="file" id="fileName">tarea.js</span><span class="mod">●</span><span class="spacer"></span><span id="lang">JavaScript</span></div>
+      <div class="code" id="code"></div>
+      <div class="status"><span id="lnCol">Ln 1, Col 1</span><span class="ev" id="ev">listo</span></div>
+      <div class="focusmsg" id="focusMsg" hidden>HAZ CLIC AQUI PARA<br>SEGUIR ESCRIBIENDO</div>
+      <input id="kbd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Teclado" tabindex="-1">
+    </div>
+    <div class="bezel"><span>PATOTRON 3000</span><span class="led" id="led"></span></div>
+  </section>
+
+  <section class="agents" aria-label="Tus agentes trabajando">
+    <div class="ag-head"><span>AGENTES TRABAJANDO</span><span id="agCount">0</span></div>
+    <div class="ag-list" id="agList"></div>
   </section>
 
   <section class="actions">
     <button class="btn tap tapbig" id="tapBtn" type="button">TECLEAR</button>
     <div class="energy">
-      <div class="elabel"><span>ENERGIA</span><span id="enTxt">250/250</span></div>
+      <div class="elabel"><span id="enLbl">ENERGIA</span><span id="enTxt">250/250</span></div>
       <div class="ebar" id="ebar"><div class="efill" id="enFill"></div></div>
     </div>
     <div class="btns">
-      <button class="btn" id="cofBtn" type="button">CAFE <small id="cofCost">25</small></button>
-      <button class="btn" id="slpBtn" type="button">DORMIR</button>
+      <button class="btn" id="cofBtn" type="button">CAFE <small id="cofCost">25</small><span class="cn" id="cofCnt">0/3</span></button>
+      <button class="btn sleepbtn" id="slpBtn" type="button">DORMIR</button>
       <button class="btn bugbtn" id="dbgBtn" type="button">DEBUGUEAR <small id="dbgCnt">0</small></button>
       <button class="btn tap" id="kbBtn" type="button">TECLADO</button>
     </div>
@@ -292,20 +383,36 @@ button{font:inherit;color:inherit}
       <button class="stab" role="tab" data-tab="gens" type="button">AGENTES</button>
       <button class="stab" role="tab" data-tab="ups" type="button">MEJORAS</button>
       <button class="stab" role="tab" data-tab="zones" type="button">ZONAS</button>
+      <button class="stab" role="tab" data-tab="grass" type="button">PASTO</button>
     </div>
     <div class="buyamt" id="buyAmt"><span>COMPRAR</span><button class="amt" data-amt="1" type="button">x1</button><button class="amt" data-amt="10" type="button">x10</button><button class="amt" data-amt="max" type="button">MAX</button></div>
     <div class="slist" id="slist"></div>
   </section>
 </div>
 
+<div class="vignette" id="vignette" aria-hidden="true"></div>
+<div class="lids" id="lids" aria-hidden="true"></div>
+
 <!-- Pantalla de título -->
 <div class="ov title" id="titleOv">
   <div class="box">
     <div class="t404">404</div>
     <h2 class="ttl">SUEÑO NO ENCONTRADO</h2>
-    <p class="tsub">Un incremental de teclas, bugs y café.</p>
+    <p class="tsub">Un incremental de teclas, bugs, café y pasto.</p>
     <button class="btn" id="startBtn" type="button">EMPEZAR</button>
     <p class="tfoot">CLIC O CUALQUIER TECLA</p>
+  </div>
+</div>
+
+<!-- ¿Ir a dormir? -->
+<div class="ov" id="askOv" hidden>
+  <div class="box askbox" id="askBox">
+    <p class="ask-txt" id="askTxt"></p>
+    <div class="ask-opts">
+      <button class="opt" id="askYes" type="button">SÍ</button>
+      <button class="opt" id="askNo" type="button">NO</button>
+    </div>
+    <p class="ask-hint">FLECHAS PARA ELEGIR · ENTER PARA CONFIRMAR</p>
   </div>
 </div>
 
@@ -328,7 +435,7 @@ button{font:inherit;color:inherit}
 
 <!-- Dormir -->
 <div class="ov" id="sleepOv" hidden>
-  <div class="box sleep">
+  <div class="box sleep" id="sleepBox">
     <div class="zz">Z z z</div>
     <div class="sl-day" id="slDay">FIN DEL DIA 1</div>
     <div class="sl-clock" id="slClock">11:00 PM</div>
@@ -344,7 +451,7 @@ button{font:inherit;color:inherit}
   </div>
 </div>
 
-<!-- Modal genérico: zonas, final, borrar -->
+<!-- Modal genérico: zonas, pasto, rebirth, game over, borrar -->
 <div class="ov" id="modal" hidden>
   <div class="box" id="modalBox"></div>
 </div>
@@ -371,7 +478,7 @@ const ZONES = [
   { name: 'Startup en un garage', desc: 'Tu socio dice que es "como Uber, pero para patos".', mult: 3, cost: 9e4, bugs: 25 },
   { name: 'Rascacielos Tech', desc: 'Piso 42. Hay tobogán y nadie sonríe.', mult: 5, cost: 1.5e6, bugs: 55 },
   { name: 'Tu propio Data Center', desc: 'Hace frío, hay mucho ruido y es perfecto.', mult: 8, cost: 3e7, bugs: 110 },
-  { name: 'La Nube', desc: 'Subiste tan alto que llegaste a la nube. Literal.', mult: 12, cost: 5e9, bugs: 200 },
+  { name: 'La Nube', desc: 'Subiste tan alto que llegaste a la nube. Literal. Desde aquí se ve el pasto, muy lejos.', mult: 12, cost: 5e9, bugs: 200 },
 ];
 
 const ZONE_LINES = [
@@ -381,20 +488,35 @@ const ZONE_LINES = [
   '* El garage huele a aceite y a sueños. Tu socio ya imprimió tarjetas que dicen "CEO".',
   '* Piso 42. Te dieron un gafete, una sudadera y una planta que no vas a regar.',
   '* Compraste un data center. Uno entero. Tu mamá pregunta si eso es un trabajo de verdad.',
-  '',
+  '* Llegaste a La Nube. Desde aquí arriba se ve el pasto. Está lejísimos. Aquí se desbloquea tu Clon digital.',
 ];
 
-// Agentes (generadores). rate = líneas/s, bug = bugs por minuto por unidad.
+// Agentes: cada uno tiene un trabajo específico. rate = líneas/s, bug = bugs por minuto por unidad.
 const GENS = [
-  { id: 'autocomplete', name: 'Autocompletado', desc: 'Sugiere código. A veces hasta sirve.', cost: 15, rate: 0.3, zone: 0, bug: 0 },
-  { id: 'junior', name: 'Agente IA junior', desc: 'Escribe rápido e inventa librerías. Genera bugs.', cost: 150, rate: 2.5, zone: 1, bug: 0.25 },
-  { id: 'revisor', name: 'Bot revisor', desc: 'No escribe código: aplasta bugs solo.', cost: 2500, rate: 0, zone: 2, bug: 0, growth: 1.35 },
-  { id: 'senior', name: 'Agente IA senior', desc: 'Escribe tests. Casi siempre.', cost: 2000, rate: 16, zone: 2, bug: 0.05 },
-  { id: 'swarm', name: 'Enjambre de agentes', desc: 'Cien agentes discutiendo en un chat grupal.', cost: 3e4, rate: 110, zone: 3, bug: 0.2 },
-  { id: 'gpu', name: 'Granja de GPUs', desc: 'Calienta el garage y medio barrio.', cost: 5e5, rate: 900, zone: 4, bug: 0 },
-  { id: 'datacenter', name: 'Data Center', desc: 'Un edificio entero dedicado a autocompletar.', cost: 8e6, rate: 7500, zone: 5, bug: 0.08 },
-  { id: 'quantum', name: 'Computadora cuántica', desc: 'Termina el código antes de que lo empieces.', cost: 2e8, rate: 7e4, zone: 6, bug: 0 },
+  { id: 'autocomplete', name: 'Autocompletado', desc: 'Escribe por delante de ti en tu pantalla (el texto gris).', cost: 15, rate: 0.3, zone: 0, bug: 0, col: '#a6e3c4' },
+  { id: 'junior', name: 'Agente IA junior', desc: 'Escribe código solo. También inventa librerías y bugs.', cost: 150, rate: 2.5, zone: 1, bug: 0.25, col: '#e6e6ee' },
+  { id: 'correo', name: 'Agente de correo', desc: 'Contesta tus correos con "Saludos cordiales".', cost: 600, rate: 4, zone: 1, bug: 0, col: '#7fd38f' },
+  { id: 'revisor', name: 'Bot revisor', desc: 'Aplasta un bug cada 25 s. No escribe código.', cost: 2500, rate: 0, zone: 2, bug: 0, growth: 1.35, col: '#7fd4ff' },
+  { id: 'senior', name: 'Agente IA senior', desc: 'Escribe código con tests. Casi nunca falla.', cost: 2000, rate: 16, zone: 2, bug: 0.05, col: '#5a8fd8' },
+  { id: 'avatar', name: 'Avatar de reuniones', desc: 'Va a tus videollamadas y asiente con la cabeza.', cost: 25000, rate: 60, zone: 3, bug: 0, col: '#f0a050' },
+  { id: 'swarm', name: 'Enjambre de agentes', desc: 'Cien agentes en un chat grupal. Mucho código, mucho caos.', cost: 3e4, rate: 110, zone: 3, bug: 0.2, col: '#9a6ad8' },
+  { id: 'devops', name: 'Agente DevOps', desc: 'Hace deploy por ti. Hasta los viernes a las 5 PM.', cost: 4e5, rate: 700, zone: 4, bug: 0.05, col: '#ff7a5a' },
+  { id: 'gpu', name: 'Granja de GPUs', desc: 'Entrena modelos y calienta medio barrio.', cost: 5e5, rate: 900, zone: 4, bug: 0, col: '#9aa3b5' },
+  { id: 'datacenter', name: 'Data Center', desc: 'Mantiene todo prendido. Todo el tiempo.', cost: 8e6, rate: 7500, zone: 5, bug: 0.08, col: '#4dd4ff' },
+  { id: 'clon', name: 'Clon digital', desc: 'Habla con tu jefe y con tu mamá por ti.', cost: 2e8, rate: 7e4, zone: 6, bug: 0, col: '#ffd447' },
 ];
+const GEN = Object.fromEntries(GENS.map((g) => [g.id, g]));
+
+// El plan para salir a tocar pasto: cada tarea necesita un agente específico.
+const PLAN = [
+  { gen: 'senior', n: 15, task: 'Escribir el código' },
+  { gen: 'revisor', n: 10, task: 'Aplastar los bugs' },
+  { gen: 'correo', n: 20, task: 'Contestar los correos' },
+  { gen: 'avatar', n: 10, task: 'Ir a las reuniones' },
+  { gen: 'devops', n: 10, task: 'Hacer los deploys' },
+  { gen: 'clon', n: 1, task: 'Que nadie note que no estás' },
+];
+const PLAN_OF = Object.fromEntries(PLAN.map((p) => [p.gen, p]));
 
 const UPS = [
   { id: 'teclado', name: 'Teclado mecánico', zone: 0, max: 10, cost: (l) => 20 * Math.pow(3, l), desc: '+1 línea y +1 carácter por tecla. Clac clac.' },
@@ -408,11 +530,23 @@ const UPS = [
   { id: 'linter', name: 'Linter estricto', zone: 2, max: 1, cost: () => 12000, desc: '-40% de bugs. También te juzga.' },
   { id: 'dado', name: 'Dado de la suerte', zone: 2, max: 2, cost: (l) => 8000 * Math.pow(10, l), desc: '+1 a tu tirada de dado de cada mañana.' },
   { id: 'tests', name: 'Tests unitarios', zone: 3, max: 1, cost: () => 150000, desc: 'Cada bug te frena la mitad.' },
-  { id: 'termo', name: 'Termo infinito', zone: 3, max: 1, cost: () => 250000, desc: 'El café sube de precio mucho más lento.' },
+  { id: 'termo', name: 'Termo infinito', zone: 3, max: 1, cost: () => 250000, desc: 'Un café más al día y sube de precio más lento.' },
   { id: 'inversion', name: 'Ronda de inversión', zone: 3, max: 1, cost: () => 400000, desc: 'x2 a todo. Te pagaron por decir "IA" en una reunión.' },
   { id: 'teclado2', name: 'Teclado con IA', zone: 4, max: 1, cost: () => 3e6, desc: 'x3 líneas por tecla. Termina tus frases por ti.' },
   { id: 'sinergia', name: 'Agentes que se hablan', zone: 4, max: 1, cost: () => 6e6, desc: 'x2 a todos los agentes. Ahora hacen reuniones.' },
   { id: 'refri', name: 'Enfriamiento líquido', zone: 5, max: 1, cost: () => 2.5e8, desc: 'x3 a toda la producción. Los servidores en jacuzzi.' },
+];
+
+// Habilidades permanentes (se compran con puntos que dan los rebirths).
+const PERKS = [
+  { id: 'memoria', name: 'Memoria muscular', desc: 'Empiezas cada partida con Teclado mecánico Nv.3.', cost: 1 },
+  { id: 'autopato', name: 'Autocompletado de fábrica', desc: 'Empiezas cada partida con 10 Autocompletados.', cost: 1 },
+  { id: 'termo', name: 'Termo heredado', desc: 'El café cuesta la mitad y puedes tomar uno más al día.', cost: 2 },
+  { id: 'piedra', name: 'Duermes como piedra', desc: 'Dormir tarda la mitad.', cost: 2 },
+  { id: 'contactos', name: 'Contactos', desc: 'Empiezas cada partida en la Cafetería con WiFi.', cost: 3 },
+  { id: 'ojo', name: 'Ojo de debugger', desc: 'Aplastar bugs da el triple de líneas.', cost: 3 },
+  { id: 'suerte', name: 'Nacido con suerte', desc: '+1 a todas tus tiradas de dado.', cost: 4 },
+  { id: 'jefe', name: 'Jefe comprensivo', desc: 'Todos los agentes producen x2.', cost: 6 },
 ];
 
 const BUGS = [
@@ -429,8 +563,11 @@ const BUGS = [
   { n: 'En mi máquina funciona', c: '#8fe3a8', w: ['docker', 'deploy', 'container'], f: ['* Jura que en su máquina funcionaba.', '* Trae su propia máquina. No te la presta.'] },
   { n: 'Typo', c: '#f3f1ea', w: ['const', 'return', 'import'], f: ['* Escribiste "retrun". Todos lo vimos.', '* Una letra fuera de lugar. Una sola.'] },
   { n: 'Alucinación de IA', c: '#ff5fd2', w: ['npm install', 'verify', 'fact check'], f: ['* Tu agente juró que esta librería existía.', '* Inventó una API con muchísima confianza.'], agent: true },
+  { n: 'Pesadilla', c: '#9a1426', w: ['despierta', 'dormir', 'cierra los ojos'], f: ['* No tiene forma. Solo ojos.', '* Sabe tu nombre. Y tu contraseña.', '* Huele a café frío.'], night: true },
 ];
-const HALLU = BUGS.length - 1;
+const HALLU = BUGS.findIndex((b) => b.agent);
+const NIGHT = BUGS.findIndex((b) => b.night);
+const NORMAL_BUGS = BUGS.map((b, i) => i).filter((i) => !BUGS[i].agent && !BUGS[i].night);
 
 const TAUNTS = [
   '* {n} te lanzó un stack trace de 300 líneas. -4 de energía.',
@@ -455,7 +592,7 @@ if (profe.paciencia < 1) {
   console.log("entregar antes de las 11:59 PM");
 }` },
   { name: 'cafeteria_api.js', lang: 'JavaScript', text:
-`import { espresso, croissant } from "./desayuno";
+`import { espresso } from "./desayuno";
 
 async function pedirCafe(cliente) {
   const taza = await espresso.preparar({ shots: 3 });
@@ -465,7 +602,7 @@ async function pedirCafe(cliente) {
 }
 
 app.get("/menu", (req, res) => {
-  res.json({ cafe: 3.5, croissant: 2, sueno: null });
+  res.json({ cafe: 3.5, sueno: null });
 });` },
   { name: 'agente_ia.js', lang: 'JavaScript', text:
 `class AgenteIA {
@@ -477,12 +614,12 @@ app.get("/menu", (req, res) => {
   async programar(tarea) {
     const plan = await this.pensar(tarea);
     // jura que esta librería existe
-    return import("left-pad-ultra-pro").then(() => plan);
+    return import("left-pad-pro").then(() => plan);
   }
 }
 
-const equipo = Array.from({ length: 100 }, (_, i) => new AgenteIA("bot-" + i));
-equipo.forEach((bot) => bot.programar("hazlo escalar"));` },
+const equipo = [];
+for (let i = 0; i < 100; i++) equipo.push(new AgenteIA(i));` },
   { name: 'datacenter.ts', lang: 'TypeScript', text:
 `interface Servidor {
   id: number;
@@ -512,16 +649,15 @@ const cuentaDeLuz = racks.length * 9_999_999;` },
 }
 
 // línea inalcanzable:
-dormir(8 * 60 * 60);` },
+salirATocarPasto();` },
   { name: 'centrar_div.js', lang: 'JavaScript', text:
-`const div = document.querySelector(".por-favor-centrate");
+`const div = document.querySelector(".centrate");
 
 div.style.margin = "0 auto";
 div.style.display = "flex";
 div.style.justifyContent = "center";
 div.style.alignItems = "center";
 div.style.position = "absolute";
-div.style.transform = "translate(-50%, -50%)";
 // sigue sin centrarse. son las 3 AM.
 div.style.rezar = true;` },
   { name: 'startup.js', lang: 'JavaScript', text:
@@ -532,13 +668,113 @@ div.style.rezar = true;` },
   valuacion: "mil millones",
 };
 
-function pitch(inversionista) {
-  for (const palabra of ["IA", "nube", "escalable", "blockchain"]) {
-    inversionista.emocion += palabra.length * 1000;
+function pitch(inversor) {
+  for (const palabra of ["IA", "nube", "escala"]) {
+    inversor.emocion += palabra.length * 1000;
   }
-  return inversionista.emocion > 9000 ? "cheque" : "otra ronda";
+  return inversor.emocion > 9000 ? "cheque" : "otra ronda";
 }` },
 ];
+
+// Lo que escribe cada agente en su ventana.
+const PANE_TXT = {
+  autocomplete: [
+`> sugerencia: console.log("aquí")
+> aceptada (por mí)
+> sugerencia: // TODO: arreglar
+> aceptada (también por mí)`,
+`> completando tu línea...
+> listo, de nada
+> ¿querías eso? ya es tarde`],
+  junior: [
+`import { magia } from "npm-que-no-existe";
+function hacerTodo() {
+  return magia(); // confía
+}`,
+`const fecha = new Date("ayer");
+if (fecha) {
+  console.log("funciona en mi máquina");
+}`,
+`// copiado de un foro de 2009
+var x = x || x;
+eval("¿por qué no?");`],
+  correo: [
+`Para: jefe@empresa.com
+Asunto: Re: Re: Re: urgente
+Hola, quedo atento.
+Saludos cordiales.`,
+`Para: equipo@empresa.com
+Asunto: ¿quién borró main?
+Pregunto por un amigo.
+Saludos.`,
+`Para: rrhh@empresa.com
+Asunto: vacaciones
+Solicito vacaciones. Para siempre.
+Atte., yo (un agente).`],
+  revisor: [
+`revisando PR #128...
+  ok: nombres de variables
+  ok: sin console.log
+aprobado`,
+`revisando PR #129...
+  hmm: función de 400 líneas
+  sugerencia: dividirla
+aprobado igual`],
+  senior: [
+`test("el café funciona", () => {
+  expect(cafe.energia).toBeGreaterThan(0);
+});`,
+`describe("login", () => {
+  it("no deja entrar patos", () => {
+    expect(login("pato")).toBe(false);
+  });
+});`],
+  avatar: [
+`[10:00] Jefe: ¿cómo vamos?
+[10:01] Tú (avatar): *asiente*
+[10:02] Tú (avatar): buen punto.
+[10:03] Jefe: excelente actitud.`,
+`[16:30] Cliente: ¿y si es blockchain?
+[16:31] Tú (avatar): *asiente fuerte*
+[16:32] Tú (avatar): lo reviso.`],
+  swarm: [
+`agente-17: yo hago el login
+agente-42: no, yo hago el login
+agente-03: ¿quién borró main?
+agente-88: fui yo, perdón`,
+`agente-12: propongo una reunión
+agente-55: sobre la reunión
+agente-91: hice 3 frameworks nuevos`],
+  devops: [
+`$ git push origin main
+$ deploy --viernes --5pm
+desplegando... 87%
+listo en producción`,
+`$ kubectl get pods
+pato-api  Running  9999 reinicios
+$ kubectl delete pod pato-api
+lo apagué y lo prendí`],
+  gpu: [
+`epoch 12/100  loss 0.4213
+epoch 13/100  loss 0.4198
+epoch 14/100  loss 0.4197
+aprendió a decir "cuack"`],
+  datacenter: [
+`rack-07  temp 41°C  OK
+rack-12  ventiladores 9000 rpm
+rack-13  hace un ruido raro
+uptime 99.999%`],
+  clon: [
+`Jefe: ¿terminaste?
+Clon: casi. 90%.
+Jefe: perfecto, crack.
+Clon: ¿me das el viernes?`,
+`Mamá: ¿ya comiste?
+Clon: sí ma.
+Mamá: ¿y cuándo sales?
+Clon: pronto. muy pronto.`],
+};
+const CODE_PANES = new Set(['junior', 'senior', 'devops']);
 
 const COMMITS = ['arreglos', 'ahora sí', 'ya funciona (creo)', 'no preguntes', 'fix del fix', 'WIP', 'asdfgh',
   'antes de que se me olvide', 'refactor (rompí todo)', 'último commit, lo juro', 'quité un console.log', 'agregué un console.log'];
@@ -552,20 +788,37 @@ const QUIPS = [
   '* El código que escribiste ayer ya es código legacy.',
   '* Tus agentes IA dicen que todo está bien. Revisa de todos modos.',
   '* Hay dos problemas difíciles: nombrar variables, invalidar caché y los errores por uno.',
-  '* Si funciona, no lo toques. Si no funciona, tampoco.',
+  '* ¿Te acuerdas del pasto? Es verde. Está afuera.',
   '* Commit pequeño, problema pequeño. Commit gigante, fin de semana perdido.',
-  '* Los patos de goma no dormimos. Por eso te entiendo.',
+  '* Los patos de goma no dormimos. Tú sí deberías.',
 ];
 
 const DREAMS = [
-  '* Soñaste que tu código compilaba a la primera. Qué pesadilla tan rara.',
+  '* Soñaste que tu código compilaba a la primera. Qué sueño tan raro.',
   '* Soñaste con un punto y coma gigante que te perseguía.',
   '* Soñaste que eras un pato. Cuack.',
   '* Soñaste que centrabas un div. Despertaste llorando de felicidad.',
   '* No soñaste nada. Tu cerebro estaba en modo avión.',
-  '* Soñaste que tus agentes IA te pedían vacaciones.',
+  '* Soñaste que tocabas pasto. Se sentía rarísimo.',
   '* Soñaste que leías la documentación. Nadie te va a creer.',
 ];
+const NIGHTMARES = [
+  '* Soñaste que el código se escribía solo. Con tu cara.',
+  '* Soñaste que Pato era gigante. Y te miraba por la ventana.',
+  '* Soñaste con un bug sin nombre. No lo pudiste aplastar.',
+  '* No recuerdas qué soñaste. Despertaste con el teclado marcado en la cara.',
+];
+// Lo que pasa si no duermes (el jugador no sabe hasta dónde llega).
+const CREEPY = [
+  [15, '* ...¿Sigues despierto?'],
+  [30, '* Las letras se mueven solas. Eso es normal. Creo.'],
+  [45, '* Tus agentes te están mirando. No parpadean.'],
+  [60, '* Pato no está aquí ahora mismo. Deja tu mensaje después del cuack.'],
+  [75, '* d u e r m e'],
+  [90, '* ¿Por qué sigues aquí?'],
+];
+const CREEPY_CODE = ['duerme', 'duerme duerme duerme', 'te estoy viendo', '¿por qué sigues despierto?', 'zzzzzzzzzzzzzz', 'no mires atrás', 'cuack', 'ya es muy tarde'];
+const GLITCH = '▓▒░#@%&?';
 
 // El dado de cada mañana (1 a 6).
 const ROLLS = [null,
@@ -582,16 +835,22 @@ const PIPS = [null, [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2
    ESTADO
    ===================================================================== */
 
+function freshMeta() {
+  return { expTotal: 0, skill: 0, perks: {}, grass: 0, rebirths: 0, gameovers: 0,
+    life: { keys: 0, squashed: 0, coffees: 0, lines: 0, days: 0 } };
+}
 function fresh() {
   return {
-    v: 1, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
-    day: 1, coffeesToday: 0, coffees: 0, zone: 0,
+    v: 2, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
+    day: 1, coffeesToday: 0, coffees: 0, debt: 0, zone: 0,
     gens: Object.fromEntries(GENS.map((g) => [g.id, 0])),
     ups: Object.fromEntries(UPS.map((u) => [u.id, 0])),
     bugs: [], squashed: 0, bugSeq: 0, commits: 0,
     code: { file: 0, pos: 0, run: 0, done: false, msg: '', bonus: 0 },
-    flags: {}, roll: 3, sound: true, last: Date.now(), started: Date.now(), ended: false,
+    flags: {}, roll: 3, sound: true, last: Date.now(), started: Date.now(),
     tab: 'gens', amt: 1,
+    desvelo: false, pes: 0, dKeys: 0, askNext: 50, pesSaid: 0,
+    meta: freshMeta(),
   };
 }
 function merge(o) {
@@ -602,60 +861,95 @@ function merge(o) {
     if (f[k] && typeof f[k] === 'object' && !Array.isArray(f[k])) f[k] = Object.assign(f[k], o[k]);
     else f[k] = o[k];
   }
+  const om = o.meta || {};
+  f.meta.life = Object.assign(freshMeta().life, om.life || {});
+  f.meta.perks = Object.assign({}, om.perks || {});
   f.bugs = (f.bugs || []).filter((b) => b && BUGS[b.t]);
+  if (typeof f.pes !== 'number') f.pes = 0;
   return f;
 }
 
 let S = fresh();
-let enc = null, sleeping = null, modalOpen = false, titleOpen = true, isNew = true, pendingWelcome = '';
-let lastKeyAt = -1e9, lastKeydownAt = -1e9, lastEncKeyAt = -1e9, lastExhaust = -1e9;
-let bugAcc = 0, revAcc = 0, popAcc = 0, lastPopAt = 0, lastSave = performance.now();
+let enc = null, sleeping = null, modalOpen = false, modalLock = false, titleOpen = true, asking = false;
+let isNew = true, pendingWelcome = '';
+let lastKeyAt = -1e9, lastKeydownAt = -1e9, lastEncKeyAt = -1e9;
+let bugAcc = 0, revAcc = 0, acAcc = 0, acWait = 0, popAcc = 0, lastPopAt = 0, lastSave = performance.now();
 let lastTick = performance.now();
+let askSel = 0, askUnlock = 0;
 
 /* =====================================================================
    FÓRMULAS
    ===================================================================== */
 
 const up = (id) => S.ups[id] || 0;
+const perk = (id) => !!(S.meta.perks && S.meta.perks[id]);
+function busy() { return titleOpen || !!sleeping || modalOpen || !!enc || asking; }
+function metaMult() { return (1 + 0.1 * S.meta.expTotal) * (1 + S.meta.grass); }
 function bugPenalty() { return Math.max(0.25, Math.pow(up('tests') ? 0.96 : 0.92, S.bugs.length)); }
 function globalMult() {
-  let m = ZONES[S.zone].mult * Math.pow(1.5, up('ram'));
+  let m = ZONES[S.zone].mult * Math.pow(1.5, up('ram')) * metaMult();
   if (up('inversion')) m *= 2;
   if (up('refri')) m *= 3;
   return m * bugPenalty();
 }
-function rateMult() { let m = globalMult(); if (up('sinergia')) m *= 2; if (S.roll === 6) m *= 1.5; return m; }
+function rateMult() {
+  let m = globalMult();
+  if (up('sinergia')) m *= 2;
+  if (perk('jefe')) m *= 2;
+  if (S.roll === 6) m *= 1.5;
+  return m;
+}
 function locPerKey() {
   let b = (1 + up('teclado')) * Math.pow(2, up('monitor'));
   if (up('teclado2')) b *= 3;
   if (S.roll === 5) b *= 2;
+  if (S.desvelo) b *= 1.5;
   return b * globalMult();
 }
-function perSecond() { let s = 0; for (const g of GENS) s += S.gens[g.id] * g.rate; return s * rateMult(); }
-function maxEnergy() { let e = 250 + 60 * up('silla'); if (S.roll === 1) e *= 0.75; if (S.roll === 4) e *= 1.25; return Math.round(e); }
+function perSecond() { let s = 0; for (const g of GENS) s += (S.gens[g.id] || 0) * g.rate; return s * rateMult(); }
+function maxEnergy() {
+  let e = 250 + 60 * up('silla');
+  if (S.roll === 1) e *= 0.75;
+  if (S.roll === 4) e *= 1.25;
+  e *= 1 - 0.06 * Math.min(5, S.debt || 0);
+  return Math.round(e);
+}
 function energyPerKey() { return Math.pow(0.88, up('lentes')); }
 function charsPerKey() { return Math.min(12, 3 + up('teclado')); }
-function sleepSecs() { return 8 * Math.pow(0.75, up('colchon')); }
-function coffeeCost() {
-  const base = 15 + locPerKey() * 15 + perSecond() * 8;
-  return Math.ceil(base * Math.pow(up('termo') ? 1.3 : 1.7, S.coffeesToday));
+function sleepSecs() { let s = 8 * Math.pow(0.75, up('colchon')); if (perk('piedra')) s *= 0.5; return s; }
+function coffeeMax() { return 3 + up('termo') + (perk('termo') ? 1 : 0); }
+const COFFEE_GAIN = [0.4, 0.25, 0.15, 0.1, 0.08];
+function coffeeGain() {
+  let g = maxEnergy() * (COFFEE_GAIN[S.coffeesToday] || 0.08) * (1 + 0.5 * up('cafetera'));
+  if (S.roll === 2) g *= 0.5;
+  return g;
 }
-function coffeeGain() { let g = maxEnergy() * 0.4 * (1 + 0.5 * up('cafetera')); if (S.roll === 2) g *= 0.5; return g; }
+function coffeeCost() {
+  const base = 20 + locPerKey() * 25 + perSecond() * 20;
+  let c = base * Math.pow(up('termo') ? 1.4 : 1.8, S.coffeesToday);
+  if (perk('termo')) c *= 0.5;
+  return Math.ceil(c);
+}
 function bugChance() {
   let p = 0.004;
   if (S.energy < maxEnergy() * 0.25) p *= 3;
-  if (S.coffeesToday >= 4) p *= 2;
+  if (S.coffeesToday >= 3) p *= 2;
   if (up('audifonos')) p *= 0.65;
   if (up('linter')) p *= 0.6;
+  if (S.desvelo) p *= 1 + S.pes / 25;
   return p;
 }
-function agentBugRate() { let r = 0; for (const g of GENS) r += S.gens[g.id] * (g.bug || 0) / 60; if (up('linter')) r *= 0.6; return r; }
+function agentBugRate() { let r = 0; for (const g of GENS) r += (S.gens[g.id] || 0) * (g.bug || 0) / 60; if (up('linter')) r *= 0.6; return r; }
 function gcost(g, n) { const r = g.growth || 1.15; return g.cost * Math.pow(r, S.gens[g.id]) * (Math.pow(r, n) - 1) / (r - 1); }
 function gmax(g) {
   const r = g.growth || 1.15, b = g.cost * Math.pow(r, S.gens[g.id]);
   return Math.max(0, Math.floor(Math.log(S.loc * (r - 1) / b + 1) / Math.log(r)));
 }
-function clockMin() { return 9 * 60 + (S.spent / maxEnergy()) * 15 * 60; }
+function clockMin() { return 9 * 60 + (S.spent / maxEnergy()) * 15 * 60 + (S.desvelo ? S.dKeys * 2 : 0); }
+function sleepiness() { const f = S.energy / maxEnergy(); return f < 0.35 ? (0.35 - f) / 0.35 : 0; }
+function expGain() { return Math.floor(Math.pow(S.total / 1e5, 0.45)); }
+function nextExpAt() { return 1e5 * Math.pow(expGain() + 1, 1 / 0.45); }
+function planDone() { return PLAN.every((p) => (S.gens[p.gen] || 0) >= p.n); }
 function addLoc(n) { S.loc += n; S.total += n; }
 
 /* =====================================================================
@@ -680,7 +974,7 @@ function fmtClock(m) {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 // La fuente pixel de títulos no tiene mayúsculas con tilde: en MAYÚSCULAS se quitan (la Ñ se queda).
-function caps(s) { return String(s).toUpperCase().normalize('NFD').replace(/([AEIOU])\u0301/g, '$1').normalize('NFC'); }
+function caps(s) { return String(s).toUpperCase().normalize('NFD').replace(/([AEIOU])́/g, '$1').normalize('NFC'); }
 function setT(el, v) { if (el._v !== v) { el._v = v; el.textContent = v; } }
 
 /* =====================================================================
@@ -717,14 +1011,15 @@ function keyClick() {
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
   }
-  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = 0.8 + Math.random() * 0.6;
-  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1800;
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  s.playbackRate.value = S.desvelo ? 0.4 + Math.random() * 0.3 : 0.8 + Math.random() * 0.6;
+  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = S.desvelo ? 600 : 1800;
   const gn = AC.createGain(); gn.gain.value = 0.22;
   s.connect(f); f.connect(gn); gn.connect(master); s.start();
 }
 const SFX = {
   key: keyClick,
-  blip: () => tone(620 + Math.random() * 60, 0.04, 'square', 0.022),
+  blip: () => tone(S.desvelo && S.pes > 50 ? 180 + Math.random() * 40 : 620 + Math.random() * 60, 0.04, 'square', 0.022),
   bug: () => { tone(520, 0.08, 'square', 0.05); tone(390, 0.08, 'square', 0.05, 0.08); tone(260, 0.14, 'square', 0.05, 0.16); },
   enc: () => { tone(220, 0.09, 'square', 0.05); tone(330, 0.09, 'square', 0.05, 0.1); tone(440, 0.18, 'square', 0.05, 0.2); },
   hit: () => tone(880 + Math.random() * 120, 0.05, 'square', 0.035),
@@ -733,8 +1028,12 @@ const SFX = {
   buy: () => { tone(988, 0.06, 'square', 0.045); tone(1319, 0.12, 'square', 0.045, 0.06); },
   coffee: () => tone(300, 0.25, 'triangle', 0.08, 0, 640),
   sleep: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.4, 'triangle', 0.06, i * 0.22)),
+  ask: () => { tone(660, 0.12, 'triangle', 0.06); tone(440, 0.25, 'triangle', 0.06, 0.12); },
   zone: () => [262, 330, 392, 523, 659].forEach((f, i) => tone(f, 0.16, 'square', 0.045, i * 0.1)),
   die: () => tone(200 + Math.random() * 400, 0.03, 'square', 0.035),
+  over: () => [220, 196, 165, 110, 82].forEach((f, i) => tone(f, 0.5, 'sawtooth', 0.05, i * 0.35)),
+  grass: () => [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(f, 0.22, 'triangle', 0.05, i * 0.12)),
+  creep: () => tone(70, 1.2, 'sine', 0.08, 0, 50),
 };
 function sfx(n) { try { if (SFX[n]) SFX[n](); } catch (e) { /* sin sonido */ } }
 
@@ -743,18 +1042,22 @@ function sfx(n) { try { if (SFX[n]) SFX[n](); } catch (e) { /* sin sonido */ } }
    ===================================================================== */
 
 const el = {
+  app: $('#app'), vig: $('#vignette'), lids: $('#lids'),
   hLoc: $('#hLoc'), hPs: $('#hPs'), hPk: $('#hPk'), hBugs: $('#hBugs'), hBugsWrap: $('#hBugsWrap'), hDay: $('#hDay'),
-  zoneLbl: $('#zoneLbl'), dlgTxt: $('#dlgTxt'), srLive: $('#srLive'), dialog: $('#dialog'),
+  hExp: $('#hExp'), hExpWrap: $('#hExpWrap'),
+  zoneLbl: $('#zoneLbl'), dlgTxt: $('#dlgTxt'), srLive: $('#srLive'), dialog: $('#dialog'), who: $('#who'),
   editor: $('#editor'), code: $('#code'), fileName: $('#fileName'), lang: $('#lang'), lnCol: $('#lnCol'), ev: $('#ev'),
-  focusMsg: $('#focusMsg'), kbd: $('#kbd'),
-  enTxt: $('#enTxt'), enFill: $('#enFill'), ebar: $('#ebar'),
-  cofBtn: $('#cofBtn'), cofCost: $('#cofCost'), slpBtn: $('#slpBtn'), dbgBtn: $('#dbgBtn'), dbgCnt: $('#dbgCnt'),
+  focusMsg: $('#focusMsg'), kbd: $('#kbd'), led: $('#led'),
+  agList: $('#agList'), agCount: $('#agCount'),
+  enLbl: $('#enLbl'), enTxt: $('#enTxt'), enFill: $('#enFill'), ebar: $('#ebar'),
+  cofBtn: $('#cofBtn'), cofCost: $('#cofCost'), cofCnt: $('#cofCnt'), slpBtn: $('#slpBtn'), dbgBtn: $('#dbgBtn'), dbgCnt: $('#dbgCnt'),
   tapBtn: $('#tapBtn'), kbBtn: $('#kbBtn'),
   slist: $('#slist'), buyAmt: $('#buyAmt'),
   titleOv: $('#titleOv'), startBtn: $('#startBtn'),
+  askOv: $('#askOv'), askBox: $('#askBox'), askTxt: $('#askTxt'), askYes: $('#askYes'), askNo: $('#askNo'),
   encOv: $('#encOv'), battle: $('#battle'), encName: $('#encName'), encTxt: $('#encTxt'), encWord: $('#encWord'),
   encHp: $('#encHp'), encFlee: $('#encFlee'), encNext: $('#encNext'), encKb: $('#encKb'),
-  sleepOv: $('#sleepOv'), slDay: $('#slDay'), slClock: $('#slClock'), slFill: $('#slFill'), slBar: $('#slBar'),
+  sleepOv: $('#sleepOv'), sleepBox: $('#sleepBox'), slDay: $('#slDay'), slClock: $('#slClock'), slFill: $('#slFill'), slBar: $('#slBar'),
   slDream: $('#slDream'), slWake: $('#slWake'), die: $('#die'), rollName: $('#rollName'), rollFx: $('#rollFx'),
   slSum: $('#slSum'), slGo: $('#slGo'),
   modal: $('#modal'), modalBox: $('#modalBox'),
@@ -774,7 +1077,11 @@ function shake(node) {
 
 let dq = [], dcur = null, dTyper = 0, dTimer = 0, dIdx = 0, lastDialogEnd = performance.now();
 function say(text, front) {
-  if (front) dq.unshift({ text }); else dq.push({ text });
+  if (front) {
+    dq.unshift({ text });
+    // Lo urgente interrumpe; lo que Pato estaba diciendo vuelve a la fila justo después.
+    if (dcur) { dq.splice(1, 0, dcur); nextLine(); }
+  } else dq.push({ text });
   if (dq.length > 6) dq.length = 6;
   if (!dcur) nextLine();
 }
@@ -798,6 +1105,7 @@ function doneTyping() {
   el.dlgTxt.textContent = dcur.text;
   dTimer = setTimeout(nextLine, Math.max(2800, dcur.text.length * 55));
 }
+function clearDialog() { dq = []; dcur = null; clearTimeout(dTimer); clearInterval(dTyper); dTyper = 0; el.dlgTxt.textContent = ''; }
 el.dialog.addEventListener('click', () => { if (dTyper) doneTyping(); else if (dcur) nextLine(); });
 
 let evTimer = 0;
@@ -808,11 +1116,11 @@ function status(msg) {
 }
 
 /* =====================================================================
-   EDITOR DE CÓDIGO
+   PANTALLA: el editor de código de tamaño fijo
    ===================================================================== */
 
 const KW = new Set(('function const let var if else for while return class new async await import from export throw ' +
-  'interface void this of in try catch typeof null true false Infinity number string').split(' '));
+  'interface void this of in try catch typeof null true false Infinity number string describe it test expect').split(' '));
 function hl(line) {
   const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(\b\d[\d_.]*\b)|([A-Za-zÀ-ÿ_$][\wÀ-ÿ$]*)/g;
   let out = '', last = 0, m;
@@ -829,37 +1137,79 @@ function hl(line) {
   }
   return out + esc(line.slice(last));
 }
+function glitch(s) {
+  if (!S.desvelo || S.pes < 20) return s;
+  const pr = (S.pes - 20) / 400;
+  let o = '';
+  for (const ch of s) o += (ch !== ' ' && Math.random() < pr) ? GLITCH[Math.floor(Math.random() * GLITCH.length)] : ch;
+  return o;
+}
 function curFile() { return FILES[S.code.file % FILES.length]; }
 function curLines() { return curFile().text.slice(0, S.code.pos).split('\n'); }
+function ghostLen() { const n = S.gens.autocomplete || 0; return n ? Math.min(36, 3 + n * 2) : 0; }
+
+let codeRows = 8, codeCols = 40;
+function measureCode() {
+  const cs = getComputedStyle(el.code);
+  const fs = parseFloat(cs.fontSize) || 19, lh = parseFloat(cs.lineHeight) || 22;
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  probe.textContent = '0'.repeat(40);
+  el.code.appendChild(probe);
+  const cw = probe.getBoundingClientRect().width / 40 || fs * 0.5;
+  probe.remove();
+  codeRows = Math.max(3, Math.floor((el.code.clientHeight - 12) / lh));
+  codeCols = Math.max(12, Math.floor((el.code.clientWidth - fs * 2.8 - 18) / cw));
+  renderCode();
+}
 function renderCode() {
   const f = curFile(), C = S.code;
   setT(el.fileName, f.name); setT(el.lang, f.lang);
   const lines = curLines();
+  const caretIdx = lines.length - 1;
   const bugLines = new Set(S.bugs.filter((b) => b.file === C.file && b.run === C.run && b.line > 0).map((b) => b.line));
-  let h = '';
+  const gl = !C.done ? ghostLen() : 0;
+  const gparts = gl ? f.text.slice(C.pos, C.pos + gl).split('\n') : [''];
+  const rows = [];
   lines.forEach((ln, i) => {
-    const no = i + 1, last = i === lines.length - 1 && !C.done;
-    h += '<div class="ln' + (bugLines.has(no) ? ' bug' : '') + (last ? ' cur' : '') + '"><span class="no">' + no +
-      '</span><span class="tx">' + hl(ln) + (last ? '<span class="caret"></span>' : '') + '</span></div>';
+    let cls = bugLines.has(i + 1) ? ' bug' : '';
+    let html;
+    if (i === caretIdx && !C.done) {
+      cls += ' cur';
+      let shown = ln, pre = '';
+      if (shown.length > codeCols - 4) { shown = shown.slice(shown.length - (codeCols - 8)); pre = '<span class="t-com">…</span>'; }
+      html = pre + hl(glitch(shown)) + '<span class="caret"></span>' + (gparts[0] ? '<span class="ghost">' + esc(gparts[0]) + '</span>' : '');
+    } else {
+      html = hl(glitch(ln.slice(0, codeCols + 4)));
+    }
+    rows.push({ no: i + 1, html, cls });
   });
+  if (!C.done && gparts.length > 1 && gparts[1]) rows.push({ no: lines.length + 1, html: '<span class="ghost">' + esc(gparts[1]) + '</span>', cls: '' });
   if (C.done) {
-    h += '<div class="ln commit"><span class="no">$</span><span class="tx">git commit -m "' + esc(C.msg) + '"  OK +' + fmt(C.bonus) + ' líneas</span></div>';
-    h += '<div class="ln"><span class="no"></span><span class="tx t-com">// cualquier tecla para abrir otro archivo<span class="caret"></span></span></div>';
+    rows.push({ no: '$', html: 'git commit -m "' + esc(C.msg) + '"  OK +' + fmt(C.bonus), cls: ' commit' });
+    rows.push({ no: '', html: '<span class="t-com">// ' + (S.gens.autocomplete ? 'abriendo otro archivo...' : 'cualquier tecla abre otro archivo') + '</span><span class="caret"></span>', cls: '' });
   }
-  el.code.innerHTML = h;
-  el.code.scrollTop = el.code.scrollHeight;
-  setT(el.lnCol, 'Ln ' + lines.length + ', Col ' + (lines[lines.length - 1].length + 1));
+  if (S.desvelo && S.pes > 45 && rows.length > 2 && Math.random() < (S.pes - 45) / 160) {
+    const r = rows[Math.floor(Math.random() * (rows.length - 1))];
+    r.html = '<span class="t-red">// ' + esc(pick(CREEPY_CODE)) + '</span>';
+  }
+  const start = Math.max(0, rows.length - codeRows);
+  el.code.innerHTML = rows.slice(start).map((r) =>
+    '<div class="ln' + r.cls + '"><span class="no">' + r.no + '</span><span class="tx">' + r.html + '</span></div>').join('');
+  setT(el.lnCol, 'Ln ' + lines.length + ', Col ' + (lines[caretIdx].length + 1));
 }
-function advanceCode() {
+function openNextFile() {
   const C = S.code;
-  if (C.done) {
-    let n = Math.floor(Math.random() * FILES.length);
-    if (n === C.file) n = (n + 1) % FILES.length;
-    C.file = n; C.pos = 0; C.run++; C.done = false;
-    renderCode(); return;
-  }
+  let n = Math.floor(Math.random() * FILES.length);
+  if (n === C.file) n = (n + 1) % FILES.length;
+  C.file = n; C.pos = 0; C.run++; C.done = false;
+  renderCode();
+}
+function advanceChars(k) {
+  const C = S.code;
+  if (C.done) { openNextFile(); return; }
   const f = curFile();
-  C.pos = Math.min(f.text.length, C.pos + charsPerKey());
+  C.pos = Math.min(f.text.length, C.pos + k);
   if (C.pos >= f.text.length) {
     C.done = true; C.msg = pick(COMMITS);
     C.bonus = locPerKey() * 20 + perSecond() * 5;
@@ -868,6 +1218,20 @@ function advanceCode() {
     if (!S.flags.commit1) { S.flags.commit1 = 1; say('* ¡Terminaste un archivo! Cada commit te da un bono de líneas.'); }
   }
   renderCode();
+}
+function tickAutocomplete(dt) {
+  const n = S.gens.autocomplete || 0;
+  if (!n || busy()) return;
+  if (S.code.done) {
+    acWait += dt;
+    if (acWait > 1.6) { acWait = 0; openNextFile(); }
+    return;
+  }
+  acAcc += Math.min(14, 0.8 + 0.6 * n) * dt;
+  const k = Math.floor(acAcc);
+  if (k < 1) return;
+  acAcc -= k;
+  advanceChars(k);
 }
 function popAt(g) {
   if (reduce) return;
@@ -882,48 +1246,107 @@ function popAt(g) {
   const p = document.createElement('span');
   p.className = 'pop'; p.textContent = '+' + fmt(popAcc, true);
   p.style.left = Math.max(8, Math.min(er.width - 70, x + 10)) + 'px';
-  p.style.top = Math.max(30, y - 8) + 'px';
+  p.style.top = Math.max(26, y - 8) + 'px';
   p.addEventListener('animationend', () => p.remove());
   el.editor.appendChild(p);
   popAcc = 0;
 }
 
 /* =====================================================================
+   VENTANAS DE AGENTES: cada IA escribe su trabajo
+   ===================================================================== */
+
+const panes = {};
+let paneKey = '';
+function syncPanes() {
+  const owned = GENS.filter((g) => (S.gens[g.id] || 0) > 0);
+  const key = owned.map((g) => g.id).join(',');
+  if (key === paneKey) return;
+  paneKey = key;
+  el.agList.innerHTML = '';
+  setT(el.agCount, owned.length + (owned.length === 1 ? ' TIPO' : ' TIPOS'));
+  if (!owned.length) {
+    el.agList.innerHTML = '<p class="ag-empty">Todavía no tienes agentes. Cuando compres uno, aparece aquí haciendo su trabajo solo. El Autocompletado escribe directo en tu pantalla.</p>';
+    return;
+  }
+  for (const g of owned) {
+    let st = panes[g.id];
+    if (!st) {
+      st = panes[g.id] = { id: g.id, txt: pick(PANE_TXT[g.id]), pos: 0, wait: 0, shown: -1, queue: [] };
+    }
+    const d = document.createElement('div');
+    d.className = 'pane';
+    d.innerHTML = '<div class="pane-h"><span class="dot" style="background:' + g.col + '"></span><span class="pn"></span><span class="prt"></span></div><pre class="pane-b"></pre>';
+    st.el = d; st.name = d.querySelector('.pn'); st.rate = d.querySelector('.prt'); st.body = d.querySelector('.pane-b'); st.shown = -1;
+    el.agList.appendChild(d);
+  }
+}
+function resetPanes() { for (const k in panes) delete panes[k]; paneKey = '*'; syncPanes(); }
+function paneSay(id, text) { const st = panes[id]; if (st && st.queue.length < 3) st.queue.push(text); }
+function tickPanes(dt) {
+  const rm = rateMult();
+  for (const g of GENS) {
+    const st = panes[g.id], n = S.gens[g.id] || 0;
+    if (!st || !n || !st.body) continue;
+    setT(st.name, g.name + ' ×' + n);
+    setT(st.rate, g.id === 'revisor' ? fmt(n / 25 * 60, true) + ' bugs/min' : '+' + fmt(g.rate * n * rm, true) + '/s');
+    if (st.pos >= st.txt.length) {
+      st.wait += dt;
+      if (st.wait > 0.9) { st.wait = 0; st.pos = 0; st.txt = st.queue.length ? st.queue.shift() : pick(PANE_TXT[g.id]); }
+    } else if (!sleeping || g.id !== 'autocomplete') {
+      st.pos += Math.min(40, 6 + Math.sqrt(n) * 6) * dt;
+    }
+    const k = Math.floor(Math.min(st.pos, st.txt.length));
+    if (k === st.shown) continue;
+    st.shown = k;
+    const vis = st.txt.slice(0, k).split('\n').slice(-4);
+    const code = CODE_PANES.has(g.id);
+    st.body.innerHTML = vis.map((l, i) => (code ? hl(l) : esc(l)) + (i === vis.length - 1 ? '<span class="caret sm"></span>' : '')).join('\n');
+  }
+}
+
+/* =====================================================================
    ACCIONES PRINCIPALES
    ===================================================================== */
 
+let ledTimer = 0;
 function keystroke() {
-  if (titleOpen || sleeping || modalOpen || enc) return;
+  if (busy()) return;
   audioUnlock();
   const cost = energyPerKey();
-  if (S.energy + 1e-9 < cost) { exhausted(); return; }
-  S.energy = Math.max(0, S.energy - cost);
-  S.spent += cost;
+  if (!S.desvelo && S.energy + 1e-9 < cost) { askSleep(); return; }
+  if (S.desvelo) {
+    S.pes = Math.min(100, S.pes + 0.6);
+    S.dKeys++;
+  } else {
+    S.energy = Math.max(0, S.energy - cost);
+    S.spent += cost;
+  }
   S.keys++; S.keysToday++;
   const g = locPerKey();
   addLoc(g);
-  advanceCode();
+  advanceChars(charsPerKey());
   if (S.keys === 60 || S.keys === 200) spawnBug('type');
   else if (Math.random() < bugChance()) spawnBug('type');
   lastKeyAt = performance.now();
   sfx('key');
   popAt(g);
-  updateHUD();
-}
-function exhausted() {
-  const now = performance.now();
-  shake(el.ebar);
-  if (now - lastExhaust > 7000) {
-    lastExhaust = now; sfx('err');
-    if (!S.flags.empty) { S.flags.empty = 1; say('* Tus dedos se declararon en huelga. Toma un CAFÉ o ve a DORMIR.', true); }
-    else status('Sin energía: café o dormir');
+  el.led.classList.add('typing'); clearTimeout(ledTimer); ledTimer = setTimeout(() => el.led.classList.remove('typing'), 90);
+  if (S.desvelo) {
+    nightmareStep();
+    if (S.pes >= 100) { gameOver(); return; }
+    if (S.dKeys >= S.askNext) { S.askNext += 50; askSleep(); }
+  } else if (S.energy + 1e-9 < cost) {
+    askSleep();
   }
+  updateHUD();
 }
 function spawnBug(src) {
   if (S.bugs.length >= MAXBUGS) return;
   let t;
-  if (src === 'agent' && Math.random() < 0.5) t = HALLU;
-  else t = Math.floor(Math.random() * (BUGS.length - 1));
+  if (S.desvelo && S.pes > 40 && Math.random() < 0.45) t = NIGHT;
+  else if (src === 'agent' && Math.random() < 0.5) t = HALLU;
+  else t = pick(NORMAL_BUGS);
   const T = BUGS[t];
   const line = src === 'type' ? curLines().length : -1;
   S.bugs.push({ id: ++S.bugSeq, t, w: pick(T.w), file: S.code.file, run: S.code.run, line });
@@ -934,7 +1357,7 @@ function spawnBug(src) {
   if (!S.flags.bug1) {
     S.flags.bug1 = 1;
     say('* ¡Un bug! Mientras siga vivo produces menos. Presiona DEBUGUEAR y escribe la palabra para aplastarlo.', true);
-  } else if (src === 'type' && Math.random() < 0.3) {
+  } else if (src === 'type' && Math.random() < 0.3 && !S.desvelo) {
     say('* Sientes un escalofrío. Apareció ' + T.n + ' en la línea ' + line + '.');
   }
   renderCode();
@@ -943,12 +1366,19 @@ function squashBug(idx, by) {
   const b = S.bugs.splice(idx, 1)[0];
   if (!b) return;
   S.squashed++;
-  if (by === 'bot') status('Bot revisor aplastó ' + BUGS[b.t].n);
+  if (by === 'bot') { status('Bot revisor aplastó ' + BUGS[b.t].n); paneSay('revisor', 'bug encontrado:\n  ' + BUGS[b.t].n + '\naplastando...\nlisto, aplastado'); }
   renderCode();
 }
 function coffee() {
-  if (titleOpen || sleeping || enc || modalOpen) return;
+  if (busy()) return;
   audioUnlock();
+  if (S.desvelo) {
+    S.pes = Math.min(99, S.pes + 8);
+    sfx('err');
+    say('* El café ya no te hace nada. Solo ves colores.', true);
+    return;
+  }
+  if (S.coffeesToday >= coffeeMax()) { sfx('err'); say('* Ya no te hace efecto. Solo te tiembla el ojo izquierdo.'); return; }
   const c = coffeeCost();
   if (S.loc < c) { sfx('err'); status('Te faltan líneas para el café'); return; }
   if (S.energy >= maxEnergy() - 0.5) { say('* Ya estás a tope de energía. Guárdate el café para después.'); return; }
@@ -956,20 +1386,86 @@ function coffee() {
   S.energy = Math.min(maxEnergy(), S.energy + coffeeGain());
   S.coffeesToday++; S.coffees++;
   sfx('coffee');
-  status('Café #' + S.coffeesToday + ' del día');
-  if (!S.flags.coffee1) { S.flags.coffee1 = 1; say('* El café te devuelve energía. Cada taza del día cuesta más. Le dicen tolerancia.'); }
-  if (S.coffeesToday === 4) say('* Cuatro cafés. Te tiemblan las manos y tecleas más bugs. Mejor duerme.', true);
+  status('Café ' + S.coffeesToday + '/' + coffeeMax() + ' del día');
+  if (!S.flags.coffee2) { S.flags.coffee2 = 1; say('* El café ayuda, pero se cobra: mañana tendrás menos energía máxima por cada taza. Y cada taza rinde menos.'); }
+  if (S.coffeesToday === 3) say('* Tercer café. Te tiemblan las manos y tecleas más bugs.', true);
   updateHUD();
+}
+
+/* =====================================================================
+   SUEÑO: ¿IR A DORMIR? Y LO QUE PASA SI DICES QUE NO
+   ===================================================================== */
+
+function askText() {
+  if (!S.desvelo) return '* Tienes muchísimo sueño.\n* ¿Ir a dormir?';
+  if (S.pes < 40) return '* Los ojos te pesan.\n* ¿Ahora sí, ir a dormir?';
+  if (S.pes < 70) return '* Ya no sabes si estás despierto.\n* ¿Ir a dormir?';
+  return '* ¿ I R   A   D O R M I R ?';
+}
+function setAskSel(i) {
+  askSel = i;
+  el.askYes.classList.toggle('sel', i === 0);
+  el.askNo.classList.toggle('sel', i === 1);
+}
+function askSleep() {
+  if (asking || sleeping || modalOpen || titleOpen) return;
+  if (enc) closeEnc(false);
+  asking = true;
+  askUnlock = performance.now() + 700;
+  el.askTxt.textContent = askText();
+  setAskSel(0);
+  el.askBox.classList.add('locked');
+  setTimeout(() => el.askBox.classList.remove('locked'), 700);
+  el.askOv.hidden = false;
+  sfx('ask');
+}
+function answerAsk(yes) {
+  if (!asking || performance.now() < askUnlock) return;
+  asking = false;
+  el.askOv.hidden = true;
+  if (yes) { goSleep(); return; }
+  if (!S.desvelo) {
+    S.desvelo = true; S.dKeys = 0; S.askNext = 50; S.pesSaid = 0;
+    say('* Bueno. Tú sabrás.', true);
+  } else {
+    say(pick(['* ...', '* Como quieras.', '* Pato no dijo nada.']), true);
+  }
+  updateHUD();
+}
+function nightmareStep() {
+  while (S.pesSaid < CREEPY.length && S.pes >= CREEPY[S.pesSaid][0]) {
+    say(CREEPY[S.pesSaid][1], true);
+    if (S.pesSaid >= 2) sfx('creep');
+    S.pesSaid++;
+  }
+}
+function gameOver() {
+  if (modalOpen && modalLock) return;
+  asking = false; el.askOv.hidden = true;
+  if (enc) { enc = null; el.encOv.hidden = true; }
+  sfx('over');
+  const chars = fmt(S.keys * 37 + 4000);
+  openModal(
+    '<p class="m-txt go-line" style="animation-delay:.3s">* Te quedaste dormido sobre el teclado.</p>' +
+    '<p class="m-txt go-line" style="animation-delay:1.6s">* Tu frente escribió ' + chars + ' caracteres directo en producción.</p>' +
+    '<p class="m-txt go-line" style="animation-delay:3s">* Se cayó todo. Tus agentes renunciaron. Pato también.</p>' +
+    '<h2 class="go-title go-line" style="animation-delay:4.4s">GAME OVER</h2>' +
+    '<p class="m-fx go-line" style="animation-delay:5.4s">Perdiste tus líneas, agentes, mejoras y zona. Conservas tus años de experiencia y habilidades.</p>' +
+    '<div class="m-btns go-line" style="animation-delay:6s"><button class="btn" type="button" data-act="gameover">DESPERTAR</button></div>',
+    { lock: true, black: true });
 }
 
 /* ---------- Dormir y el dado de la mañana ---------- */
 
 function goSleep() {
-  if (titleOpen || sleeping || enc || modalOpen) return;
+  if (titleOpen || sleeping || enc || modalOpen || asking) return;
   audioUnlock();
-  sleeping = { t0: performance.now(), dur: sleepSecs() * 1000, startMin: clockMin(), loc0: S.total, phase: 'sleep', ready: false };
+  const night = S.desvelo && S.pes > 0;
+  sleeping = { t0: performance.now(), dur: sleepSecs() * 1000 * (night ? 1 + S.pes / 100 : 1), startMin: clockMin(),
+    loc0: S.total, phase: 'sleep', ready: false, night, pes: S.pes };
+  el.sleepBox.classList.toggle('night', night);
   el.slDay.textContent = 'FIN DEL DIA ' + S.day;
-  el.slDream.textContent = pick(DREAMS);
+  el.slDream.textContent = night ? pick(NIGHTMARES) : pick(DREAMS);
   el.slWake.hidden = true; el.slGo.hidden = true; el.slBar.hidden = false;
   el.slFill.style.width = '0%';
   el.slClock.textContent = fmtClock(sleeping.startMin);
@@ -990,31 +1486,37 @@ function setDie(n) { el.die.querySelectorAll('i').forEach((p, i) => p.classList.
 function wake() {
   sleeping.phase = 'wake';
   const earned = S.total - sleeping.loc0;
+  S.debt = S.coffeesToday;
   S.day++; S.coffeesToday = 0; S.spent = 0; S.keysToday = 0;
-  const raw = 1 + Math.floor(Math.random() * 6);
-  const r = Math.min(6, raw + up('dado'));
+  let raw = 1 + Math.floor(Math.random() * 6);
+  let r = Math.min(6, raw + up('dado') + (perk('suerte') ? 1 : 0));
+  const forced = sleeping.night && sleeping.pes >= 40;
+  if (forced) { raw = 1; r = 1; }
   S.roll = r;
+  S.desvelo = false; S.pes = 0; S.dKeys = 0; S.pesSaid = 0; S.askNext = 50;
   S.energy = maxEnergy();
   if (r === 6) { for (let i = 0; i < 3 && S.bugs.length; i++) squashBug(0, 'dream'); }
   el.slBar.hidden = true;
   el.slClock.textContent = '7:00 AM';
-  el.slSum.textContent = earned >= 1
-    ? '* Tus agentes escribieron ' + fmt(earned) + ' líneas mientras dormías.'
-    : '* Dormiste como bebé. Un bebé con fecha de entrega.';
+  let sum = earned >= 1 ? '* Tus agentes escribieron ' + fmt(earned) + ' líneas mientras dormías.' : '* Dormiste como bebé. Un bebé con fecha de entrega.';
+  if (S.debt) sum += ' Ayer tomaste ' + S.debt + (S.debt > 1 ? ' cafés' : ' café') + ': hoy tienes ' + (S.debt * 6) + '% menos energía máxima.';
+  el.slSum.textContent = sum;
   el.slGo.textContent = 'EMPEZAR DIA ' + S.day + ' [ENTER]';
   el.rollName.textContent = 'TIRANDO EL DADO...';
   el.rollFx.textContent = '';
   el.slWake.hidden = false;
+  const bonus = up('dado') + (perk('suerte') ? 1 : 0);
   const settle = () => {
     el.die.classList.remove('rolling');
     setDie(r);
     el.rollName.textContent = r + ' · ' + caps(ROLLS[r].n);
-    el.rollFx.textContent = ROLLS[r].fx + (up('dado') ? ' (Sacaste ' + raw + ', +' + up('dado') + ' del dado de la suerte.)' : '');
+    el.rollFx.textContent = forced ? 'Dormiste con pesadillas. ' + ROLLS[1].fx
+      : ROLLS[r].fx + (bonus ? ' (Sacaste ' + raw + ', +' + bonus + ' de suerte.)' : '');
     el.slGo.hidden = false;
     sleeping.ready = true;
     try { el.slGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
   };
-  if (reduce) { settle(); }
+  if (reduce) settle();
   else {
     el.die.classList.add('rolling');
     let k = 0;
@@ -1031,13 +1533,13 @@ function endSleep() {
   sleeping = null;
   say('* Día ' + S.day + '. ' + ROLLS[S.roll].say);
   if (!S.flags.slept) { S.flags.slept = 1; say('* Dormir te devuelve toda la energía. Y tus agentes trabajan de noche, con bono.'); }
-  updateHUD(); updateShop();
+  renderCode(); updateHUD(); updateShop();
 }
 
 /* ---------- Encuentro con bugs ---------- */
 
 function openEnc() {
-  if (titleOpen || enc || sleeping || modalOpen || !S.bugs.length) return;
+  if (titleOpen || enc || sleeping || modalOpen || asking || !S.bugs.length) return;
   audioUnlock();
   const b = S.bugs[0], T = BUGS[b.t];
   enc = { id: b.id, b, i: 0, won: false };
@@ -1079,7 +1581,7 @@ function winEnc() {
   const idx = S.bugs.findIndex((x) => x.id === enc.id);
   if (idx >= 0) S.bugs.splice(idx, 1);
   S.squashed++;
-  const rw = Math.max(25, locPerKey() * 25 + perSecond() * 15);
+  const rw = Math.max(25, locPerKey() * 25 + perSecond() * 15) * (perk('ojo') ? 3 : 1);
   addLoc(rw);
   el.encTxt.textContent = '* Aplastaste a ' + T.n + '. Ganaste ' + fmt(rw) + ' líneas.';
   el.battle.classList.add('won');
@@ -1100,21 +1602,34 @@ function closeEnc(fled) {
 }
 function nextEnc() { if (!enc || !enc.won) return; enc = null; el.encOv.hidden = true; openEnc(); }
 
-/* ---------- Zonas, final, modales ---------- */
+/* =====================================================================
+   ZONAS, PASTO, REBIRTH Y MODALES
+   ===================================================================== */
 
-function openModal(html) {
+let grassTimer = 0;
+function openModal(html, opts) {
+  opts = opts || {};
   el.modalBox.innerHTML = html;
+  el.modal.classList.toggle('black', !!opts.black);
   el.modal.hidden = false;
   modalOpen = true;
+  modalLock = !!opts.lock;
   const b = el.modalBox.querySelector('button');
   if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* nada */ }
 }
-function closeModal() { el.modal.hidden = true; modalOpen = false; el.modalBox.innerHTML = ''; }
+function closeModal() {
+  el.modal.hidden = true; modalOpen = false; modalLock = false; el.modalBox.innerHTML = '';
+  clearInterval(grassTimer); grassTimer = 0;
+}
 el.modalBox.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.close !== undefined) closeModal();
-  if (b.dataset.act === 'reset') doReset();
+  const act = b.dataset.act;
+  if (act === 'reset') doReset();
+  if (act === 'rebirth') endRun('rebirth');
+  if (act === 'gameover') endRun('gameover');
+  if (act === 'grass') endRun('grass');
 });
 
 function canMove() { const nz = ZONES[S.zone + 1]; return !!nz && S.loc >= nz.cost && S.squashed >= nz.bugs; }
@@ -1123,7 +1638,6 @@ function moveZone() {
   const n = S.zone + 1, Z = ZONES[n];
   S.loc -= Z.cost; S.zone = n;
   sfx('zone'); save(); buildShop(); updateHUD();
-  if (n === ZONES.length - 1) { showEnding(); return; }
   openModal(
     '<div class="m-eyebrow">ZONA ' + (n + 1) + ' DE ' + ZONES.length + '</div>' +
     '<h2 class="m-title">' + esc(Z.name) + '</h2>' +
@@ -1132,38 +1646,92 @@ function moveZone() {
     '<div class="m-btns"><button class="btn" type="button" data-close>CONTINUAR</button></div>');
   say('* Nueva zona, nuevos problemas. Revisa la tienda.');
 }
-function showEnding() {
-  S.ended = true; save();
+
+function askRebirth() {
+  const g = expGain();
+  if (g < 1 || busy()) return;
   openModal(
-    '<p class="m-txt">* Subiste tu código a La Nube.<br>* No a la nube de alguien más. A LA Nube. La de arriba.<br>' +
-    '* Tus agentes escriben solos y los bugs se aplastan solos.<br>* Y tú, por fin, puedes dormir.</p>' +
-    '<h2 class="end-title">404<br>SUEÑO ENCONTRADO</h2>' +
+    '<div class="m-eyebrow">RENUNCIAR (REBIRTH)</div>' +
+    '<p class="m-txt">* ¿Renunciar? Empiezas otra vez desde tu cuarto, en otro trabajo.</p>' +
+    '<p class="m-fx">Te llevas ' + g + (g > 1 ? ' años' : ' año') + ' de experiencia: +' + (g * 10) + '% de producción para siempre y ' + g + (g > 1 ? ' puntos' : ' punto') + ' de habilidad.</p>' +
+    '<div class="m-btns"><button class="btn" type="button" data-close>CANCELAR</button>' +
+    '<button class="btn" type="button" data-act="rebirth" style="border-color:var(--cool);color:var(--cool)">RENUNCIAR</button></div>');
+}
+function touchGrass() {
+  if (!planDone() || busy()) return;
+  const g = expGain() + 25;
+  sfx('grass');
+  openModal(
+    '<canvas id="grassCv" width="160" height="90" aria-label="Tú tocando pasto"></canvas>' +
+    '<p class="m-txt">* Tus IAs escriben el código, aplastan los bugs, contestan correos, van a las reuniones y hacen deploy.<br>' +
+    '* Tu clon le dice a tu jefe que vas al 90%.<br>* Abres la puerta. Hay un cielo. No tiene modo oscuro.<br>' +
+    '* Tocas el pasto. Se siente en altísima resolución.</p>' +
+    '<h2 class="m-title green">TOCASTE PASTO</h2>' +
     '<dl class="end-stats">' +
     '<div><dt>DIAS</dt><dd>' + S.day + '</dd></div>' +
     '<div><dt>TECLAS</dt><dd>' + fmt(S.keys) + '</dd></div>' +
     '<div><dt>BUGS APLASTADOS</dt><dd>' + fmt(S.squashed) + '</dd></div>' +
     '<div><dt>CAFES</dt><dd>' + fmt(S.coffees) + '</dd></div>' +
     '<div><dt>LINEAS</dt><dd>' + fmt(S.total) + '</dd></div>' +
-    '<div><dt>COMMITS</dt><dd>' + fmt(S.commits) + '</dd></div></dl>' +
-    '<p class="m-fx">Gracias por jugar. La computadora cuántica ya está en la tienda, por si no puedes parar.</p>' +
-    '<div class="m-btns"><button class="btn" type="button" data-close>SEGUIR PROGRAMANDO</button></div>');
+    '<div><dt>VECES AFUERA</dt><dd>' + (S.meta.grass + 1) + '</dd></div></dl>' +
+    '<p class="m-fx">Ganas ' + g + ' años de experiencia y Vitamina D: +100% de producción para siempre.</p>' +
+    '<div class="m-btns"><button class="btn grassbtn" type="button" data-act="grass">VOLVER A LA COMPU (REBIRTH)</button></div>',
+    { lock: true });
+  const cv2 = $('#grassCv');
+  if (cv2) {
+    const ctx = cv2.getContext('2d');
+    drawGrass(ctx, 0);
+    if (!reduce) { let t = 0; grassTimer = setInterval(() => { t++; drawGrass(ctx, t); }, 160); }
+  }
+}
+function applyStartPerks() {
+  if (perk('memoria') && up('teclado') < 3) S.ups.teclado = 3;
+  if (perk('autopato') && S.gens.autocomplete < 10) S.gens.autocomplete = 10;
+  if (perk('contactos') && S.zone < 1) S.zone = 1;
+}
+function startRun(meta, snd) {
+  S = fresh();
+  S.meta = meta;
+  S.sound = snd;
+  applyStartPerks();
+  S.energy = maxEnergy();
+  enc = null; sleeping = null; asking = false;
+  el.encOv.hidden = true; el.sleepOv.hidden = true; el.askOv.hidden = true;
+  bugAcc = 0; revAcc = 0; acAcc = 0; acWait = 0;
+  clearDialog();
+  resetPanes();
+  renderCode(); buildShop(); updateHUD(); save();
+}
+function endRun(kind) {
+  const m = S.meta;
+  m.life.keys += S.keys; m.life.squashed += S.squashed; m.life.coffees += S.coffees; m.life.lines += S.total; m.life.days += S.day;
+  let gain = 0;
+  if (kind !== 'gameover') { gain = expGain() + (kind === 'grass' ? 25 : 0); m.expTotal += gain; m.skill += gain; m.rebirths++; }
+  if (kind === 'grass') m.grass++;
+  if (kind === 'gameover') m.gameovers++;
+  closeModal();
+  startRun(m, S.sound);
+  if (kind === 'rebirth') {
+    say('* Nuevo trabajo. Tu jefe valora tus ' + m.expTotal + ' años de experiencia. Te sentó junto al baño.');
+    say('* Gasta tus puntos de habilidad en la pestaña PASTO.');
+  } else if (kind === 'grass') {
+    say('* Volviste a la compu. Pero ahora sabes que afuera existe. Tu producción se duplicó para siempre.');
+  } else {
+    say('* Despertaste en tu cuarto. Te duele la frente. No recuerdas qué pasó.');
+  }
 }
 function askReset() {
-  if (enc || sleeping) return;
+  if (enc || sleeping || asking) return;
   openModal(
     '<div class="m-eyebrow">BORRAR PARTIDA</div>' +
-    '<p class="m-txt">* ¿Seguro? Pierdes días, líneas, agentes, bugs aplastados y algo de dignidad.</p>' +
+    '<p class="m-txt">* ¿Seguro? Se borra TODO: líneas, agentes, años de experiencia, habilidades y algo de dignidad.</p>' +
     '<div class="m-btns"><button class="btn" type="button" data-close>CANCELAR</button>' +
     '<button class="btn" type="button" data-act="reset" style="border-color:var(--bad);color:var(--bad)">SI, BORRAR TODO</button></div>');
 }
 function doReset() {
   try { localStorage.removeItem(KEY); } catch (e) { /* nada */ }
-  const snd = S.sound;
-  S = fresh(); S.sound = snd; S.energy = maxEnergy();
   closeModal();
-  dq = []; dcur = null; clearTimeout(dTimer); clearInterval(dTyper); dTyper = 0; el.dlgTxt.textContent = '';
-  bugAcc = 0; revAcc = 0;
-  renderCode(); buildShop(); updateHUD(); save();
+  startRun(freshMeta(), S.sound);
   intro();
 }
 
@@ -1172,19 +1740,15 @@ function doReset() {
    ===================================================================== */
 
 let shopRefs = [];
-function makeItem() {
+function makeItem(withPlan) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'item';
   b.innerHTML = '<span class="r1"><span class="nm"></span><span class="cnt"></span></span><span class="ds"></span>' +
-    '<span class="r2"><span class="fx"></span><span class="pr"></span></span>';
-  return { b, nm: b.querySelector('.nm'), cnt: b.querySelector('.cnt'), ds: b.querySelector('.ds'), fx: b.querySelector('.fx'), pr: b.querySelector('.pr') };
+    (withPlan ? '<span class="plan"></span>' : '') + '<span class="r2"><span class="fx"></span><span class="pr"></span></span>';
+  return { b, nm: b.querySelector('.nm'), cnt: b.querySelector('.cnt'), ds: b.querySelector('.ds'), fx: b.querySelector('.fx'), pr: b.querySelector('.pr'), plan: b.querySelector('.plan') };
 }
-function teaser(z) {
-  const d = document.createElement('div');
-  d.className = 'teaser';
-  d.textContent = '??? · Se desbloquea en ' + caps(ZONES[z].name);
-  el.slist.appendChild(d);
-}
+function addDiv(cls, html) { const d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; el.slist.appendChild(d); return d; }
+function teaser(z) { addDiv('teaser').textContent = '??? · Se desbloquea en ' + caps(ZONES[z].name); }
 function buildShop() {
   const tab = S.tab;
   for (const k in tabEls) tabEls[k].setAttribute('aria-selected', String(k === tab));
@@ -1192,87 +1756,152 @@ function buildShop() {
   el.buyAmt.querySelectorAll('.amt').forEach((b) => b.setAttribute('aria-pressed', String(String(S.amt) === b.dataset.amt)));
   el.slist.innerHTML = '';
   shopRefs = [];
-  if (tab === 'gens') {
-    for (const g of GENS) {
-      if (g.zone > S.zone) { teaser(g.zone); break; }
-      const it = makeItem();
-      it.nm.textContent = g.name; it.ds.textContent = g.desc;
-      it.b.addEventListener('click', () => buyGen(g));
-      el.slist.appendChild(it.b);
-      shopRefs.push(() => {
-        const n = S.amt === 'max' ? Math.max(1, gmax(g)) : S.amt;
-        const c = gcost(g, n), ok = S.loc + 1e-6 >= c;
-        setT(it.cnt, 'x' + S.gens[g.id]);
-        setT(it.fx, g.id === 'revisor' ? '1 bug cada 25 s c/u' : '+' + fmt(g.rate * rateMult(), true) + '/s c/u');
-        setT(it.pr, (n > 1 ? 'x' + n + ' · ' : '') + fmt(Math.ceil(c)) + ' lín');
-        it.b.classList.toggle('ok', ok);
-        it.b.setAttribute('aria-disabled', String(!ok));
-      });
-    }
-  } else if (tab === 'ups') {
-    let teased = false;
-    for (const u of UPS) {
-      if (u.zone > S.zone) { if (!teased) { teaser(u.zone); teased = true; } continue; }
-      const it = makeItem();
-      it.nm.textContent = u.name;
-      it.b.addEventListener('click', () => buyUp(u));
-      el.slist.appendChild(it.b);
-      shopRefs.push(() => {
-        const l = up(u.id), maxed = l >= u.max, c = maxed ? 0 : u.cost(l), ok = !maxed && S.loc + 1e-6 >= c;
-        setT(it.cnt, u.max > 1 ? l + '/' + u.max : (l ? 'LISTO' : ''));
-        setT(it.ds, typeof u.desc === 'function' ? u.desc(l) : u.desc);
-        setT(it.fx, '');
-        setT(it.pr, maxed ? (u.max > 1 ? 'MÁX' : 'COMPRADO') : fmt(Math.ceil(c)) + ' lín');
-        it.b.classList.toggle('ok', ok);
-        it.b.classList.toggle('maxed', maxed);
-        it.b.setAttribute('aria-disabled', String(!ok));
-      });
-    }
-  } else {
-    ZONES.forEach((Z, i) => {
-      const d = document.createElement('div');
-      if (i < S.zone) {
-        d.className = 'zc';
-        d.innerHTML = '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>VISITADA</span></div><div class="zt">' + esc(Z.name) + '</div>';
-      } else if (i === S.zone) {
-        d.className = 'zc cur';
-        d.innerHTML = '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>AQUI ESTAS</span></div><div class="zt">' + esc(Z.name) +
-          '</div><div class="zd">' + esc(Z.desc) + '</div><div class="zm">Producción x' + Z.mult + '</div>';
-      } else if (i === S.zone + 1) {
-        d.className = 'zc next';
-        d.innerHTML = '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>SIGUIENTE</span></div><div class="zt">' + esc(Z.name) +
-          '</div><div class="zd">' + esc(Z.desc) + '</div><div class="zm">Producción x' + Z.mult + '</div>' +
-          '<div class="req" data-r="loc"><span>LÍNEAS</span><span class="pbar"><i></i></span><span class="rv"></span></div>' +
-          '<div class="req" data-r="bug"><span>BUGS APLAST.</span><span class="pbar"><i></i></span><span class="rv"></span></div>' +
-          '<button class="btn" type="button">MUDARSE</button>';
-        const btn = d.querySelector('button');
-        btn.addEventListener('click', moveZone);
-        const rl = d.querySelector('[data-r="loc"]'), rb = d.querySelector('[data-r="bug"]');
-        shopRefs.push(() => {
-          const pl = Math.min(1, S.loc / Z.cost), pb = Math.min(1, S.squashed / Z.bugs);
-          rl.querySelector('i').style.width = (pl * 100) + '%';
-          rb.querySelector('i').style.width = (pb * 100) + '%';
-          rl.classList.toggle('done', pl >= 1); rb.classList.toggle('done', pb >= 1);
-          setT(rl.querySelector('.rv'), fmt(Math.min(S.loc, Z.cost)) + '/' + fmt(Z.cost));
-          setT(rb.querySelector('.rv'), Math.min(S.squashed, Z.bugs) + '/' + Z.bugs);
-          btn.disabled = !canMove();
-        });
-      } else {
-        d.className = 'zc lock';
-        d.innerHTML = '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>BLOQUEADA</span></div><div class="zt">???</div>';
-      }
-      el.slist.appendChild(d);
+  if (tab === 'gens') buildGens();
+  else if (tab === 'ups') buildUps();
+  else if (tab === 'zones') buildZones();
+  else buildGrass();
+  updateShop();
+}
+function buildGens() {
+  for (const g of GENS) {
+    if (g.zone > S.zone) { teaser(g.zone); break; }
+    const pl = PLAN_OF[g.id];
+    const it = makeItem(!!pl);
+    it.nm.textContent = g.name; it.ds.textContent = g.desc;
+    it.b.addEventListener('click', () => buyGen(g));
+    el.slist.appendChild(it.b);
+    shopRefs.push(() => {
+      const n = S.amt === 'max' ? Math.max(1, gmax(g)) : S.amt;
+      const c = gcost(g, n), ok = S.loc + 1e-6 >= c;
+      setT(it.cnt, 'x' + S.gens[g.id]);
+      setT(it.fx, g.id === 'revisor' ? '1 bug cada 25 s c/u' : '+' + fmt(g.rate * rateMult(), true) + '/s c/u');
+      setT(it.pr, (n > 1 ? 'x' + n + ' · ' : '') + fmt(Math.ceil(c)) + ' lín');
+      if (pl) setT(it.plan, 'PLAN PASTO: ' + caps(pl.task) + ' ' + Math.min(S.gens[g.id], pl.n) + '/' + pl.n);
+      it.b.classList.toggle('ok', ok);
+      it.b.setAttribute('aria-disabled', String(!ok));
     });
   }
-  updateShop();
+}
+function buildUps() {
+  let teased = false;
+  for (const u of UPS) {
+    if (u.zone > S.zone) { if (!teased) { teaser(u.zone); teased = true; } continue; }
+    const it = makeItem();
+    it.nm.textContent = u.name;
+    it.b.addEventListener('click', () => buyUp(u));
+    el.slist.appendChild(it.b);
+    shopRefs.push(() => {
+      const l = up(u.id), maxed = l >= u.max, c = maxed ? 0 : u.cost(l), ok = !maxed && S.loc + 1e-6 >= c;
+      setT(it.cnt, u.max > 1 ? l + '/' + u.max : (l ? 'LISTO' : ''));
+      setT(it.ds, typeof u.desc === 'function' ? u.desc(l) : u.desc);
+      setT(it.fx, '');
+      setT(it.pr, maxed ? (u.max > 1 ? 'MÁX' : 'COMPRADO') : fmt(Math.ceil(c)) + ' lín');
+      it.b.classList.toggle('ok', ok);
+      it.b.classList.toggle('maxed', maxed);
+      it.b.setAttribute('aria-disabled', String(!ok));
+    });
+  }
+}
+function buildZones() {
+  ZONES.forEach((Z, i) => {
+    if (i < S.zone) {
+      addDiv('zc', '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>VISITADA</span></div><div class="zt">' + esc(Z.name) + '</div>');
+    } else if (i === S.zone) {
+      addDiv('zc cur', '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>AQUI ESTAS</span></div><div class="zt">' + esc(Z.name) +
+        '</div><div class="zd">' + esc(Z.desc) + '</div><div class="zm">Producción x' + Z.mult + '</div>');
+    } else if (i === S.zone + 1) {
+      const d = addDiv('zc next', '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>SIGUIENTE</span></div><div class="zt">' + esc(Z.name) +
+        '</div><div class="zd">' + esc(Z.desc) + '</div><div class="zm">Producción x' + Z.mult + '</div>' +
+        '<div class="req" data-r="loc"><span>LÍNEAS</span><span class="pbar"><i></i></span><span class="rv"></span></div>' +
+        '<div class="req" data-r="bug"><span>BUGS APLAST.</span><span class="pbar"><i></i></span><span class="rv"></span></div>' +
+        '<button class="btn" type="button">MUDARSE</button>');
+      const btn = d.querySelector('button');
+      btn.addEventListener('click', moveZone);
+      const rl = d.querySelector('[data-r="loc"]'), rb = d.querySelector('[data-r="bug"]');
+      shopRefs.push(() => {
+        const pl = Math.min(1, S.loc / Z.cost), pb = Math.min(1, S.squashed / Z.bugs);
+        rl.querySelector('i').style.width = (pl * 100) + '%';
+        rb.querySelector('i').style.width = (pb * 100) + '%';
+        rl.classList.toggle('done', pl >= 1); rb.classList.toggle('done', pb >= 1);
+        setT(rl.querySelector('.rv'), fmt(Math.min(S.loc, Z.cost)) + '/' + fmt(Z.cost));
+        setT(rb.querySelector('.rv'), Math.min(S.squashed, Z.bugs) + '/' + Z.bugs);
+        btn.disabled = !canMove();
+      });
+    } else {
+      addDiv('zc lock', '<div class="zn"><span>ZONA ' + (i + 1) + '</span><span>BLOQUEADA</span></div><div class="zt">???</div>');
+    }
+  });
+  if (S.zone === ZONES.length - 1) {
+    addDiv('teaser').textContent = 'YA NO HAY MAS ZONAS HACIA ARRIBA. LA UNICA SALIDA ES HACIA AFUERA: PESTAÑA PASTO.';
+  }
+}
+function buildGrass() {
+  // 1. Plan para tocar pasto
+  const plan = addDiv('psec green', '<div class="ph">PLAN PARA TOCAR PASTO</div><p class="pd">Para salir sin que nadie lo note, tus IAs tienen que hacer todo tu trabajo. Cada tarea necesita un agente específico.</p>');
+  for (const p of PLAN) {
+    const g = GEN[p.gen];
+    const row = document.createElement('div');
+    row.className = 'prow';
+    row.innerHTML = '<span class="pt">' + esc(p.task) + '</span><span class="pv"></span><span class="pa"></span><span class="pbar"><i></i></span>';
+    plan.appendChild(row);
+    const pv = row.querySelector('.pv'), pa = row.querySelector('.pa'), bar = row.querySelector('i');
+    shopRefs.push(() => {
+      const have = S.gens[p.gen] || 0;
+      setT(pv, Math.min(have, p.n) + '/' + p.n);
+      setT(pa, g.zone <= S.zone ? 'Necesita: ' + g.name : 'Necesita: ??? (se desbloquea en ' + ZONES[g.zone].name + ')');
+      bar.style.width = Math.min(100, have / p.n * 100) + '%';
+      row.classList.toggle('done', have >= p.n);
+    });
+  }
+  const gb = document.createElement('button');
+  gb.className = 'btn grassbtn'; gb.type = 'button'; gb.textContent = 'SALIR A TOCAR PASTO';
+  gb.addEventListener('click', touchGrass);
+  plan.appendChild(gb);
+  shopRefs.push(() => { gb.disabled = !planDone(); });
+
+  // 2. Rebirth
+  const reb = addDiv('psec', '<div class="ph">RENUNCIAR (REBIRTH)</div><p class="pd">Vuelves a empezar desde tu cuarto en otro trabajo. Te llevas años de experiencia: cada uno da +10% de producción para siempre y un punto de habilidad.</p><div class="pgain"></div>');
+  const gainEl = reb.querySelector('.pgain');
+  const rb = document.createElement('button');
+  rb.className = 'btn'; rb.type = 'button'; rb.textContent = 'RENUNCIAR';
+  rb.addEventListener('click', askRebirth);
+  reb.appendChild(rb);
+  shopRefs.push(() => {
+    const g = expGain();
+    setT(gainEl, g >= 1
+      ? 'Ganarías ' + g + (g > 1 ? ' años' : ' año') + '. El siguiente llega a las ' + fmt(nextExpAt()) + ' líneas de esta partida.'
+      : 'Tu primer año llega a las ' + fmt(nextExpAt()) + ' líneas de esta partida (llevas ' + fmt(S.total) + ').');
+    rb.disabled = g < 1;
+  });
+
+  // 3. Habilidades
+  const sk = addDiv('psec', '<div class="ph"></div>');
+  const skh = sk.querySelector('.ph');
+  shopRefs.push(() => setT(skh, 'HABILIDADES · ' + S.meta.skill + (S.meta.skill === 1 ? ' PUNTO' : ' PUNTOS')));
+  for (const pk of PERKS) {
+    const it = makeItem();
+    it.nm.textContent = pk.name; it.ds.textContent = pk.desc;
+    it.b.addEventListener('click', () => buyPerk(pk));
+    sk.appendChild(it.b);
+    shopRefs.push(() => {
+      const own = perk(pk.id), ok = !own && S.meta.skill >= pk.cost;
+      setT(it.cnt, own ? 'LISTO' : '');
+      setT(it.pr, own ? 'APRENDIDA' : pk.cost + (pk.cost > 1 ? ' pts' : ' pt'));
+      it.b.classList.toggle('ok', ok);
+      it.b.classList.toggle('maxed', own);
+      it.b.setAttribute('aria-disabled', String(!ok));
+    });
+  }
 }
 function updateShop() {
   for (const f of shopRefs) f();
   const anyGen = GENS.some((g) => g.zone <= S.zone && S.loc >= gcost(g, 1));
   const anyUp = UPS.some((u) => u.zone <= S.zone && up(u.id) < u.max && S.loc >= u.cost(up(u.id)));
+  const anyGrass = planDone() || PERKS.some((p) => !perk(p.id) && S.meta.skill >= p.cost);
   tabEls.gens.classList.toggle('has', anyGen && S.tab !== 'gens');
   tabEls.ups.classList.toggle('has', anyUp && S.tab !== 'ups');
   tabEls.zones.classList.toggle('has', canMove() && S.tab !== 'zones');
+  tabEls.grass.classList.toggle('has', anyGrass && S.tab !== 'grass');
 }
 function buyGen(g) {
   let n = S.amt === 'max' ? gmax(g) : S.amt;
@@ -1283,10 +1912,12 @@ function buyGen(g) {
   S.loc -= c; S.gens[g.id] += n;
   sfx('buy');
   status('Compraste ' + n + ' × ' + g.name);
-  if (g.id === 'autocomplete' && !S.flags.auto1) { S.flags.auto1 = 1; say('* ¡Autocompletado! Escribe por ti, incluso mientras duermes.'); }
-  if (g.id === 'junior' && !S.flags.junior1) { S.flags.junior1 = 1; say('* Tu agente junior escribe rápido... y alucina bugs. Vigílalo.'); }
-  if (g.id === 'revisor' && !S.flags.rev1) { S.flags.rev1 = 1; say('* Tu bot revisor aplasta bugs solo. No pide aumento.'); }
-  updateShop(); updateHUD();
+  const F = S.flags;
+  if (g.id === 'autocomplete' && !F.auto1) { F.auto1 = 1; say('* ¡Autocompletado! Mira tu pantalla: el texto gris se escribe solo.'); }
+  if (g.id === 'junior' && !F.junior1) { F.junior1 = 1; say('* Tu agente junior ya está escribiendo en su ventana. También alucina bugs. Vigílalo.'); }
+  if (g.id === 'revisor' && !F.rev1) { F.rev1 = 1; say('* Tu bot revisor aplasta bugs solo. No pide aumento.'); }
+  if (PLAN_OF[g.id] && !F.plan1) { F.plan1 = 1; say('* Ese agente sirve para tu plan de tocar pasto. Revisa la pestaña PASTO.'); }
+  syncPanes(); updateShop(); updateHUD();
 }
 function buyUp(u) {
   const l = up(u.id);
@@ -1301,31 +1932,49 @@ function buyUp(u) {
   if (u.id === 'ram' && l === 0) say('* Descargaste RAM. De un sitio muy confiable. Funciona, no preguntes.');
   updateShop(); updateHUD(); renderCode();
 }
+function buyPerk(pk) {
+  if (perk(pk.id) || S.meta.skill < pk.cost) { sfx('err'); return; }
+  S.meta.skill -= pk.cost;
+  S.meta.perks[pk.id] = 1;
+  applyStartPerks();
+  sfx('buy');
+  status('Habilidad: ' + pk.name);
+  save(); syncPanes(); buildShop(); updateHUD();
+}
 
 /* =====================================================================
    HUD
    ===================================================================== */
 
 function updateHUD() {
-  setT(el.hLoc, fmt(S.loc));
+  const deep = S.desvelo && S.pes > 75;
+  setT(el.hLoc, deep && Math.random() < 0.25 ? '▓▓▓▓' : fmt(S.loc));
   setT(el.hPs, '+' + fmt(perSecond(), true) + '/s');
   setT(el.hPk, fmt(locPerKey(), true));
   const pen = Math.round((1 - bugPenalty()) * 100);
   setT(el.hBugs, S.bugs.length + (pen ? ' (-' + pen + '%)' : ''));
   el.hBugsWrap.classList.toggle('bad', S.bugs.length > 0);
   setT(el.hDay, S.day + ' · ' + fmtClock(clockMin()));
+  const showXp = S.meta.expTotal > 0 || S.meta.grass > 0;
+  el.hExpWrap.hidden = !showXp;
+  if (showXp) setT(el.hExp, S.meta.expTotal + ' · x' + fmt(metaMult(), true));
   const me = maxEnergy(), fr = Math.max(0, Math.min(1, S.energy / me));
   el.enFill.style.width = (fr * 100).toFixed(1) + '%';
   el.enFill.classList.toggle('low', fr < 0.25);
-  setT(el.enTxt, Math.floor(S.energy) + '/' + me);
-  const cc = coffeeCost();
-  setT(el.cofCost, fmt(cc));
-  el.cofBtn.disabled = S.loc < cc;
+  setT(el.enLbl, S.desvelo ? (S.pes > 50 ? 'E N E R G I A' : 'ENERGIA ???') : 'ENERGIA');
+  setT(el.enTxt, (S.desvelo && S.pes > 50 ? '???' : Math.floor(S.energy)) + '/' + me);
+  const cc = coffeeCost(), cmax = coffeeMax(), cfull = S.coffeesToday >= cmax;
+  setT(el.cofCost, cfull ? '-' : fmt(cc));
+  setT(el.cofCnt, S.coffeesToday + '/' + cmax);
+  el.cofBtn.disabled = !S.desvelo && (cfull || S.loc < cc);
   setT(el.dbgCnt, String(S.bugs.length));
   el.dbgBtn.disabled = !S.bugs.length;
   el.dbgBtn.classList.toggle('alert', S.bugs.length > 0);
+  el.slpBtn.classList.toggle('alert', S.desvelo || sleepiness() > 0.5);
   setT(el.zoneLbl, 'ZONA ' + (S.zone + 1) + ' · ' + caps(ZONES[S.zone].name));
   setT(el.sndBtn, 'SONIDO: ' + (S.sound ? 'SI' : 'NO'));
+  setT(el.who, deep ? '???' : 'PATO');
+  el.led.classList.toggle('night', S.desvelo);
 }
 
 /* =====================================================================
@@ -1334,26 +1983,49 @@ function updateHUD() {
 
 function checkHints() {
   const F = S.flags;
-  if (!F.loc15 && S.loc >= 15 && !S.gens.autocomplete) { F.loc15 = 1; say('* Ya juntaste 15 líneas. Compra AUTOCOMPLETADO en la tienda: escribe por ti aunque no estés.'); }
-  const fr = S.energy / maxEnergy();
-  if (!F.tired && fr < 0.25 && S.energy > 0) { F.tired = 1; say('* Estás cabeceando sobre el teclado. Cansado tecleas más bugs.'); }
+  if (!F.loc15 && S.loc >= 15 && !S.gens.autocomplete) { F.loc15 = 1; say('* Ya juntaste 15 líneas. Compra AUTOCOMPLETADO en la tienda: escribe solo en tu pantalla.'); }
+  if (!F.tired2 && sleepiness() > 0.3 && !S.desvelo) { F.tired2 = 1; say('* Todo se está poniendo borroso. Es el sueño. Cansado tecleas más bugs.'); }
   const nz = ZONES[S.zone + 1];
   if (nz && !F['z' + (S.zone + 1)] && canMove()) { F['z' + (S.zone + 1)] = 1; say('* ¡Ya puedes mudarte a ' + nz.name + '! Abre la pestaña ZONAS.'); }
   if (!F.many && S.bugs.length >= 8) { F.many = 1; say('* Tu código ya parece queso suizo. Debuguea o compra un BOT REVISOR.'); }
+  if (!F.grass1 && S.zone >= 2) { F.grass1 = 1; say('* Tu meta real es salir a tocar pasto. En la pestaña PASTO está el plan: cada IA tiene un trabajo.'); }
+  if (!F.reb1 && expGain() >= 1) { F.reb1 = 1; say('* Ya podrías RENUNCIAR (pestaña PASTO): empiezas de cero, pero con experiencia que te hace más rápido.'); }
+  if (!F.planok && planDone()) { F.planok = 1; say('* Tus IAs ya hacen todo tu trabajo. Pestaña PASTO. Es hora de salir.', true); }
 }
 function intro() {
   say('* Hola. Soy Pato, tu patito de goma de confianza.');
-  say('* Son las 9:00 AM. Tienes un proyecto que entregar y cero idea de cómo hacerlo.');
+  say('* Tienes un proyecto que entregar y cero ganas. Tu meta: que las IAs hagan tu trabajo para salir a tocar pasto.');
   say(touch
     ? '* Toca TECLEAR para programar. Con teclado es más rápido: cualquier tecla sirve.'
     : '* Escribe en el teclado para programar. Cualquier tecla sirve. Nadie lo va a notar.');
-  say('* Cada tecla te cansa un poco. Cuando ya no puedas, ve a DORMIR.');
+  say('* Cada tecla cansa. Cuando todo se ponga borroso, ve a dormir.');
 }
 
 /* =====================================================================
    BUCLE PRINCIPAL
    ===================================================================== */
 
+let fxKey = '', nextBlink = 0;
+function applyFx(now) {
+  const sl = sleepiness();
+  const p = S.desvelo ? S.pes / 100 : 0;
+  let blur = titleOpen || sleeping ? 0 : sl * 1.4 + (S.desvelo ? 1 + p * 2.8 : 0);
+  blur = Math.round(blur * 20) / 20;
+  let f = blur > 0 ? 'blur(' + blur + 'px)' : '';
+  if (S.desvelo && !sleeping) f += ' saturate(' + (1 - p * 0.5).toFixed(2) + ') hue-rotate(' + Math.round(-p * 40) + 'deg) contrast(' + (1 + p * 0.3).toFixed(2) + ')';
+  f = f.trim();
+  if (f !== fxKey) { fxKey = f; el.app.style.filter = f || 'none'; }
+  const vo = sleeping || titleOpen ? 0 : Math.min(1, sl * 0.6 + (S.desvelo ? 0.35 + p * 0.6 : 0));
+  const vs = vo.toFixed(2);
+  if (el.vig._o !== vs) { el.vig._o = vs; el.vig.style.opacity = vs; }
+  el.vig.classList.toggle('red', S.desvelo);
+  if (!reduce && !sleeping && !titleOpen && !modalOpen && (sl > 0.6 || S.desvelo) && now > nextBlink) {
+    const dur = S.desvelo ? 260 + p * 520 : 220;
+    el.lids.classList.add('shut');
+    setTimeout(() => el.lids.classList.remove('shut'), dur);
+    nextBlink = now + (S.desvelo ? 2200 + Math.random() * 3000 * (1 - p) : 4000 + Math.random() * 4000);
+  }
+}
 function tick() {
   const now = performance.now();
   let dt = (now - lastTick) / 1000;
@@ -1364,7 +2036,7 @@ function tick() {
   addLoc(perSecond() * dt * boost);
   const br = agentBugRate();
   if (br > 0) { bugAcc += br * dt; while (bugAcc >= 1) { bugAcc -= 1; spawnBug('agent'); } }
-  const rv = S.gens.revisor / 25;
+  const rv = (S.gens.revisor || 0) / 25;
   if (rv > 0) {
     revAcc = Math.min(revAcc + rv * dt, 50);
     while (revAcc >= 1 && S.bugs.length) {
@@ -1375,10 +2047,13 @@ function tick() {
     if (!S.bugs.length) revAcc = Math.min(revAcc, 1);
   }
   if (sleeping) sleepFrame(now);
+  tickAutocomplete(Math.min(dt, 1));
+  tickPanes(Math.min(dt, 1));
   if (!titleOpen) {
     checkHints();
-    if (!dcur && !dq.length && !sleeping && !enc && !modalOpen && now - lastDialogEnd > 80000) say(pick(QUIPS));
+    if (!dcur && !dq.length && !sleeping && !enc && !modalOpen && !asking && !S.desvelo && now - lastDialogEnd > 80000) say(pick(QUIPS));
   }
+  applyFx(now);
   updateHUD();
   updateShop();
   if (now - lastSave > 15000) save();
@@ -1400,10 +2075,9 @@ let SW = 192;
 function fitScene() {
   const r = cv.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  const w = Math.max(150, Math.min(360, Math.round(SH * r.width / r.height)));
+  const w = Math.max(150, Math.min(560, Math.round(SH * r.width / r.height)));
   if (w !== SW || cv.width !== w) { SW = w; cv.width = w; cv.height = SH; }
 }
-if (window.ResizeObserver) new ResizeObserver(fitScene).observe(cv);
 function R(x, y, w, h, c) { sg.fillStyle = c; sg.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h)); }
 function hsh(n) { n = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
 function skyCols(hr) {
@@ -1428,7 +2102,7 @@ function drawSky(x, y, w, h, hr) {
 function drawWindow(x, y, w, h, hr, frame) {
   drawSky(x, y, w, h, hr);
   if (isNight(hr)) {
-    R(x + w - 10, y + 4, 5, 5, '#f3f1ea'); R(x + w - 8, y + 3, 4, 4, skyCols(hr)[0]);
+    R(x + w - 10, y + 4, 5, 5, S.desvelo ? '#ff4050' : '#f3f1ea'); R(x + w - 8, y + 3, 4, 4, skyCols(hr)[0]);
     for (let i = 0; i < 5; i++) R(x + 2 + Math.floor(hsh(i * 7 + 3) * (w - 4)), y + 2 + Math.floor(hsh(i * 13 + 1) * (h - 6)), 1, 1, '#ffffff');
   } else {
     R(x + 5, y + 5, 6, 6, '#ffe27a');
@@ -1519,7 +2193,7 @@ const BG = [
   (W, bx, now, hr) => {
     drawSky(0, 0, W, 80, hr);
     const night = isNight(hr);
-    if (night) R(W - 26, 8, 6, 6, '#f3f1ea'); else R(W - 28, 8, 8, 8, '#ffe27a');
+    if (night) R(W - 26, 8, 6, 6, S.desvelo ? '#ff4050' : '#f3f1ea'); else R(W - 28, 8, 8, 8, '#ffe27a');
     let x = 0, i = 0;
     while (x < W) {
       const bw = 10 + Math.floor(hsh(i * 3 + 1) * 14), bh = 18 + Math.floor(hsh(i * 7 + 2) * 44), top = 80 - bh;
@@ -1593,7 +2267,7 @@ function screenBars(x, y, w, rows, lines, step) {
   lines.slice(-rows).forEach((l, i) => {
     const ind = Math.min(6, (l.match(/^ */)[0].length));
     const len = Math.min(w - ind, Math.ceil(l.trim().length / step));
-    if (len > 0) R(x + ind, y + i * 3, len, 1, BAR_COLS[(i + S.code.run) % 5]);
+    if (len > 0) R(x + ind, y + i * 3, len, 1, S.desvelo && S.pes > 30 ? '#ff4050' : BAR_COLS[(i + S.code.run) % 5]);
   });
 }
 function drawMonitor(bx, now) {
@@ -1606,7 +2280,7 @@ function drawMonitor(bx, now) {
   if (m >= 1) { R(bx + 66, 51, 2, 9, '#2b2b31'); R(bx + 60, 38, 14, 13, '#1c1c22'); R(bx + 61, 39, 12, 11, '#0a1020'); screenBars(bx + 62, 40, 10, 3, lines, 6); }
   if (m >= 2) { R(bx + 66, 36, 2, 2, '#2b2b31'); R(bx + 60, 24, 14, 12, '#1c1c22'); R(bx + 61, 25, 12, 10, '#0a1020'); R(bx + 62, 27, 8, 1, '#7fd4ff'); R(bx + 62, 30, 5, 1, '#ffd447'); }
   if (m >= 3) { R(bx + 23, 52, 2, 6, '#2b2b31'); R(bx + 17, 42, 14, 10, '#1c1c22'); R(bx + 18, 43, 12, 8, '#0a1020'); R(bx + 19, 45, 7, 1, '#ff9be0'); R(bx + 19, 48, 9, 1, '#a6e3c4'); }
-  const a = Math.min(3, S.gens.autocomplete);
+  const a = Math.min(3, S.gens.autocomplete || 0);
   for (let i = 0; i < a; i++) {
     if (reduce || (Math.floor(now / 300) + i) % 3) { const x = bx + 34 + i * 6, y = 28 - (i % 2); R(x, y - 1, 1, 3, '#a6e3c4'); R(x - 1, y, 3, 1, '#a6e3c4'); }
   }
@@ -1631,30 +2305,33 @@ function drawZ(x, y, now) {
 function drawDev(bx, now) {
   const typing = now - lastKeyAt < 160;
   const fr = S.energy / maxEnergy();
-  const asleep = S.energy < energyPerKey();
+  const out = !S.desvelo && S.energy < energyPerKey();
   R(bx - 6, 46, 3, 30, '#2a2a2a'); R(bx - 6, 66, 18, 3, '#333338'); R(bx + 2, 69, 2, 10, '#2a2a2a'); R(bx - 3, 79, 12, 1, '#222226');
   R(bx + 6, 63, 12, 5, PANTS); R(bx + 15, 63, 4, 15, PANTS); R(bx + 15, 78, 6, 2, '#eeeeee');
   R(bx, 50, 10, 15, HOOD); R(bx - 1, 52, 2, 10, HOOD_D);
-  if (asleep) {
+  if (out) {
     R(bx + 5, 52, 4, 6, HOOD); R(bx + 8, 57, 14, 3, HOOD);
     R(bx + 12, 50, 10, 8, SKIN); R(bx + 11, 48, 11, 4, HAIR);
     drawZ(bx + 16, 44, now);
     return;
   }
-  const droop = fr < 0.25 ? 2 : 0;
+  const droop = fr < 0.25 || S.desvelo ? 2 : 0;
   const hy = 37 + droop;
   R(bx + 1, hy, 10, 11, SKIN); R(bx, hy - 2, 11, 4, HAIR); R(bx, hy, 4, 8, HAIR); R(bx + 11, hy + 5, 1, 2, SKIN);
   const blink = !reduce && (now % 3400) < 130;
-  if (fr < 0.25 || blink) R(bx + 8, hy + 5, 2, 1, '#222222');
-  else R(bx + 8, hy + 4, 1, 2, '#222222');
+  const eye = S.desvelo && S.pes > 40 ? '#ff2030' : '#222222';
+  if (S.desvelo) { R(bx + 7, hy + 4, 3, 2, eye); R(bx + 7, hy + 6, 3, 1, '#7a5a8a'); }
+  else if (fr < 0.25 || blink) R(bx + 8, hy + 5, 2, 1, eye);
+  else R(bx + 8, hy + 4, 1, 2, eye);
   if (up('lentes')) { R(bx + 7, hy + 3, 4, 1, '#111111'); R(bx + 7, hy + 6, 4, 1, '#111111'); R(bx + 7, hy + 3, 1, 4, '#111111'); R(bx + 10, hy + 3, 1, 4, '#111111'); R(bx + 4, hy + 4, 3, 1, '#111111'); }
   if (up('audifonos')) { R(bx + 2, hy - 3, 7, 2, '#222222'); R(bx + 2, hy + 3, 3, 4, '#d1495b'); }
   const o = typing && !reduce ? Math.floor(now / 70) % 2 : 0;
   R(bx + 5, 52, 4, 7, HOOD); R(bx + 7, 56 + o, 12, 3, HOOD); R(bx + 19, 56 + o, 3, 3, SKIN);
 }
 function drawMiniDuck(x, y) {
-  R(x + 1, y, 3, 2, '#ffd447'); R(x + 3, y, 1, 1, '#111111'); R(x + 4, y + 1, 2, 1, '#ff8a3d');
-  R(x, y + 2, 5, 3, '#ffd447'); R(x - 1, y + 2, 1, 1, '#ffd447');
+  const c = S.desvelo && S.pes > 50 ? '#6b6b73' : '#ffd447';
+  R(x + 1, y, 3, 2, c); R(x + 3, y, 1, 1, S.desvelo && S.pes > 50 ? '#ff2030' : '#111111'); R(x + 4, y + 1, 2, 1, '#ff8a3d');
+  R(x, y + 2, 5, 3, c); R(x - 1, y + 2, 1, 1, c);
 }
 function robot(x, now, i, body, eye) {
   const b = reduce ? 0 : (Math.floor(now / 300) + i) % 2;
@@ -1662,14 +2339,18 @@ function robot(x, now, i, body, eye) {
   R(x + 3, y - 3, 1, 3, '#9a9aa6'); R(x + 3, y - 4, 1, 1, '#ff5263');
   R(x, y, 7, 5, body); R(x + 1, y + 1, 5, 3, '#14161c');
   const bl = !reduce && (Math.floor(now / 2000) + i) % 4 === 0 && (now % 2000) < 150;
-  if (!bl) { R(x + 2, y + 2, 1, 1, eye); R(x + 4, y + 2, 1, 1, eye); }
+  const ec = S.desvelo && S.pes > 45 ? '#ff2030' : eye;
+  if (!bl || (S.desvelo && S.pes > 45)) { R(x + 2, y + 2, 1, 1, ec); R(x + 4, y + 2, 1, 1, ec); }
   R(x + 1, y + 5, 5, 4, body); R(x + 2, y + 6, 3, 1, '#14161c');
   R(x + 1, y + 9, 2, 80 - (y + 9), '#55555f'); R(x + 4, y + 9, 2, 80 - (y + 9), '#55555f');
 }
 const UNIT = {
   j: (x, now, i) => robot(x, now, i, '#e6e6ee', '#4dd4ff'),
+  e: (x, now, i) => robot(x, now, i, '#7fd38f', '#ffffff'),
   s: (x, now, i) => robot(x, now, i, '#5a8fd8', '#ffd447'),
+  a: (x, now, i) => robot(x, now, i, '#f0a050', '#ffffff'),
   w: (x, now, i) => robot(x, now, i, '#9a6ad8', '#ff8fd0'),
+  o: (x, now, i) => robot(x, now, i, '#ff7a5a', '#ffd447'),
   g: (x, now, i) => {
     R(x, 68, 10, 12, '#2b2f3a'); R(x, 68, 10, 1, '#3d4250'); R(x + 2, 70, 6, 6, '#1a1d24'); R(x + 4, 72, 2, 2, '#555b6a');
     const fp = [[4, 71], [6, 72], [5, 74], [3, 73]][reduce ? 0 : (Math.floor(now / 80) + i) % 4];
@@ -1684,19 +2365,19 @@ const UNIT = {
       R(x + 5, y, 1, 1, hsh(x * 3 + y + t * 2) < 0.5 ? '#4dd4ff' : '#1c2738');
     }
   },
-  q: (x, now, i) => {
-    R(x + 4, 72, 4, 8, '#3a4458'); R(x + 2, 78, 8, 2, '#3a4458');
-    const p = reduce ? 0 : (Math.floor(now / 200) + i) % 3;
-    R(x, 60, 12, 12, 'rgba(127,212,255,0.15)');
-    R(x + 3, 61, 6, 10, '#7fd4ff'); R(x + 2, 62, 8, 8, '#7fd4ff'); R(x + 4, 63 + p, 4, 3, '#e8fbff');
+  c: (x, now, i) => {
+    const b = reduce ? 0 : (Math.floor(now / 400) + i) % 2;
+    R(x + 2, 61 - b, 5, 5, SKIN); R(x + 2, 60 - b, 5, 2, HAIR); R(x + 5, 63 - b, 1, 1, '#222222');
+    R(x + 1, 66, 7, 7, '#d9a62e'); R(x + 2, 73, 2, 7, PANTS); R(x + 5, 73, 2, 7, PANTS);
   },
 };
-const UNIT_W = { q: 13, d: 12, g: 12, w: 10, s: 10, j: 10 };
+const UNIT_W = { c: 10, d: 12, g: 12, o: 10, w: 10, a: 10, s: 10, e: 10, j: 10 };
+const UNIT_ORDER = [['clon', 'c', 2], ['datacenter', 'd', 3], ['gpu', 'g', 3], ['devops', 'o', 3], ['swarm', 'w', 3], ['avatar', 'a', 3], ['senior', 's', 4], ['correo', 'e', 4], ['junior', 'j', 5]];
 function drawUnits(ax, W, now) {
+  const counts = UNIT_ORDER.map((o) => Math.min(S.gens[o[0]] || 0, o[2]));
   const units = [];
-  const add = (k, n, cap) => { for (let i = 0; i < Math.min(n, cap); i++) units.push(k); };
-  add('q', S.gens.quantum, 3); add('d', S.gens.datacenter, 4); add('g', S.gens.gpu, 5);
-  add('w', S.gens.swarm, 5); add('s', S.gens.senior, 6); add('j', S.gens.junior, 8);
+  const maxR = Math.max(0, ...counts);
+  for (let r = 0; r < maxR; r++) UNIT_ORDER.forEach((o, i) => { if (counts[i] > r) units.push(o[1]); });
   let x = ax;
   for (let i = 0; i < units.length; i++) {
     const k = units[i];
@@ -1715,18 +2396,27 @@ function drawCrawlers(W, now) {
     R(x + (Math.floor(now / 120) % 2 ? 0 : 2), y + 2, 1, 1, '#7a1520');
   }
 }
+function bigDuck(x, y, col) {
+  for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+    const ch = DUCK_A[r][c];
+    if (ch === '.') continue;
+    R(x + c * 2, y + r * 2, 2, 2, ch === 'k' || ch === 'w' ? '#ff2030' : col);
+  }
+}
 function drawScene(now) {
   const W = SW, cx = W >> 1, z = S.zone, P = ZP[z];
   const hr = (clockMin() / 60) % 24;
   const night = isNight(hr);
   const bx = Math.max(44, cx - 52);
   let jx = 0, jy = 0;
-  if (S.coffeesToday >= 4 && now - lastKeyAt < 200 && !reduce) { jx = Math.round(Math.random() * 2 - 1); jy = Math.round(Math.random() * 2 - 1); }
+  const shaky = (S.coffeesToday >= 3 && now - lastKeyAt < 200) || (S.desvelo && S.pes > 70);
+  if (shaky && !reduce) { jx = Math.round(Math.random() * 2 - 1); jy = Math.round(Math.random() * 2 - 1); }
   sg.setTransform(1, 0, 0, 1, jx, jy);
   R(-2, -2, W + 4, SH + 4, P.wall);
   BG[z](W, bx, now, hr, P);
   if (z !== 6) floorDraw(W, P, z); else cloudFloor(W);
   if (night && z !== 4 && z !== 6) R(-2, -2, W + 4, SH + 4, 'rgba(6,8,32,0.32)');
+  if (S.desvelo && S.pes > 55 && !reduce && Math.floor(now / 1400) % 3 === 0) bigDuck(Math.max(0, bx - 40), 14, '#1a0508');
   drawDesk(bx, P);
   drawMonitor(bx, now);
   drawMugs(bx, now);
@@ -1735,7 +2425,44 @@ function drawScene(now) {
   drawUnits(bx + 98, W, now);
   drawCrawlers(W, now);
   if (night && z !== 6) R(bx + 26, 28, 40, 32, 'rgba(140,190,255,0.08)');
+  if (S.desvelo) {
+    const p = S.pes / 100;
+    R(-2, -2, W + 4, SH + 4, 'rgba(110,0,20,' + (0.08 + p * 0.3).toFixed(2) + ')');
+    if (!reduce) { const n = Math.floor(p * 60); for (let i = 0; i < n; i++) R(Math.random() * W, Math.random() * SH, 1, 1, Math.random() < 0.5 ? '#000000' : '#ff2040'); }
+  }
   sg.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+// Final: tú, afuera, tocando pasto.
+function drawGrass(ctx, t) {
+  const P = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h)); };
+  const sky = ['#4fa3e3', '#62b2ea', '#7cc2f0', '#98d1f4', '#b6e0f8'];
+  sky.forEach((c, i) => P(0, i * 12, 160, 12, c));
+  P(128, 8, 12, 12, '#ffe27a'); P(126, 10, 16, 8, '#ffe27a'); P(130, 6, 8, 16, '#ffe27a');
+  for (let i = 0; i < 3; i++) { const x = ((t * (1 + i * 0.5) + i * 60) % 200) - 30; P(x, 10 + i * 9, 24, 5, '#ffffff'); P(x + 5, 7 + i * 9, 12, 4, '#ffffff'); }
+  P(0, 50, 160, 12, '#6fb85a'); P(20, 46, 50, 6, '#6fb85a'); P(100, 47, 60, 5, '#6fb85a');
+  P(0, 60, 160, 30, '#4c9a3c');
+  for (let x = 0; x < 160; x += 3) {
+    const h = 3 + Math.floor(hsh(x * 7) * 4);
+    const sway = Math.round(Math.sin(t * 0.6 + x * 0.3));
+    P(x + sway, 60 - h, 1, h, '#6cc04f');
+    P(x + 1, 66 + Math.floor(hsh(x) * 20), 1, 2, '#3f8a32');
+  }
+  for (let i = 0; i < 8; i++) { const fx = Math.floor(hsh(i * 13) * 150) + 4, fy = 64 + Math.floor(hsh(i * 17) * 22); P(fx, fy, 2, 2, ['#ffffff', '#ffd447', '#ff8fd0'][i % 3]); P(fx, fy + 2, 1, 2, '#3f8a32'); }
+  // árbol
+  P(14, 30, 6, 32, '#6b432b'); P(2, 14, 30, 20, '#3f8a32'); P(6, 8, 22, 10, '#4fa040'); P(0, 22, 34, 8, '#3f8a32');
+  // tú, agachado tocando el pasto
+  const x = 72;
+  P(x + 2, 74, 3, 12, PANTS); P(x + 8, 74, 3, 12, PANTS); P(x + 1, 85, 5, 2, '#eeeeee'); P(x + 8, 85, 5, 2, '#eeeeee');
+  P(x, 62, 13, 13, HOOD);
+  P(x + 9, 54, 9, 9, SKIN); P(x + 8, 52, 10, 3, HAIR); P(x + 8, 52, 3, 7, HAIR); P(x + 15, 57, 1, 1, '#222222');
+  P(x + 13, 66, 4, 3, HOOD); P(x + 16, 68, 3, 12, HOOD); P(x + 16, 80, 3, 3, SKIN);
+  P(x + 13, 77, 1, 1, '#ffd447'); P(x + 22, 79, 1, 1, '#ffd447');
+  // Pato, feliz
+  const d = 104;
+  P(d + 1, 74, 4, 3, '#ffd447'); P(d + 4, 74, 1, 1, '#111111'); P(d + 5, 75, 2, 1, '#ff8a3d'); P(d, 77, 7, 4, '#ffd447'); P(d - 1, 77, 1, 2, '#ffd447');
+  // laptop cerrada, tirada en el pasto
+  P(40, 82, 16, 2, '#9aa3b5'); P(40, 81, 16, 1, '#c4cbd8');
 }
 
 /* ---------- Sprites: Pato y bugs ---------- */
@@ -1762,6 +2489,7 @@ const DUCK_B = DUCK_A.slice();
 DUCK_B[6] = '...yyyyyyyy.....';
 DUCK_B[7] = '....yyyyyyyooo..';
 const DUCK_PAL = { y: '#ffd447', Y: '#d9a62e', w: '#ffffff', k: '#111111', o: '#ff8a3d' };
+const DUCK_PAL_N = { y: '#6b6b73', Y: '#4a4a52', w: '#ff2040', k: '#ff2040', o: '#3a3a40' };
 const BUG_A = [
   '....k......k....',
   '.....k....k.....',
@@ -1809,12 +2537,14 @@ function drawMap(ctx, map, pal) {
 }
 const duckCtx = $('#duckCv').getContext('2d');
 const bugCtx = $('#bugCv').getContext('2d');
-let duckState = -1, bugState = '';
+let duckState = '', bugState = '';
 function drawDuck(now) {
   const open = dTyper && !reduce ? Math.floor(now / 110) % 2 : 0;
-  if (open === duckState) return;
-  duckState = open;
-  drawMap(duckCtx, open ? DUCK_B : DUCK_A, DUCK_PAL);
+  const dark = S.desvelo && S.pes > 50;
+  const key = open + (dark ? 'n' : 'd');
+  if (key === duckState) return;
+  duckState = key;
+  drawMap(duckCtx, open ? DUCK_B : DUCK_A, dark ? DUCK_PAL_N : DUCK_PAL);
 }
 function drawBug(now) {
   if (!enc) return;
@@ -1823,14 +2553,13 @@ function drawBug(now) {
   const key = fr + T.c;
   if (key === bugState) return;
   bugState = key;
-  const pal = { b: T.c, d: 'rgba(0,0,0,0.35)', w: '#ffffff', k: '#111111' };
   if (fr === 's') { drawMap(bugCtx, BUG_SPLAT, { b: T.c, k: '#111111' }); return; }
   const map = fr === 'a' ? BUG_A : BUG_B;
   // Patas y antenas claras (se ven sobre negro); ojos negros; caparazón sombreado al centro.
-  drawMap(bugCtx, map, { b: T.c, d: T.c, w: '#ffffff', k: '#e8e8e8' });
+  drawMap(bugCtx, map, { b: T.c, d: T.c, w: T.night ? '#ff2040' : '#ffffff', k: '#e8e8e8' });
   for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) {
     const c = map[y][x];
-    if (c === 'd') { bugCtx.fillStyle = pal.d; bugCtx.fillRect(x, y, 1, 1); }
+    if (c === 'd') { bugCtx.fillStyle = 'rgba(0,0,0,0.35)'; bugCtx.fillRect(x, y, 1, 1); }
     if (c === 'k' && y === 4) { bugCtx.fillStyle = '#111111'; bugCtx.fillRect(x, y, 1, 1); }
   }
 }
@@ -1849,12 +2578,19 @@ function frame(now) {
    ===================================================================== */
 
 const IGN = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'OS', 'ContextMenu', 'NumLock', 'ScrollLock', 'Fn', 'AltGraph', 'Hyper', 'Super', 'Escape']);
+const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab']);
 document.addEventListener('keydown', (e) => {
   lastKeydownAt = performance.now();
   if (e.ctrlKey || e.metaKey) return;
   const k = e.key || '';
   if (titleOpen) { if (!IGN.has(k)) { e.preventDefault(); startGame(); } return; }
-  if (modalOpen) { if (k === 'Escape') closeModal(); return; }
+  if (modalOpen) { if (k === 'Escape' && !modalLock) closeModal(); return; }
+  if (asking) {
+    if (ARROWS.has(k)) { e.preventDefault(); setAskSel(1 - askSel); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); answerAsk(askSel === 0); }
+    else if (k.length === 1) e.preventDefault();
+    return;
+  }
   if (sleeping) {
     if (sleeping.ready && (k === 'Enter' || k === ' ')) { e.preventDefault(); endSleep(); }
     return;
@@ -1876,7 +2612,7 @@ document.addEventListener('keydown', (e) => {
 el.kbd.addEventListener('input', () => {
   const v = el.kbd.value;
   el.kbd.value = '';
-  if (!v) return;
+  if (!v || asking) return;
   const now = performance.now();
   if (enc) { if (now - lastEncKeyAt < 40) return; for (const ch of v) encKey(ch); return; }
   if (now - lastKeydownAt < 40) return;
@@ -1893,6 +2629,8 @@ el.dbgBtn.addEventListener('click', openEnc);
 el.encFlee.addEventListener('click', () => closeEnc(true));
 el.encNext.addEventListener('click', nextEnc);
 el.slGo.addEventListener('click', endSleep);
+el.askYes.addEventListener('click', () => { setAskSel(0); answerAsk(true); });
+el.askNo.addEventListener('click', () => { setAskSel(1); answerAsk(false); });
 el.startBtn.addEventListener('click', startGame);
 el.titleOv.addEventListener('click', startGame);
 el.sndBtn.addEventListener('click', () => { S.sound = !S.sound; if (S.sound) audioUnlock(); updateHUD(); save(); });
@@ -1919,7 +2657,7 @@ function startGame() {
   audioUnlock();
   try { window.focus(); } catch (e) { /* nada */ }
   if (isNew) intro();
-  else { say(pendingWelcome || ('* Bienvenido de vuelta. Día ' + S.day + '. Tus bugs te extrañaron.')); }
+  else say(pendingWelcome || ('* Bienvenido de vuelta. Día ' + S.day + '. Tus bugs te extrañaron.'));
 }
 
 /* =====================================================================
@@ -1943,7 +2681,14 @@ function boot(data) {
   }
   if (!isNew) el.startBtn.textContent = 'CONTINUAR · DIA ' + S.day;
   fitScene();
-  renderCode();
+  if (window.ResizeObserver) {
+    new ResizeObserver(fitScene).observe(cv);
+    new ResizeObserver(measureCode).observe(el.code);
+  }
+  measureCode();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCode);
+  paneKey = '*';
+  syncPanes();
   buildShop();
   updateHUD();
   drawMap(duckCtx, DUCK_A, DUCK_PAL);
