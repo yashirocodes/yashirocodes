@@ -299,11 +299,21 @@ button{font:inherit;color:inherit}
 #bugCv{width:128px;height:96px;image-rendering:pixelated}
 .enc-name{font-family:var(--f-display);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .enc-txt{font-size:20px;line-height:1.4;min-height:2.8em;text-align:left;width:100%;margin:0}
-.enc-word{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-family:var(--f-code);font-size:46px;line-height:1}
+.enc-word{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 4px;font-family:var(--f-code);font-size:42px;line-height:1}
+.enc-word.reset{animation:hurt .32s steps(4)}
+.wd{display:inline-flex;gap:3px;padding:3px 4px;border:2px solid transparent}
+.wd.cur{border-color:var(--faint)}
+.wd.done .lt{color:var(--hi);border-color:var(--hi)}
+.sep{color:var(--dim);font-size:30px;padding:0 2px}
+.enc-timer{display:grid;grid-template-columns:auto minmax(0,1fr) 76px;gap:10px;align-items:center;width:100%;font-family:var(--f-display);font-size:8px;color:var(--dim);letter-spacing:.06em}
+.tbar{height:14px;border:2px solid var(--fg);position:relative;background:#111;display:block}
+.tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--cool)}
+.tbar i.low{background:var(--bad)}
+.ts{font-family:var(--f-code);font-size:20px;color:var(--fg);text-align:right;letter-spacing:0;white-space:nowrap}
+@media (max-width:600px){.enc-word{font-size:32px}#bugCv{width:85px;height:64px}.battle{gap:10px}}
 .lt{min-width:.62em;padding:0 2px 4px;border-bottom:3px solid var(--faint);color:var(--fg)}
 .lt.ok{color:var(--hi);border-color:var(--hi)}
-.lt.nx{border-color:var(--fg);animation:blink 1s steps(1) infinite}
-.lt.sp{min-width:.9em}
+.lt.nx{border-color:var(--fg);animation:uline 1s steps(1) infinite}
 .enc-hint{font-size:16px;color:var(--dim);margin:0}
 .enc-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .battle.hurt{animation:hurt .32s steps(4)}
@@ -356,6 +366,7 @@ button{font:inherit;color:inherit}
 
 .shake{animation:shake .3s steps(3)}
 @keyframes blink{50%{opacity:0}}
+@keyframes uline{50%{border-color:transparent}}
 @keyframes pop{from{transform:translateY(0);opacity:1}to{transform:translateY(-38px);opacity:0}}
 @keyframes pulse{50%{background:var(--bad);color:#000}}
 @keyframes breathe{50%{border-color:var(--fg);color:var(--fg)}}
@@ -486,12 +497,14 @@ button{font:inherit;color:inherit}
     <div class="enc-top"><span>ENCUENTRO SALVAJE</span><span class="hp">HP <span class="hpbar"><i id="encHp"></i></span></span></div>
     <canvas id="bugCv" width="16" height="12" aria-hidden="true"></canvas>
     <div class="enc-name" id="encName">BUG</div>
+    <div class="enc-timer"><span>TIEMPO</span><span class="tbar"><i id="encTime"></i></span><span class="ts" id="encSecs">--</span></div>
     <p class="enc-txt" id="encTxt"></p>
     <div class="enc-word" id="encWord" aria-live="polite"></div>
-    <p class="enc-hint">Escribe la palabra para aplastarlo. Cada error te cuesta 4 de energía.</p>
+    <p class="enc-hint">Escribe las palabras en orden antes de que se acabe el tiempo (el espacio no cuenta). Si te equivocas, la secuencia vuelve a empezar.</p>
     <div class="enc-btns">
       <button class="btn" id="encFlee" type="button">HUIR [ESC]</button>
       <button class="btn" id="encNext" type="button" hidden>SIGUIENTE BUG [ENTER]</button>
+      <button class="btn" id="encRetry" type="button" hidden>REINTENTAR [ENTER]</button>
       <button class="btn tap" id="encKb" type="button">ABRIR TECLADO</button>
     </div>
   </div>
@@ -609,7 +622,7 @@ const TREE = [
   { id: 'despertador', br: 'sueno', name: 'Despertador amable', max: 1, cost: [20], req: [['cortinas', 2]], desc: 'Si el dado sale 1 o 2, se vuelve a tirar.' },
   { id: 'memoria', br: 'codigo', name: 'Memoria muscular', max: 3, cost: [1, 2, 4], desc: 'Empiezas cada partida con el Teclado mecánico a este nivel.' },
   { id: 'snippets', br: 'codigo', name: 'Snippets', max: 3, cost: [2, 5, 10], req: [['memoria', 1]], desc: '+50% líneas por tecla por nivel.' },
-  { id: 'ojo', br: 'codigo', name: 'Ojo de debugger', max: 1, cost: [8], req: [['snippets', 2]], desc: 'Aplastar bugs da el triple de líneas.' },
+  { id: 'ojo', br: 'codigo', name: 'Ojo de debugger', max: 1, cost: [8], req: [['snippets', 2]], desc: 'Aplastar bugs da el triple de líneas y tienes 30% más de tiempo.' },
   { id: 'flow', br: 'codigo', name: 'Flow state', max: 1, cost: [18], req: [['ojo', 1], ['memoria', 3]], desc: 'Con más de la mitad de energía no tecleas bugs.' },
   { id: 'copiloto', br: 'ias', name: 'Copiloto de fábrica', max: 2, cost: [1, 3], desc: 'Empiezas cada partida con 5 Copilotos (Nv.2: 15).' },
   { id: 'contactos', br: 'ias', name: 'Contactos', max: 2, cost: [3, 10], req: [['copiloto', 1]], desc: 'Empiezas en la Cafetería (Nv.2: en el Coworking).' },
@@ -739,30 +752,30 @@ const ZONE_LINES = [
 ];
 
 const BUGS = [
-  { n: 'NullPointerException', c: '#d9d6e8', w: ['null', 'undefined', 'optional'], f: ['* Te mira fijamente. O eso parece. No hay nada ahí.', '* Apunta a la nada con muchísima seguridad.'] },
-  { n: 'Error por uno', c: '#ff9a4d', w: ['length', 'index', 'menos uno'], f: ['* Llegó un turno tarde. O uno temprano.', '* Cuenta desde 1. Los arreglos empiezan en 0.'] },
-  { n: 'Memory Leak', c: '#7fd4ff', w: ['free', 'dispose', 'garbage'], f: ['* Cada segundo ocupa más espacio en esta caja.', '* Se come tu RAM como si fueran palomitas.'] },
-  { n: 'Race Condition', c: '#ffd447', w: ['await', 'mutex', 'lock'], f: ['* Llegó antes de que lo invocaras.', '* Aparece solo cuando no estás mirando.'] },
-  { n: 'Bucle infinito', c: '#ff8fd0', w: ['break', 'return', 'stop'], f: ['* Te saluda. Y te saluda. Y te saluda. Y te saluda.', '* Lleva girando desde el martes.'] },
-  { n: 'undefined is not a function', c: '#b99cff', w: ['typeof', 'function', 'bind'], f: ['* Intenta ser una función. Es admirable.', '* Nadie sabe de dónde salió. Ni él.'] },
-  { n: 'Merge Conflict', c: '#ff6b5a', w: ['git merge', 'rebase', 'resolve'], f: ['* <<<<<<< HEAD', '* Tu versión y la de tu compañero se pelean por la misma línea.'] },
-  { n: 'Segfault', c: '#ff5263', w: ['malloc', 'pointer', 'core dump'], f: ['* Violación de segmento. Suena grave. Lo es.', '* Tocó memoria que no era suya.'] },
-  { n: 'Heisenbug', c: '#e8e8e8', w: ['console.log', 'print', 'debugger'], f: ['* Cuando lo miras, desaparece. Casi.', '* Solo existe en producción.'] },
-  { n: 'Div sin centrar', c: '#5aa7ff', w: ['flex', 'center', 'margin auto'], f: ['* Se niega a centrarse. Por principios.', '* Está a 3 píxeles del centro. Para siempre.'] },
-  { n: 'En mi máquina funciona', c: '#8fe3a8', w: ['docker', 'deploy', 'container'], f: ['* Jura que en su máquina funcionaba.', '* Trae su propia máquina. No te la presta.'] },
-  { n: 'Typo', c: '#f3f1ea', w: ['const', 'return', 'import'], f: ['* Escribiste "retrun". Todos lo vimos.', '* Una letra fuera de lugar. Una sola.'] },
-  { n: 'Alucinación de IA', c: '#ff5fd2', w: ['npm install', 'verify', 'fact check'], f: ['* Chatito juró que esta librería existía.', '* Inventó una API con muchísima confianza.'], agent: true },
-  { n: 'Pesadilla', c: '#9a1426', w: ['despierta', 'dormir', 'cierra los ojos'], f: ['* No tiene forma. Solo ojos.', '* Sabe tu nombre. Y tu contraseña.', '* Huele a café frío.'], night: true },
+  { n: 'NullPointerException', c: '#d9d6e8', w: ['null', 'undefined', 'optional', 'check', 'guard', 'default'], f: ['* Te mira fijamente. O eso parece. No hay nada ahí.', '* Apunta a la nada con muchísima seguridad.'] },
+  { n: 'Error por uno', c: '#ff9a4d', w: ['length', 'index', 'minus', 'offset', 'bounds', 'zero'], f: ['* Llegó un turno tarde. O uno temprano.', '* Cuenta desde 1. Los arreglos empiezan en 0.'] },
+  { n: 'Memory Leak', c: '#7fd4ff', w: ['free', 'dispose', 'garbage', 'release', 'close', 'cleanup'], f: ['* Cada segundo ocupa más espacio en esta caja.', '* Se come tu RAM como si fueran palomitas.'] },
+  { n: 'Race Condition', c: '#ffd447', w: ['await', 'mutex', 'lock', 'async', 'queue', 'sync'], f: ['* Llegó antes de que lo invocaras.', '* Aparece solo cuando no estás mirando.'] },
+  { n: 'Bucle infinito', c: '#ff8fd0', w: ['break', 'return', 'stop', 'exit', 'timeout', 'continue'], f: ['* Te saluda. Y te saluda. Y te saluda. Y te saluda.', '* Lleva girando desde el martes.'] },
+  { n: 'undefined is not a function', c: '#b99cff', w: ['typeof', 'function', 'bind', 'call', 'apply', 'this'], f: ['* Intenta ser una función. Es admirable.', '* Nadie sabe de dónde salió. Ni él.'] },
+  { n: 'Merge Conflict', c: '#ff6b5a', w: ['merge', 'rebase', 'resolve', 'commit', 'push', 'stash'], f: ['* <<<<<<< HEAD', '* Tu versión y la de tu compañero se pelean por la misma línea.'] },
+  { n: 'Segfault', c: '#ff5263', w: ['malloc', 'pointer', 'coredump', 'segment', 'stack', 'heap'], f: ['* Violación de segmento. Suena grave. Lo es.', '* Tocó memoria que no era suya.'] },
+  { n: 'Heisenbug', c: '#e8e8e8', w: ['console', 'print', 'debugger', 'log', 'trace', 'breakpoint'], f: ['* Cuando lo miras, desaparece. Casi.', '* Solo existe en producción.'] },
+  { n: 'Div sin centrar', c: '#5aa7ff', w: ['flex', 'center', 'margin', 'grid', 'align', 'justify'], f: ['* Se niega a centrarse. Por principios.', '* Está a 3 píxeles del centro. Para siempre.'] },
+  { n: 'En mi máquina funciona', c: '#8fe3a8', w: ['docker', 'deploy', 'container', 'build', 'image', 'compose'], f: ['* Jura que en su máquina funcionaba.', '* Trae su propia máquina. No te la presta.'] },
+  { n: 'Typo', c: '#f3f1ea', w: ['const', 'return', 'import', 'export', 'let', 'class'], f: ['* Escribiste "retrun". Todos lo vimos.', '* Una letra fuera de lugar. Una sola.'] },
+  { n: 'Alucinación de IA', c: '#ff5fd2', w: ['verify', 'install', 'factcheck', 'source', 'docs', 'test'], f: ['* Chatito juró que esta librería existía.', '* Inventó una API con muchísima confianza.'], agent: true },
+  { n: 'Pesadilla', c: '#9a1426', w: ['despierta', 'dormir', 'almohada', 'cobija', 'luz', 'mama'], f: ['* No tiene forma. Solo ojos.', '* Sabe tu nombre. Y tu contraseña.', '* Huele a café frío.'], night: true },
 ];
 const HALLU = BUGS.findIndex((b) => b.agent);
 const NIGHT = BUGS.findIndex((b) => b.night);
 const NORMAL_BUGS = BUGS.map((b, i) => i).filter((i) => !BUGS[i].agent && !BUGS[i].night);
 
 const TAUNTS = [
-  '* {n} te lanzó un stack trace de 300 líneas. -4 de energía.',
-  '* {n} cambió una variable mientras no veías. -4 de energía.',
-  '* {n} se ríe en binario. -4 de energía.',
-  '* Tecla equivocada. {n} se siente poderoso. -4 de energía.',
+  '{n} te lanzó un stack trace de 300 líneas.',
+  '{n} cambió una variable mientras no veías.',
+  '{n} se ríe en binario.',
+  '{n} se siente poderoso.',
 ];
 
 const FILES = [
@@ -1284,6 +1297,8 @@ const SFX = {
   bug: () => { tone(520, 0.08, 'square', 0.05); tone(390, 0.08, 'square', 0.05, 0.08); tone(260, 0.14, 'square', 0.05, 0.16); },
   enc: () => { tone(220, 0.09, 'square', 0.05); tone(330, 0.09, 'square', 0.05, 0.1); tone(440, 0.18, 'square', 0.05, 0.2); },
   hit: () => tone(880 + Math.random() * 120, 0.05, 'square', 0.035),
+  word: () => { tone(1046, 0.07, 'square', 0.04); tone(1318, 0.09, 'square', 0.04, 0.06); },
+  tick: () => tone(1500, 0.05, 'square', 0.045),
   dot: () => tone(1200 + Math.random() * 200, 0.025, 'square', 0.015),
   err: () => tone(110, 0.18, 'sawtooth', 0.06),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'square', 0.045, i * 0.08)),
@@ -1321,7 +1336,7 @@ const el = {
   askOv: $('#askOv'), askBox: $('#askBox'), askTxt: $('#askTxt'), askYes: $('#askYes'), askNo: $('#askNo'),
   mgOv: $('#mgOv'), mgInfo: $('#mgInfo'), mgTxt: $('#mgTxt'), mgCv: $('#mgCv'), mgGo: $('#mgGo'), dpad: $('#dpad'),
   encOv: $('#encOv'), battle: $('#battle'), encName: $('#encName'), encTxt: $('#encTxt'), encWord: $('#encWord'),
-  encHp: $('#encHp'), encFlee: $('#encFlee'), encNext: $('#encNext'), encKb: $('#encKb'),
+  encHp: $('#encHp'), encFlee: $('#encFlee'), encNext: $('#encNext'), encKb: $('#encKb'), encRetry: $('#encRetry'), encTime: $('#encTime'), encSecs: $('#encSecs'),
   sleepOv: $('#sleepOv'), sleepBox: $('#sleepBox'), slDay: $('#slDay'), slClock: $('#slClock'), slFill: $('#slFill'), slBar: $('#slBar'),
   slDream: $('#slDream'), slWake: $('#slWake'), die: $('#die'), rollName: $('#rollName'), rollFx: $('#rollFx'),
   slSum: $('#slSum'), slGo: $('#slGo'),
@@ -1599,6 +1614,7 @@ function keystroke() {
   el.led.classList.add('typing'); clearTimeout(ledTimer); ledTimer = setTimeout(() => el.led.classList.remove('typing'), 90);
   if (S.desvelo) desveloStep();
   else if (S.energy + 1e-9 < cost) askSleep();
+  flushAutoEnc();
   updateHUD();
 }
 function spawnBug(src) {
@@ -1616,11 +1632,22 @@ function spawnBug(src) {
   else status('!! Un agente metió un ' + T.n);
   if (!S.flags.bug1) {
     S.flags.bug1 = 1;
-    say('* ¡Un bug! Mientras siga vivo produces menos. Presiona DEBUGUEAR y escribe la palabra para aplastarlo.', true);
+    say('* ¡Un bug! Escribe sus palabras en orden antes de que se acabe el tiempo. Si te equivocas, la secuencia vuelve a empezar.', true);
   } else if (src === 'type' && Math.random() < 0.3 && !S.desvelo) {
     say('* Sientes un escalofrío. Apareció ' + T.n + ' en la línea ' + line + '.');
   }
   renderCode();
+  // El debug salta solo: si estás tecleando y no acabas de pelear con otro bug.
+  const now = performance.now();
+  if (src === 'type' || now - lastKeyAt < 6000) autoEnc = S.bugs[S.bugs.length - 1].id;
+}
+// Abre el encuentro pendiente al terminar de procesar la tecla (o el ciclo), si nada más está en pantalla.
+let autoEnc = 0;
+function flushAutoEnc() {
+  const id = autoEnc;
+  autoEnc = 0;
+  if (!id || busy() || performance.now() - lastEncEnd < 8000) return;
+  openEnc(id, true);
 }
 function squashBug(idx, by) {
   const b = S.bugs.splice(idx, 1)[0];
@@ -2018,68 +2045,135 @@ function repeatDay() {
 
 /* ---------- Encuentro con bugs ---------- */
 
-function openEnc() {
+let lastEncEnd = -1e9;
+// Cuántas palabras pide un bug y cuánto tiempo te da (más difícil en zonas avanzadas).
+function encWords(T) {
+  const n = S.zone <= 1 ? 2 : S.zone <= 3 ? 3 : 4;
+  const pool = T.w.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(pool[i % pool.length]);
+  return out;
+}
+function encLimit(chars) {
+  const per = [1.0, 1.0, 0.9, 0.85, 0.8, 0.75, 0.7][S.zone] || 0.7;
+  let s = 3 + chars * per;
+  if (touch) s *= 1.6;
+  if (tl('ojo')) s *= 1.3;
+  if (S.desvelo) s *= 0.85;
+  return s;
+}
+function openEnc(id, auto) {
   if (titleOpen || enc || sleeping || modalOpen || asking || mg || !S.bugs.length) return;
   audioUnlock();
-  const b = S.bugs[0], T = BUGS[b.t];
-  enc = { id: b.id, b, i: 0, won: false };
+  const b = (id && S.bugs.find((x) => x.id === id)) || S.bugs[0], T = BUGS[b.t];
+  const words = encWords(T), flat = words.join('');
+  const now = performance.now();
+  enc = { id: b.id, b, words, flat, pos: 0, won: false, done: false, started: false, auto: !!auto,
+    lockUntil: now + (auto ? 1000 : 600), limit: encLimit(flat.length), lastBeep: 99 };
+  enc.t0 = enc.lockUntil;
   el.encName.textContent = caps(T.n);
   el.encName.style.color = T.c;
-  el.encTxt.textContent = pick(T.f);
-  el.encNext.hidden = true;
+  el.encTxt.textContent = auto ? '* ¡Un bug salvaje apareció! Prepárate...' : pick(T.f);
+  el.encNext.hidden = true; el.encRetry.hidden = true;
   el.encFlee.textContent = 'HUIR [ESC]';
   el.battle.classList.remove('won');
+  el.encTime.classList.remove('low');
   renderWord();
+  encTimerUI(now);
   el.encOv.hidden = false;
   sfx('enc');
   if (touch) { try { el.kbd.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
 }
-function renderWord() {
-  const w = enc.b.w;
-  el.encWord.innerHTML = [...w].map((ch, i) =>
-    '<span class="lt' + (i < enc.i ? ' ok' : '') + (i === enc.i ? ' nx' : '') + (ch === ' ' ? ' sp' : '') + '">' +
-    (ch === ' ' ? '&nbsp;' : esc(ch)) + '</span>').join('');
-  el.encHp.style.width = ((1 - enc.i / w.length) * 100) + '%';
+function renderWord(resetFx) {
+  let i = 0, h = '';
+  enc.words.forEach((w, wi) => {
+    const start = i, done = enc.pos >= start + w.length, cur = !done && enc.pos >= start;
+    h += (wi ? '<span class="sep">›</span>' : '') + '<span class="wd' + (done ? ' done' : '') + (cur ? ' cur' : '') + '">';
+    for (const ch of w) { h += '<span class="lt' + (i < enc.pos ? ' ok' : '') + (i === enc.pos && !enc.done ? ' nx' : '') + '">' + esc(ch) + '</span>'; i++; }
+    h += '</span>';
+  });
+  el.encWord.innerHTML = h;
+  el.encHp.style.width = ((1 - enc.pos / enc.flat.length) * 100) + '%';
+  if (resetFx && !reduce) { el.encWord.classList.remove('reset'); void el.encWord.offsetWidth; el.encWord.classList.add('reset'); }
+}
+function encTimerUI(now) {
+  if (!enc || enc.done) return;
+  if (now < enc.lockUntil) { el.encTime.style.width = '100%'; setT(el.encSecs, '¿LISTO?'); return; }
+  if (!enc.started) { enc.started = true; if (enc.auto) el.encTxt.textContent = pick(BUGS[enc.b.t].f); }
+  const left = Math.max(0, enc.limit - (now - enc.t0) / 1000), fr = left / enc.limit;
+  el.encTime.style.width = (fr * 100).toFixed(1) + '%';
+  el.encTime.classList.toggle('low', fr < 0.3);
+  setT(el.encSecs, left.toFixed(1) + ' s');
+  const sec = Math.ceil(left);
+  if (sec <= 3 && sec < enc.lastBeep) { enc.lastBeep = sec; sfx('tick'); }
+  if (left <= 0) encTimeout();
 }
 function encKey(ch) {
-  if (!enc || enc.won) return;
-  lastEncKeyAt = performance.now();
-  const want = enc.b.w[enc.i];
-  if (ch.toLowerCase() === want.toLowerCase()) {
-    enc.i++; sfx('hit'); renderWord();
-    if (enc.i >= enc.b.w.length) winEnc();
+  if (!enc || enc.done) return;
+  const now = performance.now();
+  lastEncKeyAt = now;
+  if (now < enc.lockUntil || ch === ' ') return;
+  if (ch.toLowerCase() === enc.flat[enc.pos]) {
+    enc.pos++;
+    let acc = 0, boundary = false;
+    for (const w of enc.words) { acc += w.length; if (acc === enc.pos) boundary = true; }
+    sfx(boundary ? 'word' : 'hit');
+    renderWord();
+    if (enc.pos >= enc.flat.length) winEnc();
   } else {
-    S.energy = Math.max(0, S.energy - 4);
-    el.encTxt.textContent = pick(TAUNTS).replace('{n}', BUGS[enc.b.t].n);
+    const had = enc.pos > 0;
+    enc.pos = 0;
+    S.energy = Math.max(0, S.energy - 3);
+    el.encTxt.textContent = '* ' + (had ? '¡Error de sintaxis! La secuencia vuelve a empezar. ' : '¡Tecla equivocada! ') +
+      pick(TAUNTS).replace('{n}', BUGS[enc.b.t].n) + ' -3 de energía.';
     sfx('err');
-    if (!reduce) { el.battle.classList.remove('hurt'); void el.battle.offsetWidth; el.battle.classList.add('hurt'); }
+    renderWord(true);
   }
 }
 function winEnc() {
-  enc.won = true;
+  enc.won = true; enc.done = true;
   const T = BUGS[enc.b.t];
   const idx = S.bugs.findIndex((x) => x.id === enc.id);
   if (idx >= 0) S.bugs.splice(idx, 1);
   S.squashed++;
-  const rw = bugReward();
+  const left = Math.max(0, enc.limit - (performance.now() - enc.t0) / 1000);
+  const speed = 1 + 0.5 * left / enc.limit;
+  const rw = bugReward() * speed;
   addLoc(rw);
-  el.encTxt.textContent = '* Aplastaste a ' + T.n + '. Ganaste ' + fmt(rw) + ' líneas.';
+  el.encTxt.textContent = '* Aplastaste a ' + T.n + '. Ganaste ' + fmt(rw) + ' líneas' + (speed >= 1.2 ? ' (x' + speed.toFixed(1) + ' por rapidez)' : '') + '.';
+  setT(el.encSecs, left.toFixed(1) + ' s');
   el.battle.classList.add('won');
   sfx('win');
+  renderWord();
   renderCode();
   el.encFlee.textContent = 'VOLVER [ESC]';
   if (S.bugs.length) el.encNext.hidden = false;
   else setTimeout(() => { if (enc && enc.won) closeEnc(false); }, 1700);
-  if (!S.flags.win1) { S.flags.win1 = 1; say('* ¡Bien! Aplastar bugs te da líneas y cuenta para mudarte de zona.'); }
+  if (!S.flags.win1) { S.flags.win1 = 1; say('* ¡Bien! Mientras más rápido aplastas un bug, más líneas te da. Y cuenta para mudarte de zona.'); }
+}
+function encTimeout() {
+  enc.done = true;
+  S.energy = Math.max(0, S.energy - 8);
+  sfx('err');
+  el.encTxt.textContent = '* ¡Se acabó el tiempo! ' + BUGS[enc.b.t].n + ' se escondió en tu código. -8 de energía.';
+  el.encTime.style.width = '0%';
+  setT(el.encSecs, '0.0 s');
+  el.encRetry.hidden = false;
+  el.encFlee.textContent = 'VOLVER [ESC]';
+  renderWord();
+  updateHUD();
 }
 function closeEnc(fled) {
   if (!enc) return;
-  if (fled && !enc.won) say('* Huiste. El bug sigue ahí, juzgándote en silencio.');
+  if (fled && !enc.done) say('* Huiste. El bug sigue ahí, juzgándote en silencio.');
   enc = null;
+  lastEncEnd = performance.now();
   el.encOv.hidden = true;
   try { el.kbd.blur(); } catch (e) { /* nada */ }
   updateHUD();
 }
+function retryEnc() { if (!enc || enc.won || !enc.done) return; const id = enc.id; enc = null; el.encOv.hidden = true; openEnc(id, false); }
 function nextEnc() { if (!enc || !enc.won) return; enc = null; el.encOv.hidden = true; openEnc(); }
 
 /* =====================================================================
@@ -2574,6 +2668,7 @@ function tick() {
     if (!S.bugs.length) revAcc = Math.min(revAcc, 1);
   }
   if (sleeping) sleepFrame(now);
+  flushAutoEnc();
   // El desvelo no se queda quieto: aunque no teclees, la pesadilla avanza.
   if (S.desvelo && !busy()) { S.pes = Math.min(100, S.pes + 0.8 * Math.min(dt, 1)); desveloStep(); }
   tickAutocomplete(Math.min(dt, 1));
@@ -3059,7 +3154,7 @@ function frame(now) {
   lastDraw = now;
   drawScene(now);
   drawDuck(now);
-  if (enc) drawBug(now);
+  if (enc) { drawBug(now); encTimerUI(now); }
 }
 
 /* =====================================================================
@@ -3092,7 +3187,10 @@ document.addEventListener('keydown', (e) => {
   }
   if (enc) {
     if (k === 'Escape') { closeEnc(true); return; }
-    if (enc.won) { if (k === 'Enter' && !el.encNext.hidden) { e.preventDefault(); nextEnc(); } return; }
+    if (enc.done) {
+      if (k === 'Enter') { e.preventDefault(); if (enc.won) { if (!el.encNext.hidden) nextEnc(); } else retryEnc(); }
+      return;
+    }
     if (e.repeat) return;
     if (k.length === 1 && !e.altKey) { e.preventDefault(); encKey(k); }
     return;
@@ -3123,6 +3221,7 @@ el.slpBtn.addEventListener('click', goSleep);
 el.dbgBtn.addEventListener('click', openEnc);
 el.encFlee.addEventListener('click', () => closeEnc(true));
 el.encNext.addEventListener('click', nextEnc);
+el.encRetry.addEventListener('click', retryEnc);
 el.slGo.addEventListener('click', endSleep);
 el.askYes.addEventListener('click', () => { setAskSel(0); answerAsk(true); });
 el.askNo.addEventListener('click', () => { setAskSel(1); answerAsk(false); });

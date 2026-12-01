@@ -9,7 +9,12 @@ Es un solo archivo, `index.html`, sin dependencias. Ábrelo en el navegador y li
 - **Teclea**: cualquier tecla escribe código en tu monitor (el PATOTRON 3000) y te da **líneas**, la moneda del juego. En celular usa el botón **TECLEAR**. La pantalla tiene tamaño fijo: el código corre adentro y la página no se mueve.
 - **Energía y sueño**: cada tecla cansa. Con poca energía todo se pone borroso y parpadeas. En cero, el juego te pregunta **¿Ir a dormir? SÍ / NO**.
 - **Dormir**: termina el día y recupera la energía. Tus agentes trabajan de noche (x1.25). Al despertar tiras un **dado** que decide cómo será tu día.
-- **Bugs**: aparecen al teclear y por culpa de algunos agentes. Cada bug baja tu producción. Presiona **DEBUGUEAR** y escribe la palabra para aplastarlo.
+- **Bugs y debug**: cada bug baja tu producción. Cuando aparece uno mientras tecleas, **el debug salta solo** (con 8 s de respiro entre encuentros):
+  - Escribe una **secuencia de palabras en orden** (2 al principio, 3 desde el Coworking, 4 desde el Rascacielos). El espacio no cuenta.
+  - **Si te equivocas, la secuencia vuelve a empezar** y pierdes 3 de energía.
+  - Hay **tiempo límite**: si se acaba, el bug se esconde, pierdes 8 de energía y puedes reintentar. En celular tienes 60% más de tiempo.
+  - Mientras más rápido lo aplastes, más líneas te da (hasta x1.5). El primer segundo es de "¿LISTO?" para que las teclas que venías pulsando no cuenten.
+  - Los bugs que aparecen mientras no tecleas esperan en **DEBUGUEAR**.
 - **Café**: al principio **no existe**. Se desbloquea en el árbol (nodo Cafetera). Cada taza rinde menos que la anterior, sube de precio y te quita 6% de energía máxima al día siguiente.
 
 ## Las IAs (cada una con su monito y su trabajo)
@@ -64,7 +69,7 @@ En la pestaña **PASTO** está el plan. Necesitas 15 Claudios, 10 Grokcitos, 20 
 node juego/tools/simular.js 4 2   # 4 horas por partida, 2 simulaciones
 ```
 
-Con los números actuales, el jugador simulado (que juega perfecto) llega a la zona 4 en ~35 min y a la 6 en ~3 h en su primera partida, gana su primera CuackCoin a los ~30 min y completa el plan de tocar pasto en unas 7-8 h con 4 rebirths. Una persona real tardará más.
+Con los números actuales, el jugador simulado (que juega perfecto y tarda ~9 s por bug) llega a la zona 4 en ~40 min y a la 6 en ~4 h en su primera partida, y gana su primera CuackCoin a los ~30 min. Con rebirths, completa el plan de tocar pasto en unas 8 h. Una persona real tardará más.
 
 ## Secreto (spoiler, no se lo cuentes a quien juegue)
 

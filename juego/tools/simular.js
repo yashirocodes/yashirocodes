@@ -15,7 +15,7 @@ return { ZONES, GENS, UPS, TREE, PLAN, fresh, freshMeta, set: (s) => { S = s; },
 const HOURS = Number(process.argv[2] || 3);
 const RUNS = Number(process.argv[3] || 4);
 const K = 5;             // teclas por segundo cuando teclea
-const ENC_SECS = 4;      // segundos por bug aplastado a mano
+const ENC_SECS = 9;      // segundos por bug aplastado a mano (secuencia de palabras con tiempo)
 const FILE_CHARS = 380;  // largo promedio de un archivo
 // Orden en que una persona razonable gasta CuackCoins en el árbol.
 const TREE_PRIORITY = ['cafetera', 'memoria', 'copiloto', 'almohada', 'snippets', 'contactos', 'cafetera', 'almohada', 'prompt',
