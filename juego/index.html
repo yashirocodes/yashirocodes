@@ -3592,26 +3592,224 @@ function drawMiniDuck(x, y) {
   R(x + 1, y, 3, 2, c); R(x + 3, y, 1, 1, S.desvelo && S.pes > 40 ? '#ff2030' : '#111111'); R(x + 4, y + 1, 2, 1, '#ff8a3d');
   R(x, y + 2, 5, 3, c); R(x - 1, y + 2, 1, 1, c);
 }
-// Tus IAs junto a tu escritorio. Desde el depa, cada una tiene su escritorito.
-const UNIT_ORDER = [['clon', 2], ['datacenter', 3], ['gpu', 3], ['devops', 3], ['swarm', 3], ['avatar', 3], ['senior', 3], ['correo', 3], ['revisor', 3], ['junior', 4]];
-const HARDWARE = new Set(['gpu', 'datacenter']);
-function drawUnits(ax, W, now) {
-  const counts = UNIT_ORDER.map((o) => Math.min(S.gens[o[0]] || 0, o[1]));
-  const units = [];
-  const maxR = Math.max(0, ...counts);
-  for (let r = 0; r < maxR; r++) UNIT_ORDER.forEach((o, i) => { if (counts[i] > r) units.push(o[0]); });
-  const scary = S.desvelo && S.pes > 30 ? { k: '#ff2030', s: '#ff2030' } : null;
-  const desks = S.zone >= 3;
-  let x = ax;
-  for (let i = 0; i < units.length; i++) {
-    if (x + 10 > W) break;
-    const id = units[i], s = SPR[id], hw = HARDWARE.has(id);
-    const bob = hw || reduce ? 0 : (Math.floor(now / 320) + i) % 2;
-    paintMap(sg, s.m, s.p, x, 68 - bob, scary);
-    if (desks && !hw) { R(x - 1, 74, 12, 2, '#8a5a3b'); R(x - 1, 76, 1, 4, '#6b432b'); R(x + 10, 76, 1, 4, '#6b432b'); R(x + 2, 72, 6, 2, '#2a2d35'); R(x + 4, 72, 2, 1, '#9aa3b5'); }
-    if (id === 'datacenter' && !reduce && (Math.floor(now / 300) + i) % 2) R(x + 3, 70, 1, 1, '#1c2433');
-    x += desks ? 12 : 11;
+// Tus IAs viven contigo: se acomodan en la casa que tengas, caminan, platican entre ellas y trabajan.
+// El primer Copiloto se sienta en tu escritorio; el resto se reparte por el piso libre (a los dos lados en las casas grandes).
+const AG_CAP = { autocomplete: 2, junior: 4, correo: 3, revisor: 3, senior: 3, avatar: 3, swarm: 2, devops: 3, clon: 2 };
+const AG_ORDER = ['junior', 'correo', 'senior', 'revisor', 'avatar', 'swarm', 'devops', 'clon', 'autocomplete'];
+const HW_CAP = { gpu: 3, datacenter: 3 };
+const TALK = { autocomplete: ['code', '?'], junior: ['!', 'love'], correo: ['mail', 'ok'], revisor: ['bug', '?'], senior: ['ok', '?'], avatar: ['dots', 'ok'], swarm: ['dots', '!'], devops: ['up', 'ok'], clon: ['love', 'dots'] };
+const BUB = {
+  ok: ['....g', '...g.', 'g.g..', '.g...'],
+  '!': ['..r..', '..r..', '.....', '..r..'],
+  '?': ['.kk..', '...k.', '..k..', '..k..'],
+  love: ['.p.p.', 'ppppp', '.ppp.', '..p..'],
+  code: ['.b.b.', 'b...b', '.b.b.', '.....'],
+  mail: ['kkkkk', 'kk.kk', 'k.k.k', 'kkkkk'],
+  bug: ['r.r.r', '.rrr.', 'rrrrr', '.r.r.'],
+  up: ['..g..', '.ggg.', 'g.g.g', '..g..'],
+  dots: ['.....', '.....', 'k.k.k', '.....'],
+};
+const BUB_C = { k: '#22242c', r: '#d1495b', g: '#2f9e5b', b: '#3d6fb0', p: '#e0507a' };
+let agents = [], hwUnits = [], agKey = '', agT = 0;
+
+function deskRight(bx) { return bx + [60, 78, 92, 92, 92][up('escritorio')]; }
+function paintSpr(s, ox, oy, flip, override) {
+  const m = s.m, w = m[0].length;
+  for (let y = 0; y < m.length; y++) for (let x = 0; x < w; x++) {
+    const c = m[y][x];
+    if (c === '.') continue;
+    const col = (override && override[c]) || s.p[c];
+    if (!col) continue;
+    sg.fillStyle = col; sg.fillRect(ox + (flip ? w - 1 - x : x), oy + y, 1, 1);
   }
+}
+function drawBub(x, y, ic) {
+  const ol = '#22242c', ic5 = BUB[ic];
+  if (!ic5) return;
+  R(x, y - 1, 7, 1, ol); R(x, y + 6, 7, 1, ol); R(x - 1, y, 1, 6, ol); R(x + 7, y, 1, 6, ol);
+  R(x, y, 7, 6, '#f3f1ea'); R(x + 1, y + 6, 2, 1, '#f3f1ea'); R(x + 1, y + 7, 1, 1, ol);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const k = ic5[r][c]; if (k !== '.') R(x + 1 + c, y + 1 + r, 1, 1, BUB_C[k]); }
+}
+// Zonas de piso libre: a la derecha del escritorio y, en las casas grandes, a la izquierda de tu silla.
+function agAreas(bx, RW) {
+  const z = S.zone, bedRight = z === 6 && RW - 40 > bx + 120;
+  const right = [deskRight(bx) + 6, (bedRight ? RW - 44 : RW - 6) - 10];
+  const left = [z <= 2 ? 38 : 6, bx - 22];
+  return [right, left].filter((a) => a[1] - a[0] >= 8);
+}
+function agSync(bx, RW, now) {
+  const areas = agAreas(bx, RW), cx = bx + 40;
+  const slots = [];
+  // Fila de atrás solo en el piso libre; las dos filas de adelante cruzan todo el cuarto (paradas frente a tu escritorio o la cama).
+  areas.forEach((a) => { for (let x = a[0]; x <= a[1]; x += 16) slots.push({ x, y: 86, r: 0 }); });
+  for (let r = 1; r < 3; r++) for (let x = 6 + (r % 2) * 8; x <= RW - 16; x += 16) slots.push({ x, y: 86 + r * 9, r });
+  // Con pocas IAs se reparten parejo por todo el piso, no amontonadas junto a ti.
+  slots.sort((p, q) => Math.abs(p.x - cx) + p.r * 6 - (Math.abs(q.x - cx) + q.r * 6));
+  const want = AG_ORDER.map((id) => id === 'autocomplete' ? Math.max(0, Math.min(AG_CAP[id], (S.gens[id] || 0) - 1)) : Math.min(AG_CAP[id], S.gens[id] || 0));
+  const list = [];
+  for (let r = 0; r < 4; r++) AG_ORDER.forEach((id, i) => { if (want[i] > r) list.push(id); });
+  list.length = Math.min(list.length, slots.length);
+  if (list.length && list.length < slots.length) {
+    const pick = [], step = slots.length / list.length;
+    for (let i = 0; i < list.length; i++) pick.push(slots[Math.floor(i * step)]);
+    slots.length = 0; slots.push(...pick);
+  }
+  const hwSlots = [];
+  areas.forEach((a, ai) => { for (let k = 0; k < 6; k++) { const x = ai === 0 ? a[1] - k * 12 : a[0] + k * 12; if (x >= a[0] && x <= a[1]) hwSlots.push(x); } });
+  const hw = [];
+  for (let r = 0; r < 3; r++) ['datacenter', 'gpu'].forEach((id) => { if (Math.min(HW_CAP[id], S.gens[id] || 0) > r) hw.push(id); });
+  hw.length = Math.min(hw.length, hwSlots.length);
+  const key = S.zone + '|' + bx + '|' + RW + '|' + list.join(',') + '|' + hw.join(',');
+  if (key === agKey) return;
+  const fresh = agKey === '';
+  agKey = key;
+  hwUnits = hw.map((id, i) => ({ id, x: hwSlots[i] }));
+  const old = new Map(agents.map((a) => [a.key, a])), seen = {};
+  let entering = 0;
+  agents = list.map((id, i) => {
+    seen[id] = (seen[id] || 0) + 1;
+    const key = id + seen[id], s = slots[i];
+    let a = old.get(key);
+    if (a && a.z !== S.zone) a = null;
+    if (!a) {
+      a = { key, id, z: S.zone, flip: true, bub: null };
+      if (fresh || reduce) Object.assign(a, { x: s.x, y: s.y, st: 'work', t: now + Math.random() * 6000 });
+      else Object.assign(a, { x: RW + 4, y: s.y, st: 'enter', t: now + entering++ * 450, act: 'home', tx: s.x, ty: s.y });
+    } else if (a.st === 'work') Object.assign(a, { st: 'walk', act: 'home', tx: s.x, ty: s.y });
+    a.hx = s.x; a.hy = s.y;
+    return a;
+  });
+}
+function agGo(a, x, y, act) { a.tx = x; a.ty = y; a.act = act; a.st = 'walk'; }
+function agArrive(a, now) {
+  const later = (lo, hi) => now + (lo + Math.random() * (hi - lo)) * 1000;
+  if (a.act === 'home') { a.st = 'work'; a.flip = false; a.t = later(4, 11); return; }
+  a.st = 'idle'; a.t = later(1.6, 3.2);
+  if (a.act === 'visit' && a.with) {
+    const b = a.with;
+    a.flip = b.x < a.x;
+    a.bub = { ic: TALK[a.id][0], until: now + 1500 };
+    b.replyAt = now + 900; b.replyIc = TALK[b.id][1];
+    if (b.st === 'work') { b.flip = a.x < b.x; b.t = Math.max(b.t, now + 2800); }
+    a.with = null;
+  } else if (a.act === 'deliver') {
+    a.flip = a.x > a.deskX; a.carry = 0;
+    a.bub = { ic: a.id === 'senior' ? '?' : 'mail', until: now + 1500 };
+  } else if (a.hunt) { a.hunt = 0; a.bub = { ic: 'bug', until: now + 1500 }; }
+  else if (Math.random() < 0.4) a.bub = { ic: TALK[a.id][0], until: now + 1400 };
+}
+function agDecide(a, now, areas, bx) {
+  const R0 = Math.random();
+  const mates = agents.filter((b) => b !== a && b.st !== 'enter');
+  const lo = 6, hi = RWc - 16;
+  const roam = () => {
+    if (!areas.length || Math.random() < 0.6) { agGo(a, lo + Math.random() * (hi - lo), 92 + Math.random() * 12, 'roam'); return; }
+    const w = areas.map((q) => q[1] - q[0]), tot = w.reduce((s, v) => s + v, 0);
+    let k = Math.random() * tot, q = areas[0];
+    for (let i = 0; i < areas.length; i++) { if (k < w[i]) { q = areas[i]; break; } k -= w[i]; }
+    agGo(a, q[0] + Math.random() * (q[1] - q[0]), 84 + Math.random() * 6, 'roam');
+  };
+  const visit = () => {
+    const b = mates[Math.floor(Math.random() * mates.length)];
+    if (!b) return roam();
+    a.with = b;
+    agGo(a, Math.max(lo, Math.min(hi, b.x + (a.x < b.x ? -10 : 10))), b.y, 'visit');
+  };
+  const deliver = () => {
+    a.deskX = a.hx > bx ? deskRight(bx) + 1 : bx - 14;
+    a.carry = a.id === 'correo' ? 1 : 0;
+    agGo(a, a.deskX, 85, 'deliver');
+  };
+  const stay = (ic) => { if (ic) a.bub = { ic, until: now + 1500 }; a.t = now + (3 + Math.random() * 6) * 1000; };
+  switch (a.id) {
+    case 'junior': if (R0 < 0.35) roam(); else if (R0 < 0.65) visit(); else stay('!'); break;
+    case 'correo': if (R0 < 0.55) deliver(); else if (R0 < 0.8) visit(); else stay(); break;
+    case 'revisor': if (S.bugs.length && R0 < 0.6) { roam(); a.hunt = 1; } else if (R0 < 0.8) visit(); else stay('?'); break;
+    case 'senior': if (R0 < 0.3) deliver(); else if (R0 < 0.55) visit(); else stay('ok'); break;
+    case 'avatar': if (R0 < 0.2) roam(); else stay(R0 < 0.5 ? 'dots' : null); break;
+    case 'swarm': roam(); break;
+    case 'devops': if (R0 < 0.45) stay('up'); else if (R0 < 0.75) roam(); else visit(); break;
+    case 'clon': if (R0 < 0.5) roam(); else visit(); break;
+    default: if (R0 < 0.5) visit(); else roam();
+  }
+}
+function agStep(a, now, dt, areas, bx, frozen) {
+  if (a.replyAt && now >= a.replyAt) { a.bub = { ic: a.replyIc, until: now + 1600 }; a.replyAt = 0; }
+  if (a.bub && now > a.bub.until) a.bub = null;
+  if (a.st === 'enter') { if (now >= a.t) a.st = 'walk'; else return; }
+  // De desvelo se quedan quietos y te miran. Sin decir nada.
+  if (frozen) { a.flip = a.x > bx + 40; a.bub = null; a.replyAt = 0; return; }
+  if (a.st === 'walk') {
+    const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = (a.id === 'swarm' ? 18 : 11) * dt;
+    if (d <= sp) { a.x = a.tx; a.y = a.ty; agArrive(a, now); }
+    else { a.x += dx / d * sp; a.y += dy / d * sp; if (Math.abs(dx) > 0.3) a.flip = dx < 0; }
+    return;
+  }
+  if (now < a.t) return;
+  if (a.st === 'idle') agGo(a, a.hx, a.hy, 'home');
+  else agDecide(a, now, areas, bx);
+}
+// Lo que cada IA tiene en su lugar: laptop, escritorito, pantalla de videollamada, bandeja de correo.
+function agProp(a, now) {
+  const x = a.hx, y = a.hy, desk = S.zone >= 3;
+  if (a.id === 'junior' || a.id === 'senior') {
+    const top = desk ? y - 8 : y - 1;
+    if (desk) { R(x + 9, top, 10, 2, '#8a5a3b'); R(x + 9, top + 2, 1, y - top - 2, '#6b432b'); R(x + 18, top + 2, 1, y - top - 2, '#6b432b'); }
+    R(x + 10, top - 1, 7, 1, '#9aa3b5'); R(x + 11, top - 6, 6, 5, '#2a2d35');
+    R(x + 12, top - 5, 4, 3, a.st === 'work' && !reduce && Math.floor(now / 250 + x) % 3 ? '#7fd4ff' : '#3d6fb0');
+    if (a.id === 'senior') { R(x + 17, top - 3, 2, 2, '#f3f1ea'); R(x + 17, top - 3, 2, 1, '#6b4226'); }
+  } else if (a.id === 'avatar') {
+    R(x + 13, y - 7, 1, 7, '#2b2b31'); R(x + 11, y - 1, 5, 1, '#2b2b31');
+    R(x + 10, y - 14, 8, 7, '#1c1c22'); R(x + 11, y - 13, 6, 5, '#2c3e5a');
+    R(x + 12, y - 12, 1, 1, '#f0c39e'); R(x + 15, y - 12, 1, 1, '#ffd447'); R(x + 12, y - 10, 1, 1, '#9a6ad8'); R(x + 15, y - 10, 1, 1, '#8ee06a');
+  } else if (a.id === 'correo') {
+    R(x + 10, y - 3, 7, 3, '#c9b48a'); R(x + 11, y - 4, 5, 1, '#f3f1ea'); R(x + 11, y - 5, 4, 1, '#dfe8f5');
+  }
+}
+function drawAgents(bx, T, RW, now) {
+  const dt = Math.min(0.1, Math.max(0, (now - (agT || now)) / 1000));
+  agT = now;
+  agSync(bx, RW, now);
+  const areas = agAreas(bx, RW);
+  const scary = S.desvelo && S.pes > 30 ? { k: '#ff2030', s: '#ff2030' } : null;
+  const frozen = !!scary;
+  if (!reduce) for (const a of agents) agStep(a, now, dt, areas, bx, frozen);
+  for (const u of hwUnits) {
+    R(u.x + 1, 79, 9, 1, 'rgba(0,0,0,0.25)');
+    paintSpr(SPR[u.id], u.x, 68, false, scary);
+    if (u.id === 'datacenter' && !reduce && (Math.floor(now / 300) + u.x) % 2) R(u.x + 3, 70, 1, 1, '#1c2433');
+  }
+  for (const a of agents) agProp(a, now);
+  const order = agents.filter((a) => a.st !== 'enter').sort((p, q) => p.y - q.y);
+  for (const a of order) {
+    let bob = 0;
+    if (!reduce && !frozen) {
+      if (a.st === 'walk') bob = Math.floor(now / 140 + a.hx) % 2;
+      else if (a.st === 'work') bob = a.id === 'avatar' ? Math.floor(now / 480) % 2 : a.id === 'junior' || a.id === 'senior' ? Math.floor(now / 200 + a.hx) % 2 : Math.floor(now / 520 + a.hx) % 2;
+    }
+    const x = Math.round(a.x), fy = Math.round(a.y), y = fy - 12 - bob;
+    R(x + 2, fy, 7, 1, 'rgba(0,0,0,0.25)');
+    paintSpr(SPR[a.id], x, y, a.flip, scary);
+    if (a.carry) { const ex = a.flip ? x - 3 : x + 9; R(ex, y + 6, 4, 3, '#f3f1ea'); R(ex + 1, y + 7, 2, 1, '#9aa3b5'); }
+    if (a.id === 'swarm' && !reduce) for (let i = 0; i < 4; i++) { const t = now / 260 + i * 1.6; R(x + 5 + Math.round(Math.cos(t) * 7), y + 4 + Math.round(Math.sin(t * 1.3) * 4), 1, 1, '#ff8fd0'); }
+    if (a.bub) drawBub(x + 2, y - 9, a.bub.ic);
+  }
+}
+// El primer Copiloto vive en tu escritorio, junto a tu pantalla, y te ayuda mientras tecleas.
+function drawCopilot(bx, T, now) {
+  if (!S.gens.autocomplete) return;
+  const dr = deskRight(bx), p = up('pantallas');
+  let x = Math.max(dr - 12, p === 0 ? bx + 47 : p === 1 ? bx + 61 : bx + 75), y = T;
+  if (x + 10 > dr + 1) { x = dr + 2; y = 80; }
+  const scary = S.desvelo && S.pes > 30 ? { k: '#ff2030', s: '#ff2030' } : null;
+  const typing = now - lastKeyAt < 400;
+  const bob = reduce || scary ? 0 : typing ? Math.floor(now / 110) % 2 : Math.floor(now / 600) % 2;
+  if (y === 80) R(x + 2, 80, 7, 1, 'rgba(0,0,0,0.25)');
+  paintSpr(SPR.autocomplete, x, y - 12 - bob, true, scary);
+  if (scary || reduce) return;
+  if (typing && Math.floor(now / 200) % 2) R(x - 2, y - 7 - (Math.floor(now / 100) % 3), 1, 1, '#a6e3c4');
+  const ph = (now + 4000) % 11000;
+  if (ph < 1600) drawBub(x + 2, y - 21 - bob, typing ? 'code' : '?');
 }
 function drawCrawlers(W, now) {
   const n = Math.min(S.bugs.length, 10);
@@ -3706,7 +3904,8 @@ function drawScene(now) {
   drawMugs(bx, T, now);
   drawDev(bx, T, now);
   drawMiniDuck(duck[0], duck[1]);
-  drawUnits(bx + [60, 78, 92, 92, 92][up('escritorio')] + 6, RW, now);
+  drawCopilot(bx, T, now);
+  drawAgents(bx, T, RW, now);
   drawClima(RW, bx, now, true);
   drawCrawlers(RW, now);
   if (night) R(bx + 26, T - 32, 40, 32, 'rgba(140,190,255,0.08)');
@@ -4006,6 +4205,7 @@ window.addEventListener('pagehide', save);
 function startGame() {
   if (!titleOpen || introSt || performance.now() < titleLock) return;
   musicStop();
+  narrStop();
   titleOpen = false;
   el.titleOv.hidden = true;
   audioUnlock();
@@ -4360,9 +4560,49 @@ function introTimes(s) {
   return out;
 }
 
-// Musiquita de la intro: arpegio en La menor y una melodía sencilla.
-let mus = null;
+// Voz y música de la intro (hechas con ElevenLabs, en la carpeta audio/). Si no cargan, suena la musiquita de respaldo.
+const AUD = { music: null, narr: [] };
+function audioPrep() {
+  if (AUD.narr.length) return;
+  for (let i = 0; i <= INTRO.length; i++) {
+    const a = new Audio('audio/narr-' + i + '.mp3');
+    a.preload = 'auto';
+    a.addEventListener('error', () => { a.bad = true; });
+    AUD.narr.push(a);
+  }
+}
+function narrPlay(i) {
+  const a = AUD.narr[i];
+  if (!S.sound || !a || a.bad) return null;
+  try {
+    a.currentTime = 0; a.volume = 1;
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => { a.bad = true; });
+    return a;
+  } catch (e) { return null; }
+}
+function narrStop() { AUD.narr.forEach((a) => { if (!a.paused) a.pause(); }); }
 function musicStart() {
+  if (!S.sound || mus || AUD.music) return;
+  const m = new Audio('audio/intro-music.mp3');
+  m.loop = true; m.volume = 0.3;
+  AUD.music = m;
+  const fallback = () => { if (AUD.music !== m) return; AUD.music = null; if (introSt || titleOpen) synthStart(); };
+  m.addEventListener('error', fallback);
+  const pr = m.play();
+  if (pr && pr.catch) pr.catch(fallback);
+}
+function musicStop() {
+  synthStop();
+  const m = AUD.music;
+  if (!m) return;
+  AUD.music = null;
+  let v = m.volume;
+  const iv = setInterval(() => { v -= 0.025; if (v <= 0) { clearInterval(iv); m.pause(); } else m.volume = v; }, 50);
+}
+// Musiquita de respaldo: arpegio en La menor y una melodía sencilla.
+let mus = null;
+function synthStart() {
   if (mus || !S.sound || !AC) return;
   const out = AC.createGain();
   out.gain.setValueAtTime(0.0001, AC.currentTime);
@@ -4397,7 +4637,7 @@ function musicStart() {
     }
   }, 60);
 }
-function musicStop() {
+function synthStop() {
   if (!mus) return;
   const m = mus; mus = null; clearInterval(m.timer);
   try {
@@ -4413,6 +4653,7 @@ function openIntro(pre) {
   el.titleOv.classList.remove('reveal');
   iEl.ov.hidden = false;
   introSt = { i: -1, pre: true, t0: performance.now(), out: 0 };
+  audioPrep();
   if (pre) {
     iEl.a.textContent = '> ./historia_de_alberto.sh'; iEl.b.textContent = '';
     iEl.txt.style.opacity = 1;
@@ -4423,8 +4664,16 @@ function openIntro(pre) {
   requestAnimationFrame(introLoop);
 }
 function introPanel(i) {
-  const p = INTRO[i];
-  Object.assign(introSt, { i, pre: false, t0: performance.now(), out: 0, times: introTimes(p.t), shown: -1 });
+  const p = INTRO[i], v = AUD.narr[i];
+  const voiced = !!(S.sound && v && !v.bad);
+  let times = introTimes(p.t);
+  // Con voz, el texto se escribe al ritmo de la narración.
+  if (voiced && isFinite(v.duration) && v.duration > 0) {
+    const k = Math.min(1.8, Math.max(0.5, v.duration * 900 / times[times.length - 1]));
+    times = times.map((x) => x * k);
+  }
+  narrStop();
+  Object.assign(introSt, { i, pre: false, t0: performance.now(), out: 0, times, shown: -1, voice: voiced ? 'wait' : 'none', vEl: null, vEnd: 0 });
   iEl.a.textContent = ''; iEl.b.textContent = p.t;
   iEl.sr.textContent = p.t;
   iEl.hint.hidden = true;
@@ -4449,19 +4698,23 @@ function introLoop(now) {
   let n = 0;
   while (n < p.t.length && s.times[n] <= tt) n++;
   if (n !== s.shown) {
-    if (n > s.shown && n % 2 && /[a-záéíóúñ]/i.test(p.t[n - 1])) sfx('talk');
+    if (s.voice === 'none' && n > s.shown && n % 2 && /[a-záéíóúñ]/i.test(p.t[n - 1])) sfx('talk');
     s.shown = n;
     iEl.a.textContent = p.t.slice(0, n); iEl.b.textContent = p.t.slice(n);
   }
   const last = s.i === INTRO.length - 1;
-  if (!s.out && tt > total + (last ? 1300 : I_HOLD)) s.out = now;
+  if (s.voice === 'wait' && now - s.t0 >= I_FADE) { s.vEl = narrPlay(s.i); s.voice = s.vEl ? 'play' : 'none'; }
+  if (s.voice === 'play' && !s.vEnd && (s.vEl.ended || s.vEl.paused || s.vEl.bad)) s.vEnd = now;
+  const ready = s.voice === 'play' ? s.vEnd && now - s.vEnd > (last ? 400 : 1300) && tt > total + 500
+    : s.voice === 'none' && tt > total + (last ? 1300 : I_HOLD);
+  if (!s.out && ready) s.out = now;
   let a = Math.min(1, (now - s.t0) / I_FADE);
   if (s.out) {
     const o = reduce ? 1 : (now - s.out) / I_FADE;
     a = Math.max(0, 1 - o);
     if (o >= 1) {
       if (!last) introPanel(s.i + 1);
-      else { finishIntro(); return; }
+      else { finishIntro(true); return; }
     }
   }
   if (reduce && !s.out) a = 1;
@@ -4469,9 +4722,11 @@ function introLoop(now) {
   iEl.txt.style.opacity = a;
   requestAnimationFrame(introLoop);
 }
-function finishIntro() {
+function finishIntro(natural) {
   if (!introSt) return;
   introSt = null;
+  narrStop();
+  if (natural === true) setTimeout(() => narrPlay(INTRO.length), 300);
   iEl.ov.hidden = true;
   S.flags.intro = 1;
   save();

@@ -6,7 +6,7 @@ Es un solo archivo, `index.html`, sin dependencias. Ábrelo en el navegador y li
 
 ## La intro
 
-La primera vez que abres el juego, una intro en pixel art cuenta la historia de Alberto, con el texto escribiéndose letra por letra y una musiquita en La menor:
+La primera vez que abres el juego, una intro en pixel art cuenta la historia de Alberto, **narrada en voz alta** y con música, mientras el texto se escribe al ritmo de la voz:
 
 1. *Ninguna historia comienza bien.* Una calle de noche, lloviendo.
 2. *Mi nombre es Alberto.* Su retrato en la oficina, en los buenos tiempos.
@@ -18,6 +18,13 @@ La primera vez que abres el juego, una intro en pixel art cuenta la historia de 
 8. *Bienvenidos a...* y aparece el título.
 
 Cualquier tecla o toque avanza, **SALTAR INTRO** (o Esc) la salta, y en la pantalla de título está **VER INTRO** para verla otra vez. Los textos y escenas están en `INTRO` (una función de dibujo por cuadro: `iP0` ... `iP7`).
+
+La voz y la música se hicieron con ElevenLabs y están en `audio/`:
+
+- `narr-0.mp3` ... `narr-7.mp3`: una frase por cuadro, y `narr-8.mp3` dice el título cuando aparece. La voz es "Robledo", un narrador mexicano tranquilo y cálido.
+- `intro-music.mp3`: una balada chiptune melancólica con piano (instrumental, 80 s, en loop en la pantalla de título).
+
+Si los audios no cargan, o el juego está sin sonido, la intro sigue igual con su musiquita sintetizada de respaldo. Para cambiar una frase, reemplaza su `narr-N.mp3` con el mismo nombre.
 
 ## Cómo se juega
 
@@ -63,7 +70,16 @@ También hay accesorios y software que no ocupan espacio: lentes, audífonos, RA
 
 ## Las IAs
 
-Copiloto, Chatito, Géminis, Grokcito, Claudio, Llama de reuniones, Enjambre, Ballena Profunda, GPUs, Data Center y Clon digital. Cada una tiene su monito, su ventana donde escribe lo suyo y un trabajo específico. Son apodos de parodia a propósito; para cambiarlos edita `GENS` (y los monitos en `SPR`).
+Copiloto, Chatito, Géminis, Grokcito, Claudio, Llama de reuniones, Enjambre, Ballena Profunda, GPUs, Data Center y Clon digital. Cada una tiene su monito, su ventana donde escribe lo suyo y un trabajo específico.
+
+**Viven contigo.** El primer Copiloto se sienta en tu escritorio junto a la pantalla y se mueve cuando tecleas. Las demás se acomodan en el piso libre de la casa que tengas, cada una con su lugar (laptop, escritorito desde el depa, la pantalla de videollamada de la Llama, la bandeja de correo de Géminis), y de ahí:
+
+- caminan por el cuarto y se visitan para platicar con globitos (código, corazones, "¿seguro?", palomitas);
+- Géminis te lleva correos a tu escritorio y Claudio va a preguntarte si estás seguro;
+- Grokcito sale a buscar bugs cuando hay, y el Enjambre zumba de un lado a otro;
+- las GPUs y el Data Center se quedan contra la pared, parpadeando.
+
+Las nuevas entran caminando por un lado, y cuando te mudas todas llegan a la casa nueva y se reparten de nuevo. Si te desvelas demasiado, se quedan quietas mirándote. Son apodos de parodia a propósito; para cambiarlos edita `GENS` (y los monitos en `SPR`).
 
 ## Meta final: tocar pasto
 
@@ -113,6 +129,7 @@ Si ganas, duermes normal. Si pierdes, **es otra vez el mismo día**: pierdes sol
 Todo está en `index.html`:
 
 - Datos y fórmulas (bloque `==SIM:START==`): `ZONES` (casas), `GENS` (IAs), `PLAN`, `UPS` (muebles con su tope `cap` por casa), `TREE` (StonkCenter) y las funciones de balance.
+- Las IAs en tu casa: `drawCopilot`, `drawAgents`, `agDecide` (qué hace cada una) y `AG_CAP` (cuántas se ven de cada tipo).
 - La escena: `HOME` (paredes, piso y ventana de cada casa), `drawView` (lo que se ve por la ventana), `DECOR` y una función por mueble (`drawDesk`, `drawChair`, `drawBed`, `drawLight`...).
 - Pesadillas: `NIGHT_KINDS` y las funciones `maze*`, `ddos*` y `bugs*`.
 - Intro: `INTRO`, `iP0` ... `iP7` y `musicStart`.
