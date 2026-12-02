@@ -266,45 +266,36 @@ button{font:inherit;color:inherit}
 .opt.sel::before{content:">";position:absolute;left:-14px}
 .askbox.locked .opt{opacity:.45}
 .ask-hint{margin:0;text-align:center;font-family:var(--f-display);font-size:7px;color:var(--dim);letter-spacing:.06em;line-height:1.8}
-.battle{text-align:center;justify-items:center}
-.enc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;font-family:var(--f-display);font-size:8px;color:var(--dim)}
-.hp{display:flex;align-items:center;gap:8px}
-.hpbar{width:110px;height:12px;border:2px solid var(--fg);position:relative;background:#2a0d12;display:inline-block}
+/* ---------- Debug: un popup flotante encima del juego (se mueve si estás cansado) ---------- */
+.ov.encov{top:0;height:100%;background:rgba(0,0,0,.3);align-items:flex-start;justify-content:flex-start;padding:0}
+.battle{position:absolute;left:0;top:0;width:min(460px,calc(100vw - 24px));max-height:none;overflow:visible;padding:12px 14px;gap:9px;border-color:var(--bad);box-shadow:0 0 0 4px #000,0 12px 30px rgba(0,0,0,.6);will-change:transform}
+.battle.moving{border-style:dashed}
+.enc-head{display:flex;gap:12px;align-items:center}
+#bugCv{width:48px;height:36px;flex:none;image-rendering:pixelated}
+.enc-hn{display:grid;gap:5px;min-width:0;flex:1}
+.enc-name{font-family:var(--f-display);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.hp{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:8px;color:var(--dim)}
+.hpbar{width:110px;height:10px;border:2px solid var(--fg);position:relative;background:#2a0d12;display:inline-block}
 .hpbar i{position:absolute;left:0;top:0;bottom:0;background:var(--bad)}
-#bugCv{width:128px;height:96px;image-rendering:pixelated}
-.enc-name{font-family:var(--f-display);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.enc-txt{font-size:20px;line-height:1.4;min-height:2.8em;text-align:left;width:100%;margin:0}
-.enc-word{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 4px;font-family:var(--f-code);font-size:42px;line-height:1}
+.enc-timer{display:grid;grid-template-columns:auto minmax(0,1fr) 76px;gap:10px;align-items:center;font-family:var(--f-display);font-size:8px;color:var(--dim);letter-spacing:.06em}
+.tbar{height:12px;border:2px solid var(--fg);position:relative;background:#111;display:block}
+.tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--cool)}
+.tbar i.low{background:var(--bad)}
+.ts{font-family:var(--f-code);font-size:20px;color:var(--fg);text-align:right;letter-spacing:0;white-space:nowrap}
+.enc-word{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font-family:var(--f-code);font-size:34px;line-height:1}
 .enc-word.reset{animation:hurt .32s steps(4)}
 .wd{display:inline-flex;gap:3px;padding:3px 4px;border:2px solid transparent}
 .wd.cur{border-color:var(--faint)}
 .wd.done .lt{color:var(--hi);border-color:var(--hi)}
-.sep{color:var(--dim);font-size:30px;padding:0 2px}
-.enc-timer{display:grid;grid-template-columns:auto minmax(0,1fr) 76px;gap:10px;align-items:center;width:100%;font-family:var(--f-display);font-size:8px;color:var(--dim);letter-spacing:.06em}
-.tbar{height:14px;border:2px solid var(--fg);position:relative;background:#111;display:block}
-.tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--cool)}
-.tbar i.low{background:var(--bad)}
-.ts{font-family:var(--f-code);font-size:20px;color:var(--fg);text-align:right;letter-spacing:0;white-space:nowrap}
-/* En celular, lo que tienes que escribir va arriba: nombre, tiempo y palabras; el texto y los botones abajo. */
-@media (max-width:600px), (hover:none){
-  .battle{gap:8px;padding:14px 16px}
-  .battle .enc-top{order:0}
-  .battle #bugCv{order:1;width:64px;height:48px}
-  .battle .enc-name{order:2;font-size:10px}
-  .battle .enc-timer{order:3}
-  .battle .enc-word{order:4;font-size:30px}
-  .battle .enc-txt{order:5;font-size:16px;min-height:0}
-  .battle .enc-btns{order:6}
-  .battle .enc-hint{order:7;font-size:14px}
-}
-.kb-open .battle #bugCv,.kb-open .battle .enc-hint{display:none}
+.sep{color:var(--dim);font-size:26px;padding:0 2px}
 .lt{min-width:.62em;padding:0 2px 4px;border-bottom:3px solid var(--faint);color:var(--fg)}
 .lt.ok{color:var(--hi);border-color:var(--hi)}
 .lt.nx{border-color:var(--fg);animation:uline 1s steps(1) infinite}
-.enc-hint{font-size:16px;color:var(--dim);margin:0}
-.enc-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.battle.hurt{animation:hurt .32s steps(4)}
+.enc-txt{font-size:16px;line-height:1.35;margin:0}
+.enc-btns{display:flex;gap:8px;flex-wrap:wrap}
+.enc-btns .btn{padding:9px 10px;font-size:9px}
 .battle.won #bugCv{opacity:.7}
+@media (max-width:600px){.enc-word{font-size:28px}.battle{padding:10px 12px;gap:7px}}
 .sleep{text-align:center;justify-items:center}
 .zz{font-family:var(--f-display);font-size:18px;color:var(--cool);letter-spacing:.3em;animation:float 2s ease-in-out infinite}
 .sleep.night .zz{color:var(--bad)}
@@ -540,15 +531,15 @@ button{font:inherit;color:inherit}
 </div>
 
 <!-- Encuentro con bug -->
-<div class="ov" id="encOv" hidden>
-  <div class="box battle" id="battle">
-    <div class="enc-top"><span>ENCUENTRO SALVAJE</span><span class="hp">HP <span class="hpbar"><i id="encHp"></i></span></span></div>
-    <canvas id="bugCv" width="16" height="12" aria-hidden="true"></canvas>
-    <div class="enc-name" id="encName">BUG</div>
+<div class="ov encov" id="encOv" hidden>
+  <div class="box battle" id="battle" role="dialog" aria-label="Debug">
+    <div class="enc-head">
+      <canvas id="bugCv" width="16" height="12" aria-hidden="true"></canvas>
+      <div class="enc-hn"><div class="enc-name" id="encName">BUG</div><div class="hp">HP <span class="hpbar"><i id="encHp"></i></span></div></div>
+    </div>
     <div class="enc-timer"><span>TIEMPO</span><span class="tbar"><i id="encTime"></i></span><span class="ts" id="encSecs">--</span></div>
-    <p class="enc-txt" id="encTxt"></p>
     <div class="enc-word" id="encWord" aria-live="polite"></div>
-    <p class="enc-hint">Escribe las palabras en orden antes de que se acabe el tiempo (el espacio no cuenta). Si te equivocas, la secuencia vuelve a empezar.</p>
+    <p class="enc-txt" id="encTxt"></p>
     <div class="enc-btns">
       <button class="btn" id="encFlee" type="button">HUIR [ESC]</button>
       <button class="btn" id="encNext" type="button" hidden>SIGUIENTE BUG [ENTER]</button>
@@ -685,8 +676,8 @@ const UPS = [
     names: ['Colchón en el piso', 'Colchón con base', 'Cama', 'Cama viscoelástica'], desc: 'Duermes 20% más rápido por nivel.' },
   { id: 'luz', name: 'Iluminación', max: 3, cap: [1, 2, 3, 3, 3, 3, 3], cost: [400, 8000, 250000],
     names: ['Foco pelón', 'Lámpara colgante', 'Luz cálida', 'Tira LED'], desc: '-15% de bugs al teclear por nivel.' },
-  { id: 'internet', name: 'Internet', max: 3, cap: [1, 1, 2, 2, 3, 3, 3], cost: [800, 80000, 5e7],
-    names: ['Datos del celular', 'WiFi del vecino', 'Internet propio', 'Fibra óptica'], desc: '+35% a tus agentes por nivel.' },
+  { id: 'internet', name: 'Internet', max: 4, cap: [1, 2, 3, 3, 4, 4, 4], cost: [300, 3000, 150000, 5e7],
+    names: ['Datos del celular (sin saldo)', 'Internet 3G', 'WiFi del vecino', 'Internet propio', 'Fibra óptica'], desc: '+30% a tus agentes por nivel.' },
   { id: 'clima', name: 'Clima', max: 3, cap: [0, 0, 1, 2, 2, 3, 3], cost: [40000, 1e7, 1e10],
     names: ['Nada', 'Ventilador', 'Aire acondicionado', 'Enfriamiento líquido'], desc: 'Más producción total: x1.2, x1.45, x2.' },
   { id: 'plantita', name: 'Plantita', max: 1, cap: [0, 1, 1, 1, 1, 1, 1], cost: [4000],
@@ -747,7 +738,7 @@ function freshMeta() {
 }
 function fresh() {
   return {
-    v: 4, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
+    v: 5, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
     day: 1, coffeesToday: 0, coffees: 0, debt: 0, zone: 0,
     gens: Object.fromEntries(GENS.map((g) => [g.id, 0])),
     ups: Object.fromEntries(UPS.map((u) => [u.id, 0])),
@@ -779,7 +770,7 @@ function globalMult() {
   return m * bugPenalty();
 }
 function rateMult() {
-  let m = globalMult() * (1 + 0.5 * tl('prompt')) * (1 + 0.35 * up('internet')) * (1 + 0.04 * tl('aprenden') * (S.day - 1));
+  let m = globalMult() * (1 + 0.5 * tl('prompt')) * (1 + 0.3 * up('internet')) * (1 + 0.04 * tl('aprenden') * (S.day - 1));
   if (S.roll === 6) m *= 1.5;
   return m;
 }
@@ -1351,6 +1342,7 @@ function merge(o) {
     for (const k of ['colchon', 'monitor', 'teclado2', 'refri', 'sinergia', 'standing']) delete f.ups[k];
     f.v = 4;
   }
+  if ((o.v || 1) < 5) { if (f.ups.internet) f.ups.internet = Math.min(4, f.ups.internet + 1); f.v = 5; }
   f.bugs = (f.bugs || []).filter((b) => b && BUGS[b.t]);
   if (typeof f.pes !== 'number') f.pes = 0;
   if (typeof f.askPes !== 'number') f.askPes = 70;
@@ -1795,7 +1787,7 @@ let autoEnc = 0;
 function flushAutoEnc() {
   const id = autoEnc;
   autoEnc = 0;
-  if (!id || busy() || performance.now() - lastEncEnd < 8000) return;
+  if (!id || busy() || performance.now() - lastEncEnd < 3000) return;
   openEnc(id, true);
 }
 function squashBug(idx, by) {
@@ -2388,9 +2380,65 @@ function openEnc(id, auto) {
   el.encTime.classList.remove('low');
   renderWord();
   encTimerUI(now);
+  if (!S.flags.encHint) { S.flags.encHint = 1; enc.hint = true; el.encTxt.textContent = '* Escribe las palabras en orden antes de que se acabe el tiempo (el espacio no cuenta). Si te equivocas, vuelves a empezar.'; }
   el.encOv.hidden = false;
+  encPlace();
   sfx('enc');
   if (touch) { try { el.kbd.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
+}
+// El popup del debug aparece encima del monitor (en celular, arriba de todo) y, si estás cansado, se mueve por la pantalla.
+const encMove = { x: 0, y: 0, vx: 0, vy: 0, raf: 0, last: 0 };
+function encBounds() {
+  const vv = window.visualViewport, w = el.battle.offsetWidth, h = el.battle.offsetHeight;
+  const vw = vv ? vv.width : innerWidth, vh = vv && vv.height > 150 ? vv.height : innerHeight;
+  const ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+  return { minX: ox + 8, maxX: ox + Math.max(8, vw - w - 8), minY: oy + 8, maxY: oy + Math.max(8, vh - h - 8) };
+}
+function encApply() { el.battle.style.transform = 'translate(' + Math.round(encMove.x) + 'px,' + Math.round(encMove.y) + 'px)'; }
+function encClamp() {
+  const b = encBounds();
+  encMove.x = Math.min(b.maxX, Math.max(b.minX, encMove.x));
+  encMove.y = Math.min(b.maxY, Math.max(b.minY, encMove.y));
+  encApply();
+}
+function encPlace() {
+  const b = encBounds();
+  if (touch) { encMove.x = (b.minX + b.maxX) / 2; encMove.y = b.minY; }
+  else {
+    const m = document.querySelector('.monitor').getBoundingClientRect();
+    encMove.x = m.left + (m.width - el.battle.offsetWidth) / 2;
+    encMove.y = m.top + (m.height - el.battle.offsetHeight) / 2;
+  }
+  const a = Math.random() * Math.PI * 2;
+  encMove.vx = Math.cos(a); encMove.vy = Math.sin(a);
+  encClamp();
+  encMove.last = 0;
+  if (!encMove.raf) encMove.raf = requestAnimationFrame(encMoveLoop);
+}
+// Con 1/3 de energía o menos, el bug se mueve; mientras más cansado, más rápido.
+function encSpeed() {
+  if (reduce || !enc || enc.done) return 0;
+  const fr = S.energy / maxEnergy();
+  let v = fr <= 1 / 3 ? 30 + (1 / 3 - fr) * 3 * 110 : 0;
+  if (S.desvelo) v = Math.max(v, 90 + S.pes);
+  return v;
+}
+function encMoveLoop(now) {
+  if (!enc) { encMove.raf = 0; el.battle.classList.remove('moving'); return; }
+  encMove.raf = requestAnimationFrame(encMoveLoop);
+  const dt = encMove.last ? Math.min(0.05, (now - encMove.last) / 1000) : 0;
+  encMove.last = now;
+  const v = encSpeed();
+  el.battle.classList.toggle('moving', v > 0);
+  if (!v || !dt) return;
+  if (!S.flags.encMove) { S.flags.encMove = 1; say('* Estás tan cansado que los bugs se mueven por la pantalla. Duerme y se quedan quietos.', true); }
+  const b = encBounds();
+  encMove.x += encMove.vx * v * dt; encMove.y += encMove.vy * v * dt;
+  if (encMove.x < b.minX) { encMove.x = b.minX; encMove.vx = Math.abs(encMove.vx); }
+  if (encMove.x > b.maxX) { encMove.x = b.maxX; encMove.vx = -Math.abs(encMove.vx); }
+  if (encMove.y < b.minY) { encMove.y = b.minY; encMove.vy = Math.abs(encMove.vy); }
+  if (encMove.y > b.maxY) { encMove.y = b.maxY; encMove.vy = -Math.abs(encMove.vy); }
+  encApply();
 }
 function renderWord(resetFx) {
   let i = 0, h = '';
@@ -2407,7 +2455,7 @@ function renderWord(resetFx) {
 function encTimerUI(now) {
   if (!enc || enc.done) return;
   if (now < enc.lockUntil) { el.encTime.style.width = '100%'; setT(el.encSecs, '¿LISTO?'); return; }
-  if (!enc.started) { enc.started = true; if (enc.auto) el.encTxt.textContent = pick(BUGS[enc.b.t].f); }
+  if (!enc.started) { enc.started = true; if (enc.auto && !enc.hint) el.encTxt.textContent = pick(BUGS[enc.b.t].f); }
   const left = Math.max(0, enc.limit - (now - enc.t0) / 1000), fr = left / enc.limit;
   el.encTime.style.width = (fr * 100).toFixed(1) + '%';
   el.encTime.classList.toggle('low', fr < 0.3);
@@ -2857,8 +2905,12 @@ function buildUps() {
       it.b.classList.toggle('ok', ok);
       it.b.classList.toggle('maxed', maxed);
       it.b.setAttribute('aria-disabled', String(!ok));
+      it.b.hidden = capped;
     });
   }
+  const capT = addDiv('teaser');
+  capT.textContent = 'HAY MUEBLES QUE NO CABEN AQUI. MUDATE A UN LUGAR MAS GRANDE PARA VERLOS.';
+  shopRefs.push(() => { capT.hidden = !UPS.some((u) => u.cap && up(u.id) < u.max && up(u.id) >= ucap(u)); });
 }
 function buildZones() {
   ZONES.forEach((Z, i) => {
@@ -3230,16 +3282,25 @@ function floorDraw(W, Hm) {
     for (let y = 81, r = 0; y < 108; y += 6, r++) for (let x = (r % 2 ? 0 : 6); x < W; x += 12) R(x, y, 6, 6, c);
   }
 }
+// Telarañas para las esquinas del cuartito.
+function webCorner(x0, y0, dir) {
+  const c = 'rgba(210,210,220,0.4)';
+  for (let i = 0; i < 12; i++) { R(x0 + dir * i, y0 + i, 1, 1, c); R(x0 + dir * i, y0, 1, 1, c); R(x0, y0 + i, 1, 1, c); }
+  for (const r of [5, 9, 12]) for (let a = 0; a <= 8; a++) { const t = a / 8 * Math.PI / 2; R(x0 + dir * Math.round(Math.cos(t) * r), y0 + Math.round(Math.sin(t) * r), 1, 1, c); }
+}
 const DECOR = [
-  // 0 Cuartito: manchas, una grieta y las cajas de la mudanza
-  (W, bx) => {
-    R(bx + 64, 18, 7, 4, 'rgba(0,0,0,0.18)'); R(bx + 66, 22, 3, 2, 'rgba(0,0,0,0.18)');
-    for (let i = 0; i < 10; i++) R(bx + 100 + i, 4 + i + (i % 3 === 0 ? 1 : 0), 1, 1, '#2a2530');
-    const x = W - 32;
-    if (x > bx + 96) {
+  // 0 Cuartito: manchas, telarañas, una araña colgando y las cajas de la mudanza
+  (W, bx, now) => {
+    R(W - 44, 30, 7, 4, 'rgba(0,0,0,0.18)'); R(W - 42, 34, 3, 2, 'rgba(0,0,0,0.18)'); R(38, 46, 5, 3, 'rgba(0,0,0,0.15)');
+    webCorner(1, 8, 1); webCorner(W - 2, 8, -1);
+    const x = W - 22;
+    if (x > bx + 56) {
       R(x, 66, 16, 14, '#b58a5a'); R(x + 7, 66, 2, 14, '#d9b98a'); R(x + 3, 70, 6, 1, '#6b4a2b');
-      R(x + 4, 55, 13, 11, '#c49a68'); R(x + 10, 55, 2, 11, '#d9b98a');
+      R(x + 2, 55, 13, 11, '#c49a68'); R(x + 8, 55, 2, 11, '#d9b98a');
     }
+    const sx = W - 14, sy = 16 + (reduce ? 0 : Math.round(Math.sin(now / 700) * 3));
+    R(sx, 8, 1, sy - 8, 'rgba(210,210,220,0.45)'); R(sx - 1, sy, 3, 2, '#111111');
+    R(sx - 2, sy, 1, 1, '#111111'); R(sx + 2, sy, 1, 1, '#111111'); R(sx - 2, sy + 2, 1, 1, '#111111'); R(sx + 2, sy + 2, 1, 1, '#111111');
   },
   // 1 Cuarto más grande: repisa con libros y un póster
   (W, bx) => {
@@ -3322,15 +3383,15 @@ function drawLight(bx, now, glow) {
     if (l === 0) { R(x, 0, 1, 12, '#1a1a1a'); R(x - 1, 12, 3, 3, '#fff3b0'); }
     else if (l === 1) { R(x, 0, 1, 10, '#1a1a1a'); R(x - 4, 10, 9, 3, '#d1495b'); R(x - 5, 13, 11, 1, '#a83a48'); R(x - 1, 14, 3, 1, '#fff3b0'); }
     else if (l === 2) { R(x - 8, 0, 17, 3, '#f3e3c0'); R(x - 6, 3, 13, 1, '#fff6e0'); }
-    else for (let i = 0; i < SW; i += 2) R(i, 0, 2, 1, 'hsl(' + Math.floor((i * 4 + t / 10) % 360) + ',90%,60%)');
+    else for (let i = 0; i < RWc; i += 2) R(i, 0, 2, 1, 'hsl(' + Math.floor((i * 4 + t / 10) % 360) + ',90%,60%)');
     return;
   }
-  if (l === 0) for (let i = 0; i < 4; i++) R(x - 3 - i * 4, 15 + i * 6, 7 + i * 8, 6, 'rgba(255,240,180,0.02)');
-  else if (l === 1) for (let i = 0; i < 4; i++) R(x - 5 - i * 4, 14 + i * 6, 11 + i * 8, 6, 'rgba(255,200,170,0.022)');
-  else if (l === 2) R(0, 0, SW, 80, 'rgba(255,200,120,0.06)');
-  else R(0, 0, SW, 80, 'hsla(' + Math.floor((t / 10) % 360) + ',80%,60%,0.05)');
+  if (l === 0) { R(x - 6, 9, 13, 11, 'rgba(255,240,180,0.05)'); R(x - 3, 11, 7, 7, 'rgba(255,240,180,0.1)'); }
+  else if (l === 1) { R(x - 8, 13, 17, 8, 'rgba(255,200,170,0.05)'); R(x - 5, 14, 11, 4, 'rgba(255,220,180,0.09)'); }
+  else if (l === 2) R(0, 0, RWc, 80, 'rgba(255,200,120,0.06)');
+  else R(0, 0, RWc, 80, 'hsla(' + Math.floor((t / 10) % 360) + ',80%,60%,0.05)');
 }
-// Internet: datos del celular, un cable robado al vecino, router o fibra.
+// Internet: datos del celular, módem 3G, un cable robado al vecino, router o fibra.
 function drawInternet(bx, T, now, Hm) {
   const l = up('internet'), blink = reduce || Math.floor(now / 400) % 2;
   if (l === 0) {
@@ -3338,6 +3399,11 @@ function drawInternet(bx, T, now, Hm) {
     R(x, T - 4, 3, 4, '#222228'); R(x + 1, T - 3, 1, 2, '#7fd4ff');
     if (blink) { R(x - 1, T - 7, 5, 1, '#7fd4ff'); R(x, T - 9, 3, 1, '#7fd4ff'); }
   } else if (l === 1) {
+    // Un módem 3G en la ventana, con su antenita y sus rayitas de señal.
+    const [wx, wy, ww, wh] = Hm.win, x = Hm.door ? wx + ww - 16 : wx + ww - 8, y = Hm.door ? 76 : wy + wh + 2;
+    R(x, y - 4, 6, 4, '#2a2a33'); R(x + 1, y - 3, 1, 1, blink ? '#5cff9d' : '#1c2a22'); R(x + 4, y - 8, 1, 4, '#2a2a33');
+    for (let i = 0; i < 3; i++) R(x + 6 + i * 2, y - 6 - i * 2, 1, 2 + i * 2, i < 2 || blink ? '#7fd4ff' : '#2a3548');
+  } else if (l === 2) {
     // Un cable robado al vecino: entra por la ventana, baja por la pared y cruza el piso hasta tu escritorio.
     const [wx, wy, ww, wh] = Hm.win, x1 = wx + ww + 2, y1 = Hm.door ? wy + 20 : wy + wh - 4, xd = bx + handX() + 4;
     R(x1, y1, 1, 79 - y1, '#1a1a1a'); R(x1, 79, xd - x1, 1, '#1a1a1a'); R(xd, T, 1, 79 - T, '#1a1a1a');
@@ -3345,7 +3411,7 @@ function drawInternet(bx, T, now, Hm) {
     const x = bx + 60, y = 14;
     R(x, y, 9, 4, '#2a2a33'); R(x + 1, y - 4, 1, 4, '#2a2a33'); R(x + 7, y - 4, 1, 4, '#2a2a33');
     R(x + 2, y + 1, 1, 1, blink ? '#5cff9d' : '#1c2a22'); R(x + 4, y + 1, 1, 1, '#5cff9d'); R(x + 6, y + 1, 1, 1, blink ? '#1c2a22' : '#ffb347');
-    if (l === 3) R(x + 4, y + 4, 1, T - y - 4, '#ff9a4d');
+    if (l === 4) R(x + 4, y + 4, 1, T - y - 4, '#ff9a4d');
   }
 }
 // Clima: ventilador de techo, aire acondicionado o tubos de enfriamiento líquido.
@@ -3533,28 +3599,74 @@ function bigDuck(x, y, col) {
     R(x + c * 2, y + r * 2, 2, 2, ch === 'k' || ch === 'w' ? '#ff2030' : col);
   }
 }
+// Cada casa se ve del tamaño que es: el cuartito es un cuadrado chiquito sobre una azotea y la última llena toda la escena.
+const ROOM_W = [132, 172, 216, 268, 336, 430, 9999];
+const ROOF_Y = [7, 3, 3, 3, 3, 4, 0];
+let RWc = 192;
+function drawExterior(z, W, rx, RW, hr) {
+  const night = isNight(hr);
+  if (z === 0 || z === 5) {
+    drawSky(0, 0, W, 80, hr);
+    if (night) for (let i = 0; i < 14; i++) R(Math.floor(hsh(i * 5 + 2) * W), Math.floor(hsh(i * 9 + 1) * 40), 1, 1, '#ffffff');
+    for (let i = 0, x = 0; x < W; i++) {
+      const bw = 8 + Math.floor(hsh(i * 7 + 3) * 14), bh = (z === 0 ? 22 : 10) + Math.floor(hsh(i * 11 + 5) * (z === 0 ? 40 : 16));
+      R(x, 80 - bh, bw - 1, bh, night ? '#121829' : '#7f8fae');
+      for (let wy = 80 - bh + 3; wy < 78; wy += 5) for (let wx = x + 2; wx < x + bw - 3; wx += 3) if (hsh(wx * 13 + wy * 7) < (night ? 0.3 : 0.15)) R(wx, wy, 1, 2, night ? '#ffd76a' : '#a9c4e8');
+      x += bw;
+    }
+    if (z === 0) {
+      // La azotea: tinaco, antena y tendedero.
+      R(0, 74, W, 6, night ? '#33333a' : '#7a7a82'); R(0, 80, W, 28, night ? '#2a2a30' : '#6a6a72'); R(0, 80, W, 2, night ? '#3a3a42' : '#86868e');
+      const tx = rx - 34;
+      if (tx > 2) { R(tx, 50, 22, 24, '#1f1f22'); R(tx - 1, 48, 24, 3, '#2c2c30'); R(tx + 3, 54, 1, 16, '#2c2c30'); R(tx + 3, 74, 2, 6, '#1a1a1a'); R(tx + 17, 74, 2, 6, '#1a1a1a'); }
+      const ax = rx + RW + 10;
+      if (ax < W - 4) { R(ax, 28, 1, 52, '#4a4a52'); R(ax - 6, 32, 13, 1, '#4a4a52'); R(ax - 4, 38, 9, 1, '#4a4a52'); R(ax - 2, 44, 5, 1, '#4a4a52'); }
+      const lx = rx + RW + 22;
+      if (lx + 40 < W) { R(lx, 54, 1, 26, '#5a5a62'); R(lx + 40, 54, 1, 26, '#5a5a62'); R(lx, 55, 41, 1, '#9a9aa2'); R(lx + 5, 56, 6, 8, '#d1495b'); R(lx + 15, 56, 5, 6, '#5aa7ff'); R(lx + 25, 56, 7, 9, '#ffd447'); }
+    } else {
+      R(0, 80, W, 28, night ? '#27522c' : '#4c9a3c');
+      for (let x = 0; x < W; x += 2) R(x, 78 + Math.floor(hsh(x * 3) * 2), 1, 2, night ? '#356b3a' : '#6cc04f');
+    }
+  } else {
+    // Un edificio en corte: tus vecinos, con su luz prendida.
+    R(0, 0, W, SH, '#0f0f15'); R(0, 80, W, 28, '#16161e'); R(0, 80, W, 1, '#22222c');
+    for (let i = 0; i < 8; i++) {
+      const right = i % 2 === 1, room = right ? W - rx - RW - 30 : rx - 22;
+      if (room < 4) continue;
+      const x = right ? rx + RW + 10 + Math.floor(hsh(i * 7) * room) : 6 + Math.floor(hsh(i * 7) * room), y = 14 + Math.floor(hsh(i * 13) * 30);
+      R(x, y, 12, 10, night ? '#3a3020' : '#1e2638'); R(x + 1, y + 1, 10, 8, night ? '#d8b060' : '#2c3a54'); R(x + 6, y + 1, 1, 8, '#0f0f15');
+    }
+  }
+}
 function drawScene(now) {
-  const W = SW, cx = W >> 1, z = S.zone, Hm = HOME[z];
+  const W = SW, z = S.zone, Hm = HOME[z];
   const hr = (clockMin() / 60) % 24, night = isNight(hr);
-  const bx = Math.max(44, cx - 52), T = deskTop();
+  const RW = Math.min(W, ROOM_W[z]), rx = Math.floor((W - RW) / 2), roof = RW < W ? ROOF_Y[z] : 0;
+  RWc = RW;
+  const bx = Math.max(44, (RW >> 1) - 52), T = deskTop();
   let jx = 0, jy = 0;
   const shaky = (S.coffeesToday >= 3 && now - lastKeyAt < 200) || (S.desvelo && S.pes > 55);
   if (shaky && !reduce) { jx = Math.round(Math.random() * 2 - 1); jy = Math.round(Math.random() * 2 - 1); }
   sg.setTransform(1, 0, 0, 1, jx, jy);
-  R(-2, -2, W + 4, SH + 4, Hm.wall);
+  if (RW < W) drawExterior(z, W, rx, RW, hr);
+  // Todo lo de adentro se dibuja recortado al cuarto.
+  sg.save();
+  sg.beginPath(); sg.rect(rx, roof, RW, SH - roof); sg.clip();
+  sg.setTransform(1, 0, 0, 1, jx + rx, jy);
+  R(-2, -2, RW + 4, SH + 4, Hm.wall);
   const [wx, wy, ww, wh] = Hm.win;
   drawView(ZONES[z].view, wx, wy, ww, wh, hr);
   drawFrame(wx, wy, ww, wh, Hm.frame, Hm.door);
-  DECOR[z](W, bx, now, hr);
-  floorDraw(W, Hm);
+  DECOR[z](RW, bx, now, hr);
+  floorDraw(RW, Hm);
   if (up('plantita')) {
     const px = Hm.door ? wx + ww - 9 : wx + 3, py = Hm.door ? 80 : wy + wh + 2;
     R(px, py - 4, 5, 4, '#c96f4a'); R(px + 2, py - 9, 1, 5, '#2f7a46'); R(px, py - 8, 2, 2, '#4fb36a'); R(px + 3, py - 7, 2, 2, '#4fb36a'); R(px + 1, py - 11, 3, 2, '#5fc47a');
   }
-  drawBed(z, W, bx);
-  drawClima(W, bx, now, false);
+  drawBed(z, RW, bx);
+  drawClima(RW, bx, now, false);
   drawLight(bx, now, false);
-  if (night) R(-2, -2, W + 4, SH + 4, 'rgba(6,8,32,0.32)');
+  if (night) R(-2, -2, RW + 4, SH + 4, 'rgba(6,8,32,0.32)');
   drawLight(bx, now, true);
   if (S.desvelo && S.pes > 40 && !reduce && Math.floor(now / 1400) % 3 === 0) bigDuck(Math.max(0, bx - 40), 14, '#1a0508');
   drawInternet(bx, T, now, Hm);
@@ -3563,10 +3675,17 @@ function drawScene(now) {
   drawMugs(bx, T, now);
   drawDev(bx, T, now);
   drawMiniDuck(duck[0], duck[1]);
-  drawUnits(bx + 98, W, now);
-  drawClima(W, bx, now, true);
-  drawCrawlers(W, now);
+  drawUnits(bx + [60, 78, 92, 92, 92][up('escritorio')] + 6, RW, now);
+  drawClima(RW, bx, now, true);
+  drawCrawlers(RW, now);
   if (night) R(bx + 26, T - 32, 40, 32, 'rgba(140,190,255,0.08)');
+  sg.restore();
+  sg.setTransform(1, 0, 0, 1, jx, jy);
+  if (RW < W) {
+    // Las paredes y el techo del cuarto, vistos desde afuera.
+    const wc = z === 0 ? '#5a5560' : '#2a2a34';
+    R(rx - 3, roof, 3, SH - roof, wc); R(rx + RW, roof, 3, SH - roof, wc); R(rx - 3, Math.max(0, roof - 3), RW + 6, 3, wc);
+  }
   if (S.desvelo) {
     const p = S.pes / 100;
     R(-2, -2, W + 4, SH + 4, 'rgba(110,0,20,' + (0.08 + p * 0.3).toFixed(2) + ')');
@@ -3782,11 +3901,15 @@ function fitViewport() {
   const vv = window.visualViewport;
   if (!vv) return;
   const r = document.documentElement;
-  r.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-  r.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
-  r.classList.toggle('kb-open', vv.height < window.innerHeight * 0.8);
-  if (enc) el.battle.scrollTop = 0;
+  // Solo cuando de verdad hay un teclado abierto; si el celular reporta un alto raro, no se toca nada.
+  const open = vv.height > 150 && vv.height < window.innerHeight * 0.8;
+  r.classList.toggle('kb-open', open);
+  if (open) { r.style.setProperty('--vvh', Math.round(vv.height) + 'px'); r.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); }
+  else { r.style.removeProperty('--vvh'); r.style.removeProperty('--vvt'); }
+  if (enc) encClamp();
 }
+// En celular, tocar fuera del popup no debe cerrar el teclado.
+el.encOv.addEventListener('pointerdown', (e) => { if (touch && enc && !e.target.closest('button')) setTimeout(focusKbd, 0); });
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', fitViewport);
   window.visualViewport.addEventListener('scroll', fitViewport);

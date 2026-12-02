@@ -9,12 +9,12 @@ Es un solo archivo, `index.html`, sin dependencias. Ábrelo en el navegador y li
 - **Teclea**: cualquier tecla escribe código en tu monitor y te da **líneas**, la moneda del juego. En celular usa el botón **TECLEAR**.
 - **Energía y sueño**: cada tecla cansa. Con poca energía todo se pone borroso. En cero, el juego pregunta **¿Ir a dormir? SÍ / NO**.
 - **Dormir**: recupera la energía y tus agentes trabajan de noche. Al despertar tiras un **dado** que decide cómo será el día.
-- **Debug**: cuando aparece un bug mientras tecleas, salta solo. Escribe sus palabras en orden antes de que se acabe el tiempo; si te equivocas, la secuencia vuelve a empezar.
+- **Debug**: cuando aparece un bug mientras tecleas, salta al toque como un popup encima del juego. Escribe sus palabras en orden antes de que se acabe el tiempo; si te equivocas, la secuencia vuelve a empezar. **Con 1/3 de energía o menos, el popup se mueve por la pantalla**, y mientras más cansado estés, más rápido va.
 - **Café**: al principio no existe. Se desbloquea con la **Cafetera** del StonkCenter.
 
 ## Las 7 casas
 
-Cada mudanza da más espacio y un multiplicador. Por la ventana, el pasto se ve cada vez más cerca.
+Cada mudanza da más espacio y un multiplicador, y la escena lo muestra: el cuartito es un cuadrado chiquito sobre una azotea (con tinaco, tendedero, cajas y telarañas) y cada casa se ve más ancha, hasta llenar toda la escena. Por la ventana, el pasto se ve cada vez más cerca.
 
 | Casa | Por la ventana | Costo | Bugs aplastados | Multiplicador |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Desde el depa, tus IAs tienen su propio escritorito. En la última casa tu cama 
 
 ## Muebles (las mejoras se ven en tu cuarto)
 
-Algunos muebles **no caben** hasta que te mudas a un lugar más grande; la tienda te dice a dónde.
+Algunos muebles **no caben** hasta que te mudas a un lugar más grande; mientras no quepan, no aparecen en la tienda.
 
 | Mueble | Niveles | Efecto |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Algunos muebles **no caben** hasta que te mudas a un lugar más grande; la tiend
 | Pantallas | Solo la laptop → monitor viejo → dos → tres | x2 líneas por tecla por nivel |
 | Cama | Colchón en el piso → con base → cama → viscoelástica | Duermes 20% más rápido por nivel |
 | Iluminación | Foco pelón → lámpara colgante → luz cálida → tira LED | -15% de bugs por nivel |
-| Internet | Datos del celular → WiFi del vecino → internet propio → fibra | +35% a tus agentes por nivel |
+| Internet | Datos del celular → Internet 3G → WiFi del vecino → internet propio → fibra | +30% a tus agentes por nivel |
 | Clima | Ventilador → aire acondicionado → enfriamiento líquido | x1.2 / x1.45 / x2 a todo |
 | Teclado | De la laptop → membrana → mecánico → switches azules → artesanal | +1 línea y carácter por tecla |
 | Plantita | En la ventana | x1.15 a todo |
@@ -81,7 +81,7 @@ Las monedas minadas dan un bonus de producción para siempre. El árbol tiene 5 
 node juego/tools/simular.js 4 2   # 4 horas por partida, 2 simulaciones
 ```
 
-Con los números actuales, el jugador simulado (que juega perfecto) llega al depa de una recámara en ~33 min, gana su primera CuackCoin a los ~25 min y completa el plan de tocar pasto en unas 6 h con 4 reinicios. Una persona real tardará más.
+Con los números actuales, el jugador simulado (que juega perfecto) llega al depa de una recámara en ~30 min, gana su primera CuackCoin a los ~23 min y completa el plan de tocar pasto en unas 6 h con 4 reinicios. Una persona real tardará más.
 
 ## Secreto (spoiler, no se lo cuentes a quien juegue)
 
