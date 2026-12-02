@@ -247,6 +247,9 @@ button{font:inherit;color:inherit}
 /* ---------- Overlays ---------- */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;
   padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+/* Con el teclado del celular abierto, los overlays ocupan solo el espacio visible que queda arriba de él. */
+.ov{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+.kb-open .ov{align-items:flex-start;padding-top:8px;padding-bottom:8px}
 .ov.black{background:#000}
 .box{border:4px solid var(--fg);background:#000;width:min(600px,100%);padding:22px;display:grid;gap:16px;max-height:100%;overflow:auto}
 .title .box{text-align:center;justify-items:center;gap:14px;padding:30px 22px}
@@ -282,7 +285,19 @@ button{font:inherit;color:inherit}
 .tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--cool)}
 .tbar i.low{background:var(--bad)}
 .ts{font-family:var(--f-code);font-size:20px;color:var(--fg);text-align:right;letter-spacing:0;white-space:nowrap}
-@media (max-width:600px){.enc-word{font-size:32px}#bugCv{width:85px;height:64px}.battle{gap:10px}}
+/* En celular, lo que tienes que escribir va arriba: nombre, tiempo y palabras; el texto y los botones abajo. */
+@media (max-width:600px), (hover:none){
+  .battle{gap:8px;padding:14px 16px}
+  .battle .enc-top{order:0}
+  .battle #bugCv{order:1;width:64px;height:48px}
+  .battle .enc-name{order:2;font-size:10px}
+  .battle .enc-timer{order:3}
+  .battle .enc-word{order:4;font-size:30px}
+  .battle .enc-txt{order:5;font-size:16px;min-height:0}
+  .battle .enc-btns{order:6}
+  .battle .enc-hint{order:7;font-size:14px}
+}
+.kb-open .battle #bugCv,.kb-open .battle .enc-hint{display:none}
 .lt{min-width:.62em;padding:0 2px 4px;border-bottom:3px solid var(--faint);color:var(--fg)}
 .lt.ok{color:var(--hi);border-color:var(--hi)}
 .lt.nx{border-color:var(--fg);animation:uline 1s steps(1) infinite}
@@ -3757,7 +3772,26 @@ el.kbd.addEventListener('input', () => {
 el.tapBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); keystroke(); });
 el.tapBtn.addEventListener('click', (e) => { if (e.detail === 0) keystroke(); });
 const focusKbd = () => { try { el.kbd.focus({ preventScroll: true }); } catch (e) { /* nada */ } };
-el.kbBtn.addEventListener('click', focusKbd);
+// Al abrir el teclado para programar, sube el monitor para que no quede debajo del teclado.
+el.kbBtn.addEventListener('click', () => {
+  focusKbd();
+  setTimeout(() => { try { document.querySelector('.monitor').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { /* nada */ } }, 350);
+});
+// Teclado del celular: los overlays se ajustan al alto visible (visualViewport) para que nada quede tapado.
+function fitViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const r = document.documentElement;
+  r.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+  r.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
+  r.classList.toggle('kb-open', vv.height < window.innerHeight * 0.8);
+  if (enc) el.battle.scrollTop = 0;
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitViewport);
+  window.visualViewport.addEventListener('scroll', fitViewport);
+  fitViewport();
+}
 el.encKb.addEventListener('click', focusKbd);
 el.cofBtn.addEventListener('click', coffee);
 el.slpBtn.addEventListener('click', goSleep);
