@@ -21,7 +21,7 @@ Cualquier tecla o toque avanza, **SALTAR INTRO** (o Esc) la salta, y en la panta
 
 La voz y la música se hicieron con ElevenLabs y están en `audio/`:
 
-- `narr-0.mp3` ... `narr-7.mp3`: una frase por cuadro, y `narr-8.mp3` dice el título cuando aparece. La voz es "Robledo", un narrador mexicano tranquilo y cálido.
+- `narr-0.mp3` ... `narr-7.mp3`: una frase por cuadro, y `narr-8.mp3` dice el título cuando aparece. La voz es "Carlos", un narrador latino de acento neutro, leído sin efectos de actuación (las etiquetas como suspiros hacían que sonara... raro).
 - `intro-music.mp3`: una balada chiptune melancólica con piano (instrumental, 80 s, en loop en la pantalla de título).
 
 Si los audios no cargan, o el juego está sin sonido, la intro sigue igual con su musiquita sintetizada de respaldo. Para cambiar una frase, reemplaza su `narr-N.mp3` con el mismo nombre.

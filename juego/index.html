@@ -4705,7 +4705,7 @@ function introLoop(now) {
   const last = s.i === INTRO.length - 1;
   if (s.voice === 'wait' && now - s.t0 >= I_FADE) { s.vEl = narrPlay(s.i); s.voice = s.vEl ? 'play' : 'none'; }
   if (s.voice === 'play' && !s.vEnd && (s.vEl.ended || s.vEl.paused || s.vEl.bad)) s.vEnd = now;
-  const ready = s.voice === 'play' ? s.vEnd && now - s.vEnd > (last ? 400 : 1300) && tt > total + 500
+  const ready = s.voice === 'play' ? s.vEnd && now - s.vEnd > (last ? 400 : 1300) && tt > total + 500 && (last || now - s.t0 > 4200)
     : s.voice === 'none' && tt > total + (last ? 1300 : I_HOLD);
   if (!s.out && ready) s.out = now;
   let a = Math.min(1, (now - s.t0) / I_FADE);
