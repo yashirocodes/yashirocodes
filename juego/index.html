@@ -235,34 +235,6 @@ button{font:inherit;color:inherit}
 .prow.done .pbar i{background:var(--grass)}
 .pgain{font-family:var(--f-code);font-size:19px;color:var(--coin);line-height:1.2}
 
-/* ---------- Árbol de desbloqueos ---------- */
-.box.wide{width:min(1000px,100%)}
-.tree-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.coins-big{font-family:var(--f-code);font-size:30px;color:var(--coin);line-height:1}
-.tree-scroll{overflow-x:auto;padding-bottom:6px}
-.tree{min-width:780px;display:grid;gap:0;justify-items:center}
-.troot{border:3px solid var(--coin);color:var(--coin);font-family:var(--f-display);font-size:9px;padding:9px 12px;letter-spacing:.06em}
-.tstem{width:3px;height:16px;background:var(--coin)}
-.tcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;border-top:3px solid var(--coin);padding-top:0}
-.tcol{display:grid;justify-items:stretch;align-content:start}
-.tbranch{justify-self:center;font-family:var(--f-display);font-size:8px;color:var(--dim);padding:14px 0 10px;letter-spacing:.08em;position:relative}
-.tbranch::before{content:"";position:absolute;left:50%;top:0;width:3px;height:12px;background:var(--coin);transform:translateX(-50%)}
-.tlink{justify-self:center;width:3px;height:16px;background:var(--faint)}
-.tlink.on{background:var(--coin)}
-.tnode{display:grid;gap:4px;text-align:left;background:#000;border:2px solid var(--faint);padding:9px 10px;cursor:pointer;color:var(--dim);min-width:0}
-.tnode .tn-n{font-family:var(--f-display);font-size:8px;line-height:1.6;color:inherit}
-.tnode .tn-l{font-family:var(--f-code);font-size:18px;line-height:1}
-.tnode .tn-d{font-size:15px;line-height:1.3}
-.tnode .tn-c{font-family:var(--f-code);font-size:18px;line-height:1}
-.tnode.avail{border-color:var(--fg);color:var(--fg)}
-.tnode.avail .tn-c{color:var(--coin)}
-.tnode.afford{border-color:var(--coin)}
-.tnode.afford:hover{background:#1a1406}
-.tnode.owned .tn-l{color:var(--coin)}
-.tnode.maxed{border-color:var(--coin);border-style:solid;color:var(--fg);cursor:default}
-.tnode.locked{border-style:dashed;cursor:not-allowed}
-.tnode.locked .tn-c{color:var(--bad)}
-
 /* ---------- Sueño: viñeta y párpados ---------- */
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.88) 100%);transition:opacity .8s}
 .vignette.red{background:radial-gradient(ellipse at center,transparent 30%,rgba(80,0,12,.92) 100%)}
@@ -364,6 +336,67 @@ button{font:inherit;color:inherit}
 .mg-keys{margin:0;font-family:var(--f-display);font-size:7px;color:var(--dim);letter-spacing:.06em}
 @media (hover:none){.mg-keys{display:none}}
 
+/* ---------- Reiniciar sistema ---------- */
+.reboot{width:min(640px,100%);display:grid;gap:14px}
+.rb-log{margin:0;height:min(44vh,300px);overflow:hidden;font-family:var(--f-code);font-size:19px;line-height:1.25;color:#9fe0b0;white-space:pre-wrap;border:2px solid #1c3324;padding:10px 12px;background:#020604}
+.reboot .efill{background:#5cd67a}
+.rb-market{display:grid;gap:10px;justify-items:center;border:3px solid var(--coin);padding:14px}
+#rbChart{width:100%;height:120px;image-rendering:pixelated;display:block}
+.rb-price{font-family:var(--f-code);font-size:30px;color:var(--coin);line-height:1}
+
+/* ---------- StonkCenter ---------- */
+.stonk{position:fixed;inset:0;z-index:60;overflow-y:auto;background-color:#060a14;background-image:linear-gradient(rgba(127,212,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(127,212,255,.045) 1px,transparent 1px);background-size:24px 24px}
+.st-wrap{max-width:1280px;margin:0 auto;display:grid;gap:14px;padding-block:max(14px, env(safe-area-inset-top, 0px));padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.st-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:4px solid var(--coin);padding-bottom:12px}
+.st-brand{flex:1 1 280px;min-width:0}
+.st-logo{font-family:var(--f-display);font-size:clamp(18px,3.2vw,30px);color:#5cd67a;letter-spacing:.04em;line-height:1.3}
+.st-logo span{color:var(--coin)}
+.st-tag{margin:6px 0 0;font-size:16px;color:#9aa6c4;max-width:60ch}
+.st-stat{display:grid;gap:4px}
+.st-stat .k{font-family:var(--f-display);font-size:8px;color:#9aa6c4;letter-spacing:.08em}
+.st-stat .v{font-family:var(--f-code);font-size:28px;line-height:1;color:var(--fg)}
+.st-stat .v.gold{color:var(--coin)}
+.st-stat .v.green{color:#5cd67a}
+.st-ticker{overflow:hidden;border-block:2px solid #1c2440;white-space:nowrap;background:#0a1020}
+.st-tape{display:inline-block;font-family:var(--f-code);font-size:20px;padding:5px 0;animation:tape 45s linear infinite}
+.st-tape .up{color:#5cd67a}
+.st-tape .dn{color:var(--bad)}
+.st-main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){.st-main{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}}
+.st-side{display:grid;gap:14px;align-content:start}
+@media (max-width:959px){.st-side{order:2}}
+.st-card{border:3px solid #2a3558;background:#0a1020;padding:12px;display:grid;gap:10px;min-width:0;align-content:start}
+.st-card h3{margin:0;font-family:var(--f-display);font-size:9px;color:#9aa6c4;letter-spacing:.08em;line-height:1.6;font-weight:400}
+#stChart{width:100%;height:110px;display:block;image-rendering:pixelated}
+.sd-n{font-family:var(--f-display);font-size:12px;line-height:1.6}
+.sd-l{font-family:var(--f-code);font-size:20px;color:var(--coin)}
+.sd-d,.sd-req,.sd-tip{margin:0;font-size:17px;line-height:1.35;color:#c9c5bb}
+.sd-req{color:var(--bad)}
+.sd-req.ok{color:#5cd67a}
+.sd-tip{font-size:15px;color:#7a86a4}
+.st-tree-scroll{overflow-x:auto;padding-bottom:6px}
+.st-tree{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;min-width:800px}
+.st-col{display:grid;align-content:start}
+.st-br{font-family:var(--f-display);font-size:9px;letter-spacing:.08em;padding:9px 6px;border:3px solid var(--brc);color:var(--brc);text-align:center;margin-bottom:10px}
+.st-link{justify-self:center;width:3px;height:12px;background:#2a3558}
+.st-link.on{background:var(--brc)}
+.snode{display:grid;gap:4px;text-align:left;background:#060a14;border:2px solid #2a3558;padding:9px 10px;cursor:pointer;color:#7a86a4;min-width:0}
+.snode .sn-n{font-family:var(--f-display);font-size:8px;line-height:1.6}
+.snode .sn-l,.snode .sn-c{font-family:var(--f-code);font-size:18px;line-height:1}
+.snode.avail{border-color:#5a6a94;color:var(--fg)}
+.snode.afford{border-color:var(--brc);color:var(--fg)}
+.snode.afford .sn-c{color:var(--coin)}
+.snode.owned .sn-l{color:var(--brc)}
+.snode.maxed{border-color:var(--brc);color:var(--fg);background:#0e1426}
+.snode.locked{border-style:dashed}
+.snode.sel{outline:2px dashed var(--fg);outline-offset:2px}
+.st-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-top:4px solid var(--coin);padding-top:12px}
+.st-msg{margin:0;font-size:18px;line-height:1.4;max-width:70ch;flex:1 1 280px}
+.st-go{font-size:12px;padding:15px 18px;border-color:#5cd67a;color:#5cd67a}
+.dpad.off{display:none!important}
+.item .plan.cap{color:var(--bad)}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
 .shake{animation:shake .3s steps(3)}
 @keyframes blink{50%{opacity:0}}
 @keyframes uline{50%{border-color:transparent}}
@@ -456,7 +489,7 @@ button{font:inherit;color:inherit}
   <div class="box">
     <div class="t404">404</div>
     <h2 class="ttl">SUEÑO NO ENCONTRADO</h2>
-    <p class="tsub">Un incremental de teclas, bugs, IAs y pasto.</p>
+    <p class="tsub">Te fuiste a vivir solo. No tienes nada. Todavía.</p>
     <button class="btn" id="startBtn" type="button">EMPEZAR</button>
     <p class="tfoot">CLIC O CUALQUIER TECLA</p>
   </div>
@@ -477,7 +510,7 @@ button{font:inherit;color:inherit}
 <!-- Minijuego de la pesadilla -->
 <div class="ov black" id="mgOv" hidden>
   <div class="box mgbox">
-    <div class="mg-top"><span>PESADILLA</span><span id="mgInfo">Z 0/0 · VIDAS 2</span></div>
+    <div class="mg-top"><span id="mgTitle">PESADILLA</span><span id="mgInfo">Z 0/0 · VIDAS 2</span></div>
     <p class="mg-txt" id="mgTxt"></p>
     <canvas id="mgCv" width="152" height="104" aria-label="Laberinto de la pesadilla"></canvas>
     <div class="dpad" id="dpad">
@@ -486,7 +519,7 @@ button{font:inherit;color:inherit}
       <button type="button" data-d="down" aria-label="Abajo">v</button>
       <button type="button" data-d="right" aria-label="Derecha">&gt;</button>
     </div>
-    <p class="mg-keys">FLECHAS O WASD PARA MOVERTE</p>
+    <p class="mg-keys" id="mgKeys">FLECHAS O WASD PARA MOVERTE</p>
     <button class="btn" id="mgGo" type="button">EMPEZAR [ENTER]</button>
   </div>
 </div>
@@ -533,6 +566,42 @@ button{font:inherit;color:inherit}
   <div class="box" id="modalBox"></div>
 </div>
 
+<!-- Reiniciar sistema -->
+<div class="ov black" id="rbOv" hidden>
+  <div class="reboot">
+    <div class="m-eyebrow" style="color:#9fe0b0">REINICIAR SISTEMA</div>
+    <pre class="rb-log" id="rbLog"></pre>
+    <div class="ebar"><div class="efill" id="rbBar" style="width:0%"></div></div>
+    <div class="rb-market" id="rbMarket" hidden>
+      <div class="m-eyebrow" style="color:var(--coin)">MOMENTO DEL MERCADO · CQK/PATO</div>
+      <canvas id="rbChart" width="200" height="60" aria-label="Precio de la CuackCoin"></canvas>
+      <div class="rb-price" id="rbPrice">x1.00</div>
+      <button class="btn coinbtn" id="rbSell" type="button">VENDER AHORA [ENTER]</button>
+    </div>
+  </div>
+</div>
+
+<!-- StonkCenter: el PolyMercado de las CuackCoins -->
+<div class="stonk" id="stonk" hidden>
+  <div class="st-wrap">
+    <header class="st-head">
+      <div class="st-brand"><div class="st-logo">STONK<span>CENTER</span></div><p class="st-tag">El PolyMercado de las CuackCoins. Lo que compras aquí se queda para siempre, en todas tus vidas.</p></div>
+      <div class="st-stat"><span class="k">SALDO</span><span class="v gold" id="stBal">0</span></div>
+      <div class="st-stat"><span class="k">MINADAS EN TOTAL</span><span class="v" id="stMint">0</span></div>
+      <div class="st-stat"><span class="k">BONUS PERMANENTE</span><span class="v green" id="stBonus">+0%</span></div>
+    </header>
+    <div class="st-ticker" aria-hidden="true"><div class="st-tape" id="stTape"></div></div>
+    <div class="st-main">
+      <aside class="st-side">
+        <div class="st-card"><h3>CQK / PATO · <span id="stPrice"></span></h3><canvas id="stChart" width="160" height="70" aria-label="Precio de la CuackCoin"></canvas></div>
+        <div class="st-card" id="stDetail"></div>
+      </aside>
+      <section class="st-card"><h3>ARBOL DE INVERSIONES</h3><div class="st-tree-scroll"><div class="st-tree" id="stTree"></div></div></section>
+    </div>
+    <footer class="st-foot"><p class="st-msg" id="stMsg"></p><button class="btn st-go" id="stGo" type="button">EMPEZAR NUEVA VIDA</button></footer>
+  </div>
+</div>
+
 <script>
 (() => {
 'use strict';
@@ -548,14 +617,15 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
    DATOS Y FÓRMULAS DEL JUEGO (el simulador de balance usa este bloque tal cual)
    ===================================================================== */
 
+// Las casas: te fuiste a vivir solo y tu cuarto se va volviendo oficina. Por la ventana, el pasto se ve cada vez más cerca.
 const ZONES = [
-  { name: 'Tu cuarto', desc: 'Cama sin hacer, tres tazas sucias y una fecha de entrega.', mult: 1, cost: 0, bugs: 0 },
-  { name: 'Cafetería con WiFi', desc: 'El WiFi es lento y el café es caro, pero hay enchufes.', mult: 1.5, cost: 2000, bugs: 3 },
-  { name: 'Coworking hipster', desc: 'Kombucha de grifo y gente haciendo networking.', mult: 2, cost: 60000, bugs: 12 },
-  { name: 'Startup en un garage', desc: 'Tu socio dice que es "como Uber, pero para patos".', mult: 2.5, cost: 3e6, bugs: 35 },
-  { name: 'Rascacielos Tech', desc: 'Piso 42. Hay tobogán y nadie sonríe.', mult: 3, cost: 3e8, bugs: 80 },
-  { name: 'Tu propio Data Center', desc: 'Hace frío, hay mucho ruido y es perfecto.', mult: 4, cost: 5e10, bugs: 160 },
-  { name: 'La Nube', desc: 'Subiste tan alto que llegaste a la nube. Literal. Desde aquí se ve el pasto, muy lejos.', mult: 5, cost: 1e13, bugs: 300 },
+  { name: 'Cuartito de azotea', desc: 'Un colchón en el piso, una laptop sobre una caja y un foco pelón. Te fuiste a vivir solo.', mult: 1, cost: 0, bugs: 0, view: 'wall' },
+  { name: 'Cuarto más grande', desc: 'Ya cabe una cama de verdad. La ventana da a un estacionamiento, pero es tuya.', mult: 1.5, cost: 2000, bugs: 3, view: 'parking' },
+  { name: 'Estudio', desc: 'Cocina, cama y escritorio en el mismo espacio. Duermes a un metro del trabajo.', mult: 2, cost: 60000, bugs: 12, view: 'street' },
+  { name: 'Depa de una recámara', desc: 'La sala se volvió oficina. Tus IAs ya tienen escritorio.', mult: 2.5, cost: 5e6, bugs: 35, view: 'parkfar' },
+  { name: 'Depa de dos recámaras', desc: 'Una recámara entera es oficina. Tú duermes en la otra, a veces.', mult: 3, cost: 6e8, bugs: 80, view: 'parknear' },
+  { name: 'Casa', desc: 'El garage es un data center y hay escritorios hasta en la cocina.', mult: 4, cost: 1e11, bugs: 160, view: 'gardens' },
+  { name: 'Casa con jardín', desc: 'Tus IAs ocupan toda la casa y tu cama terminó en el pasillo. El jardín es lo único que no es oficina.', mult: 5, cost: 1e13, bugs: 300, view: 'garden' },
 ];
 
 // Agentes: cada uno es un guiño a una IA y tiene un trabajo específico. rate = líneas/s, bug = bugs/min por unidad.
@@ -585,49 +655,74 @@ const PLAN = [
 ];
 const PLAN_OF = Object.fromEntries(PLAN.map((p) => [p.gen, p]));
 
+// Muebles (se ven en tu cuarto y algunos no caben hasta que te mudas) y accesorios o software (no ocupan espacio).
 const UPS = [
-  { id: 'teclado', name: 'Teclado mecánico', zone: 0, max: 10, cost: (l) => 30 * Math.pow(3.4, l), desc: '+1 línea y +1 carácter por tecla. Clac clac.' },
-  { id: 'silla', name: 'Silla ergonómica', zone: 0, max: 10, cost: (l) => 60 * Math.pow(3, l), desc: '+50 de energía máxima. Tu espalda te lo agradece.' },
-  { id: 'lentes', name: 'Lentes anti luz azul', zone: 0, max: 5, cost: (l) => 250 * Math.pow(4.5, l), desc: 'Cada tecla te cansa 10% menos.' },
-  { id: 'audifonos', name: 'Audífonos con cancelación', zone: 1, max: 1, cost: () => 2000, desc: '-35% de bugs al teclear. Ya no escuchas tus errores.' },
-  { id: 'colchon', name: 'Colchón viscoelástico', zone: 1, max: 3, cost: (l) => 2500 * Math.pow(7, l), desc: 'Duermes 20% más rápido.' },
-  { id: 'plantita', name: 'Plantita de escritorio', zone: 1, max: 1, cost: () => 4000, desc: 'x1.15 a toda la producción. No la riegas, pero vive.' },
-  { id: 'ram', name: 'Descargar más RAM', zone: 2, max: 6, cost: (l) => 15000 * Math.pow(8, l), desc: (l) => 'Tienes ' + (8 * Math.pow(2, l)) + ' GB. x1.3 a toda la producción.' },
-  { id: 'monitor', name: 'Monitor extra', zone: 2, max: 3, cost: (l) => 25000 * Math.pow(15, l), desc: 'x2 líneas por tecla. Más pantallas, más productividad (eso dicen).' },
-  { id: 'linter', name: 'Linter estricto', zone: 2, max: 1, cost: () => 60000, desc: '-40% de bugs. También te juzga.' },
-  { id: 'dado', name: 'Dado de la suerte', zone: 2, max: 2, cost: (l) => 50000 * Math.pow(12, l), desc: '+1 a tu tirada de dado de cada mañana.' },
-  { id: 'tests', name: 'Tests unitarios', zone: 3, max: 1, cost: () => 2e6, desc: 'Cada bug te frena la mitad.' },
-  { id: 'standing', name: 'Escritorio de pie', zone: 3, max: 1, cost: () => 3e6, desc: '+25% de energía máxima. Tus piernas no opinan igual.' },
-  { id: 'inversion', name: 'Ronda de inversión', zone: 3, max: 1, cost: () => 6e6, desc: 'x2 a todo. Te pagaron por decir "IA" en una reunión.' },
-  { id: 'teclado2', name: 'Teclado con IA', zone: 4, max: 1, cost: () => 1.5e8, desc: 'x3 líneas por tecla. Termina tus frases por ti.' },
-  { id: 'sinergia', name: 'Agentes que se hablan', zone: 4, max: 1, cost: () => 4e8, desc: 'x2 a todos los agentes. Ahora hacen reuniones.' },
-  { id: 'refri', name: 'Enfriamiento líquido', zone: 5, max: 1, cost: () => 2e10, desc: 'x3 a toda la producción. Los servidores en jacuzzi.' },
+  { id: 'teclado', name: 'Teclado', max: 10, zone: 0, cost: (l) => 30 * Math.pow(3.4, l),
+    names: (l) => l === 0 ? 'El de la laptop' : l < 3 ? 'Teclado de membrana' : l < 6 ? 'Teclado mecánico' : l < 9 ? 'Mecánico con switches azules' : 'Teclado artesanal',
+    desc: '+1 línea y +1 carácter por tecla. Clac clac.' },
+  { id: 'silla', name: 'Silla', max: 4, cap: [1, 2, 3, 3, 4, 4, 4], cost: [60, 900, 20000, 600000],
+    names: ['Cubeta volteada', 'Silla plegable', 'Silla de oficina', 'Silla gamer', 'Silla ergonómica'], desc: 'Más energía máxima (+60, +140, +250, +400).' },
+  { id: 'escritorio', name: 'Escritorio', max: 4, cap: [1, 2, 2, 3, 4, 4, 4], cost: [150, 4000, 300000, 2e7],
+    names: ['Caja de cartón', 'Mesa plegable', 'Escritorio', 'Escritorio en L', 'Escritorio con RGB'], desc: '+20% líneas por tecla por nivel.' },
+  { id: 'pantallas', name: 'Pantallas', max: 3, cap: [1, 2, 2, 3, 3, 3, 3], cost: [500, 30000, 3e6],
+    names: ['Solo la laptop', 'Monitor viejo', 'Dos monitores', 'Tres monitores'], desc: 'x2 líneas por tecla por nivel.' },
+  { id: 'cama', name: 'Cama', max: 3, cap: [1, 2, 3, 3, 3, 3, 3], cost: [250, 6000, 150000],
+    names: ['Colchón en el piso', 'Colchón con base', 'Cama', 'Cama viscoelástica'], desc: 'Duermes 20% más rápido por nivel.' },
+  { id: 'luz', name: 'Iluminación', max: 3, cap: [1, 2, 3, 3, 3, 3, 3], cost: [400, 8000, 250000],
+    names: ['Foco pelón', 'Lámpara colgante', 'Luz cálida', 'Tira LED'], desc: '-15% de bugs al teclear por nivel.' },
+  { id: 'internet', name: 'Internet', max: 3, cap: [1, 1, 2, 2, 3, 3, 3], cost: [800, 80000, 5e7],
+    names: ['Datos del celular', 'WiFi del vecino', 'Internet propio', 'Fibra óptica'], desc: '+35% a tus agentes por nivel.' },
+  { id: 'clima', name: 'Clima', max: 3, cap: [0, 0, 1, 2, 2, 3, 3], cost: [40000, 1e7, 1e10],
+    names: ['Nada', 'Ventilador', 'Aire acondicionado', 'Enfriamiento líquido'], desc: 'Más producción total: x1.2, x1.45, x2.' },
+  { id: 'plantita', name: 'Plantita', max: 1, cap: [0, 1, 1, 1, 1, 1, 1], cost: [4000],
+    names: ['Sin planta', 'Plantita en la ventana'], desc: 'x1.15 a toda la producción. No la riegas, pero vive.' },
+  { id: 'lentes', name: 'Lentes anti luz azul', max: 5, zone: 0, cost: (l) => 250 * Math.pow(4.5, l), desc: 'Cada tecla te cansa 10% menos.' },
+  { id: 'audifonos', name: 'Audífonos con cancelación', max: 1, zone: 1, cost: [2000], desc: '-35% de bugs al teclear. Ya no escuchas tus errores.' },
+  { id: 'ram', name: 'Descargar más RAM', max: 6, zone: 2, cost: (l) => 15000 * Math.pow(8, l), desc: (l) => 'Tienes ' + (8 * Math.pow(2, l)) + ' GB. x1.3 a toda la producción.' },
+  { id: 'linter', name: 'Linter estricto', max: 1, zone: 2, cost: [60000], desc: '-40% de bugs. También te juzga.' },
+  { id: 'dado', name: 'Dado de la suerte', max: 2, zone: 2, cost: (l) => 50000 * Math.pow(12, l), desc: '+1 a tu tirada de dado de cada mañana.' },
+  { id: 'tests', name: 'Tests unitarios', max: 1, zone: 3, cost: [2e6], desc: 'Cada bug te frena la mitad.' },
+  { id: 'inversion', name: 'Ronda de inversión', max: 1, zone: 3, cost: [6e6], desc: 'x2 a todo. Te pagaron por decir "IA" en una reunión.' },
+  { id: 'autocorrector', name: 'Autocorrector con IA', max: 1, zone: 4, cost: [1.5e8], desc: 'x3 líneas por tecla. Termina tus frases por ti.' },
 ];
+const UP = Object.fromEntries(UPS.map((u) => [u.id, u]));
+const SILLA_E = [0, 60, 140, 250, 400];
+const CLIMA_M = [1, 1.2, 1.45, 2];
 
-// Árbol de desbloqueos: se compra con CuackCoins. Cada nodo pide el anterior a cierto nivel.
+// El árbol del StonkCenter: se compra con CuackCoins al reiniciar el sistema. Cada nodo pide niveles de otros.
 const BRANCHES = [
-  { id: 'cafe', name: 'CAFE' },
-  { id: 'sueno', name: 'DESCANSO' },
-  { id: 'codigo', name: 'CODIGO' },
-  { id: 'ias', name: 'IAS' },
+  { id: 'eco', name: 'ECONOMIA', col: '#f5b942' },
+  { id: 'uni', name: 'UNIDADES', col: '#7fd4ff' },
+  { id: 'ia', name: 'IAS', col: '#e8875a' },
+  { id: 'min', name: 'MINADO', col: '#5cd67a' },
+  { id: 'sta', name: 'STAMINA', col: '#b99cff' },
 ];
 const TREE = [
-  { id: 'cafetera', br: 'cafe', name: 'Cafetera', max: 3, cost: [1, 3, 6], desc: 'Desbloquea el café. Cada nivel: +1 taza al día.' },
-  { id: 'barista', br: 'cafe', name: 'Barista robot', max: 1, cost: [5], req: [['cafetera', 2]], desc: 'El café cuesta la mitad.' },
-  { id: 'espresso', br: 'cafe', name: 'Espresso doble', max: 2, cost: [6, 12], req: [['barista', 1]], desc: 'Cada café restaura +40% más por nivel.' },
-  { id: 'especialidad', br: 'cafe', name: 'Café de especialidad', max: 1, cost: [20], req: [['espresso', 2]], desc: '+1 taza al día y el café ya no te quita energía mañana.' },
-  { id: 'almohada', br: 'sueno', name: 'Almohada de plumas', max: 3, cost: [1, 2, 4], desc: 'Dormir tarda 20% menos por nivel.' },
-  { id: 'lucido', br: 'sueno', name: 'Sueño lúcido', max: 2, cost: [4, 10], req: [['almohada', 2]], desc: '+1 a tu dado de la mañana por nivel.' },
-  { id: 'cortinas', br: 'sueno', name: 'Cortinas blackout', max: 2, cost: [6, 12], req: [['lucido', 1]], desc: '+15% de energía máxima por nivel.' },
-  { id: 'despertador', br: 'sueno', name: 'Despertador amable', max: 1, cost: [20], req: [['cortinas', 2]], desc: 'Si el dado sale 1 o 2, se vuelve a tirar.' },
-  { id: 'memoria', br: 'codigo', name: 'Memoria muscular', max: 3, cost: [1, 2, 4], desc: 'Empiezas cada partida con el Teclado mecánico a este nivel.' },
-  { id: 'snippets', br: 'codigo', name: 'Snippets', max: 3, cost: [2, 5, 10], req: [['memoria', 1]], desc: '+50% líneas por tecla por nivel.' },
-  { id: 'ojo', br: 'codigo', name: 'Ojo de debugger', max: 1, cost: [8], req: [['snippets', 2]], desc: 'Aplastar bugs da el triple de líneas y tienes 30% más de tiempo.' },
-  { id: 'flow', br: 'codigo', name: 'Flow state', max: 1, cost: [18], req: [['ojo', 1], ['memoria', 3]], desc: 'Con más de la mitad de energía no tecleas bugs.' },
-  { id: 'copiloto', br: 'ias', name: 'Copiloto de fábrica', max: 2, cost: [1, 3], desc: 'Empiezas cada partida con 5 Copilotos (Nv.2: 15).' },
-  { id: 'contactos', br: 'ias', name: 'Contactos', max: 2, cost: [3, 10], req: [['copiloto', 1]], desc: 'Empiezas en la Cafetería (Nv.2: en el Coworking).' },
-  { id: 'prompt', br: 'ias', name: 'Prompt engineering', max: 3, cost: [5, 10, 20], req: [['contactos', 1]], desc: '+50% a todos los agentes por nivel.' },
-  { id: 'sindicato', br: 'ias', name: 'Sindicato de IAs', max: 1, cost: [30], req: [['prompt', 3]], desc: 'Tus agentes ya no generan bugs. A cambio exigen café.' },
+  { id: 'ahorro', br: 'eco', name: 'Ahorro de emergencia', max: 3, cost: [1, 3, 8], desc: 'Empiezas cada vida con 300 / 5K / 80K líneas.' },
+  { id: 'segunda', br: 'eco', name: 'Mueblería de segunda mano', max: 3, cost: [2, 5, 12], req: [['ahorro', 1]], desc: 'Muebles y mejoras 12% más baratos por nivel.' },
+  { id: 'aval', br: 'eco', name: 'Aval', max: 2, cost: [5, 12], req: [['segunda', 2]], desc: 'Mudarte cuesta 25% menos por nivel.' },
+  { id: 'interes', br: 'eco', name: 'Interés compuesto', max: 3, cost: [6, 14, 30], req: [['aval', 1]], desc: 'Tus líneas guardadas crecen 0.2% por minuto, por nivel.' },
+  { id: 'herencia', br: 'eco', name: 'Herencia', max: 2, cost: [15, 40], req: [['interes', 2]], desc: 'Empiezas cada vida en el Cuarto más grande (Nv.2: en el Estudio).' },
+  { id: 'copiloto', br: 'uni', name: 'Copiloto de fábrica', max: 2, cost: [1, 3], desc: 'Empiezas cada vida con 5 Copilotos (Nv.2: 15).' },
+  { id: 'mayoreo', br: 'uni', name: 'Compra al mayoreo', max: 3, cost: [3, 8, 18], req: [['copiloto', 1]], desc: 'Tus agentes suben de precio más lento (de 18% a 15%).' },
+  { id: 'contratos', br: 'uni', name: 'Contratos anuales', max: 2, cost: [5, 12], req: [['mayoreo', 1]], desc: 'Empiezas con 5 Chatitos y 5 Géminis (Nv.2: también 5 Claudios).' },
+  { id: 'espacio', br: 'uni', name: 'Bodega extra', max: 2, cost: [8, 20], req: [['mayoreo', 2]], desc: 'En cada casa cabe 1 nivel más de cada mueble, por nivel.' },
+  { id: 'clonacion', br: 'uni', name: 'Fábrica de clones', max: 1, cost: [30], req: [['contratos', 2]], desc: 'El Clon digital cuesta la mitad y produce el doble.' },
+  { id: 'prompt', br: 'ia', name: 'Prompt engineering', max: 3, cost: [2, 6, 15], desc: '+50% a todos tus agentes por nivel.' },
+  { id: 'contexto', br: 'ia', name: 'Ventana de contexto', max: 2, cost: [4, 10], req: [['prompt', 1]], desc: 'Tus agentes generan 35% menos bugs por nivel.' },
+  { id: 'mentor', br: 'ia', name: 'Grokcito mentor', max: 2, cost: [5, 12], req: [['contexto', 1]], desc: 'Grokcito aplasta 50% más rápido y tienes 25% más tiempo en el debug, por nivel.' },
+  { id: 'aprenden', br: 'ia', name: 'Agentes que aprenden', max: 3, cost: [8, 18, 35], req: [['prompt', 2]], desc: 'Cada día que duermes, tus agentes producen 4% más por nivel (se reinicia en cada vida).' },
+  { id: 'sindicato', br: 'ia', name: 'Sindicato de IAs', max: 1, cost: [40], req: [['contexto', 2], ['aprenden', 1]], desc: 'Tus agentes ya no generan bugs. A cambio exigen café.' },
+  { id: 'pico', br: 'min', name: 'Pico de minero', max: 3, cost: [2, 6, 15], desc: '+20% de CuackCoins al reiniciar el sistema, por nivel.' },
+  { id: 'rig', br: 'min', name: 'Rig en la laptop', max: 2, cost: [5, 15], req: [['pico', 1]], desc: 'Minas 1 CuackCoin extra por cada 4 días dormidos (Nv.2: cada 2).' },
+  { id: 'ballena', br: 'min', name: 'Ballena cripto', max: 2, cost: [6, 15], req: [['pico', 2]], desc: 'Tus monedas minadas dan 25% más bonus de producción, por nivel.' },
+  { id: 'mercado', br: 'min', name: 'Momento del mercado', max: 1, cost: [8], req: [['rig', 1]], desc: 'Al reiniciar, el precio sube y baja 8 segundos y tú eliges cuándo vender (x0.8 a x1.6).' },
+  { id: 'halving', br: 'min', name: 'Halving al revés', max: 1, cost: [35], req: [['ballena', 2], ['mercado', 1]], desc: 'Ganas muchas más monedas por las mismas líneas.' },
+  { id: 'cafetera', br: 'sta', name: 'Cafetera', max: 3, cost: [1, 3, 6], desc: 'Desbloquea el café. Cada nivel: +1 taza al día.' },
+  { id: 'almohada', br: 'sta', name: 'Almohada de plumas', max: 3, cost: [1, 2, 5], desc: 'Dormir tarda 20% menos por nivel.' },
+  { id: 'lucido', br: 'sta', name: 'Sueño lúcido', max: 2, cost: [4, 10], req: [['almohada', 2]], desc: '+1 a tu dado de la mañana por nivel.' },
+  { id: 'condicion', br: 'sta', name: 'Condición física', max: 3, cost: [4, 9, 18], req: [['cafetera', 1]], desc: '+15% de energía máxima por nivel.' },
+  { id: 'insomnio', br: 'sta', name: 'Insomnio controlado', max: 2, cost: [8, 18], req: [['lucido', 1], ['condicion', 1]], desc: 'En las pesadillas tienes 1 vida más por nivel.' },
 ];
 const TNODE = Object.fromEntries(TREE.map((t) => [t.id, t]));
 
@@ -637,7 +732,7 @@ function freshMeta() {
 }
 function fresh() {
   return {
-    v: 3, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
+    v: 4, loc: 0, total: 0, keys: 0, keysToday: 0, spent: 0, energy: 250,
     day: 1, coffeesToday: 0, coffees: 0, debt: 0, zone: 0,
     gens: Object.fromEntries(GENS.map((g) => [g.id, 0])),
     ups: Object.fromEntries(UPS.map((u) => [u.id, 0])),
@@ -645,7 +740,7 @@ function fresh() {
     code: { file: 0, pos: 0, run: 0, done: false, msg: '', bonus: 0 },
     flags: {}, roll: 3, sound: true, last: Date.now(), started: Date.now(),
     tab: 'gens', amt: 1,
-    desvelo: false, pes: 0, dKeys: 0, askPes: 70, pesSaid: 0,
+    desvelo: false, pes: 0, dKeys: 0, askPes: 70, pesSaid: 0, lastNight: '',
     snap: '',
     meta: freshMeta(),
   };
@@ -653,32 +748,37 @@ function fresh() {
 
 const up = (id) => S.ups[id] || 0;
 const tl = (id) => (S.meta.tree && S.meta.tree[id]) || 0;
-function coinBonus() { return 0.2 * Math.pow(S.meta.minted, 0.8); }
+function ucost(u, l) { const c = typeof u.cost === 'function' ? u.cost(l) : u.cost[l]; return c * (1 - 0.12 * tl('segunda')); }
+function ucap(u) {
+  if (u.cap) return Math.min(u.max, (u.cap[S.zone] || 0) + tl('espacio'));
+  return S.zone >= (u.zone || 0) ? u.max : 0;
+}
+function zoneCost(i) { return ZONES[i].cost * (1 - 0.25 * tl('aval')); }
+function coinBonus() { return 0.2 * Math.pow(S.meta.minted, 0.8) * (1 + 0.25 * tl('ballena')); }
 function metaMult() { return (1 + coinBonus()) * (1 + S.meta.grass); }
 function bugPenalty() { return Math.max(0.25, Math.pow(up('tests') ? 0.96 : 0.92, S.bugs.length)); }
 function globalMult() {
-  let m = ZONES[S.zone].mult * Math.pow(1.3, up('ram')) * metaMult();
+  let m = ZONES[S.zone].mult * Math.pow(1.3, up('ram')) * CLIMA_M[up('clima')] * metaMult();
   if (up('plantita')) m *= 1.15;
   if (up('inversion')) m *= 2;
-  if (up('refri')) m *= 3;
   return m * bugPenalty();
 }
 function rateMult() {
-  let m = globalMult() * (1 + 0.5 * tl('prompt'));
-  if (up('sinergia')) m *= 2;
+  let m = globalMult() * (1 + 0.5 * tl('prompt')) * (1 + 0.35 * up('internet')) * (1 + 0.04 * tl('aprenden') * (S.day - 1));
   if (S.roll === 6) m *= 1.5;
   return m;
 }
+function genRate(g) { return g.id === 'clon' && tl('clonacion') ? g.rate * 2 : g.rate; }
 function locPerKey() {
-  let b = (1 + up('teclado')) * Math.pow(2, up('monitor')) * (1 + 0.5 * tl('snippets'));
-  if (up('teclado2')) b *= 3;
+  let b = (1 + up('teclado')) * Math.pow(2, up('pantallas')) * (1 + 0.2 * up('escritorio'));
+  if (up('autocorrector')) b *= 3;
   if (S.roll === 5) b *= 2;
   if (S.desvelo) b *= 1.5;
   return b * globalMult();
 }
-function perSecond() { let s = 0; for (const g of GENS) s += (S.gens[g.id] || 0) * g.rate; return s * rateMult(); }
+function perSecond() { let s = 0; for (const g of GENS) s += (S.gens[g.id] || 0) * genRate(g); return s * rateMult(); }
 function maxEnergy() {
-  let e = (250 + 50 * up('silla')) * (up('standing') ? 1.25 : 1) * (1 + 0.15 * tl('cortinas'));
+  let e = (250 + SILLA_E[up('silla')]) * (1 + 0.15 * tl('condicion'));
   if (S.roll === 1) e *= 0.75;
   if (S.roll === 4) e *= 1.25;
   e *= 1 - 0.06 * Math.min(5, S.debt || 0);
@@ -686,27 +786,25 @@ function maxEnergy() {
 }
 function energyPerKey() { return Math.pow(0.9, up('lentes')); }
 function charsPerKey() { return Math.min(12, 3 + up('teclado')); }
-function sleepSecs() { return 8 * Math.pow(0.8, up('colchon')) * (1 - 0.2 * tl('almohada')); }
+function sleepSecs() { return Math.max(0.8, 8 * (1 - 0.2 * up('cama')) * (1 - 0.2 * tl('almohada'))); }
 const SLEEP_BOOST = 1.25;
-function coffeeMax() { return tl('cafetera') + (tl('especialidad') ? 1 : 0); }
+function coffeeMax() { return tl('cafetera'); }
 const COFFEE_GAIN = [0.4, 0.25, 0.15, 0.1, 0.08];
 function coffeeGain() {
-  let g = maxEnergy() * (COFFEE_GAIN[S.coffeesToday] || 0.08) * (1 + 0.4 * tl('espresso'));
+  let g = maxEnergy() * (COFFEE_GAIN[S.coffeesToday] || 0.08);
   if (S.roll === 2) g *= 0.5;
   return g;
 }
 function coffeeCost() {
   const base = 30 + locPerKey() * 40 + perSecond() * 30;
-  let c = base * Math.pow(1.8, S.coffeesToday);
-  if (tl('barista')) c *= 0.5;
-  return Math.ceil(c);
+  return Math.ceil(base * Math.pow(1.8, S.coffeesToday));
 }
-function coffeeDebt() { return tl('especialidad') ? 0 : 1; }
+function coffeeDebt() { return 1; }
 function bugChance() {
-  if (tl('flow') && S.energy > maxEnergy() * 0.5) return 0;
   let p = 0.004;
   if (S.energy < maxEnergy() * 0.25) p *= 3;
   if (S.coffeesToday >= 3) p *= 2;
+  p *= 1 - 0.15 * up('luz');
   if (up('audifonos')) p *= 0.65;
   if (up('linter')) p *= 0.6;
   if (S.desvelo) p *= 1 + S.pes / 25;
@@ -716,39 +814,49 @@ function agentBugRate() {
   if (tl('sindicato')) return 0;
   let r = 0; for (const g of GENS) r += (S.gens[g.id] || 0) * (g.bug || 0) / 60;
   if (up('linter')) r *= 0.6;
-  return r;
+  return r * Math.max(0, 1 - 0.35 * tl('contexto'));
 }
+function reviewSecs() { return 25 / (1 + 0.5 * tl('mentor')); }
+function interestRate() { return 0.002 / 60 * tl('interes'); }
 function diceBonus() { return up('dado') + tl('lucido'); }
+function nightLives() { return tl('insomnio'); }
 function commitBonus() { return locPerKey() * 12 + perSecond() * 3; }
-function bugReward() { return Math.max(20, locPerKey() * 15 + perSecond() * 8) * (tl('ojo') ? 3 : 1); }
-function gcost(g, n) { const r = g.growth || 1.18; return g.cost * Math.pow(r, S.gens[g.id]) * (Math.pow(r, n) - 1) / (r - 1); }
+function bugReward() { return Math.max(20, locPerKey() * 15 + perSecond() * 8); }
+function genGrowth(g) { return g.growth || (1.18 - 0.01 * tl('mayoreo')); }
+function genCostBase(g) { return g.id === 'clon' && tl('clonacion') ? g.cost / 2 : g.cost; }
+function gcost(g, n) { const r = genGrowth(g); return genCostBase(g) * Math.pow(r, S.gens[g.id]) * (Math.pow(r, n) - 1) / (r - 1); }
 function gmax(g) {
-  const r = g.growth || 1.18, b = g.cost * Math.pow(r, S.gens[g.id]);
+  const r = genGrowth(g), b = genCostBase(g) * Math.pow(r, S.gens[g.id]);
   return Math.max(0, Math.floor(Math.log(S.loc * (r - 1) / b + 1) / Math.log(r)));
 }
-function canMove() { const nz = ZONES[S.zone + 1]; return !!nz && S.loc >= nz.cost && S.squashed >= nz.bugs; }
-function coinGain() { return Math.floor(Math.cbrt(S.total / 5e6)); }
-function nextCoinAt() { const n = coinGain() + 1; return 5e6 * n * n * n; }
+function canMove() { const n = S.zone + 1, nz = ZONES[n]; return !!nz && S.loc >= zoneCost(n) && S.squashed >= nz.bugs; }
+function coinExp() { return tl('halving') ? 0.4 : 1 / 3; }
+function coinBase() { return Math.pow(S.total / 5e6, coinExp()) * (1 + 0.2 * tl('pico')); }
+function rigCoins() { return tl('rig') ? Math.floor((S.day - 1) * tl('rig') / 4) : 0; }
+function coinGain() { return Math.floor(coinBase()) + rigCoins(); }
+function nextCoinAt() { const n = Math.floor(coinBase()) + 1; return 5e6 * Math.pow(n / (1 + 0.2 * tl('pico')), 1 / coinExp()); }
 function planDone() { return PLAN.every((p) => (S.gens[p.gen] || 0) >= p.n); }
 function nodeReqOk(t) { return !t.req || t.req.every(([id, l]) => tl(id) >= l); }
 function nodeCost(t) { return t.cost[tl(t.id)]; }
 function applyStartPerks() {
-  if (up('teclado') < tl('memoria')) S.ups.teclado = tl('memoria');
+  S.loc = Math.max(S.loc, [0, 300, 5000, 80000][tl('ahorro')]);
   const cp = [0, 5, 15][tl('copiloto')];
   if (S.gens.autocomplete < cp) S.gens.autocomplete = cp;
-  if (S.zone < tl('contactos')) S.zone = tl('contactos');
+  if (tl('contratos') >= 1) { S.gens.junior = Math.max(S.gens.junior, 5); S.gens.correo = Math.max(S.gens.correo, 5); }
+  if (tl('contratos') >= 2) S.gens.senior = Math.max(S.gens.senior, 5);
+  if (S.zone < tl('herencia')) S.zone = tl('herencia');
 }
 
 /* ==SIM:END== ======================================================== */
 
 const ZONE_LINES = [
   '',
-  '* Empacaste la laptop, el patito y tres tazas sucias. El barista ya se sabe tu nombre. Lo escribe mal.',
-  '* Bienvenido al coworking. Alguien hace una videollamada en altavoz y nadie dice nada.',
-  '* El garage huele a aceite y a sueños. Tu socio ya imprimió tarjetas que dicen "CEO".',
-  '* Piso 42. Te dieron un gafete, una sudadera y una planta que no vas a regar.',
-  '* Compraste un data center. Uno entero. Tu mamá pregunta si eso es un trabajo de verdad.',
-  '* Llegaste a La Nube. Desde aquí arriba se ve el pasto. Está lejísimos. Aquí se desbloquea tu Clon digital.',
+  '* Te mudaste a un cuarto más grande. Cabe una cama de verdad y la ventana da a un estacionamiento. Pero es tuya.',
+  '* Ahora vives en un estudio: cocinas, duermes y programas en el mismo lugar. Pato tiene su propio estante.',
+  '* Un depa con recámara. La sala ya es oficina: tus IAs tienen escritorio y tú tienes que pedir permiso para pasar.',
+  '* Dos recámaras. Una es de las IAs y la otra es tuya. Desde la ventana ya se ve el parque.',
+  '* Compraste una casa. El garage es data center y hay un Claudio en la cocina. Tu mamá pregunta si eso es trabajo.',
+  '* La casa tiene jardín. Las IAs ocupan todo lo demás y tu cama terminó en el pasillo. El pasto está ahí, a un paso.',
 ];
 
 const BUGS = [
@@ -984,6 +1092,8 @@ const QUIPS = [
   '* Grokcito dice que tu código "tiene potencial". Es sarcasmo.',
   '* Chatito dice que todo está perfecto. Chatito siempre dice eso.',
   '* ¿Te acuerdas del pasto? Es verde. Está afuera.',
+  '* Esta casa tiene eco. Es porque no tienes muebles.',
+  '* Grokcito dice que tu silla es una cubeta. Tiene razón.',
   '* Los patos de goma no dormimos. Tú sí deberías.',
 ];
 
@@ -1205,6 +1315,27 @@ function merge(o) {
   // Partidas viejas: la experiencia de antes se convierte en CuackCoins.
   if (om.expTotal && !om.minted) { f.meta.minted = om.expTotal; f.meta.coins = om.skill || 0; }
   delete f.meta.expTotal; delete f.meta.skill; delete f.meta.perks; delete f.meta.gameovers;
+  if ((o.v || 1) < 4) {
+    // El StonkCenter cambió sus reglas: se devuelven las monedas gastadas en el árbol viejo.
+    const OLD = { cafetera: [1, 3, 6], barista: [5], espresso: [6, 12], especialidad: [20], almohada: [1, 2, 4], lucido: [4, 10],
+      cortinas: [6, 12], despertador: [20], memoria: [1, 2, 4], snippets: [2, 5, 10], ojo: [8], flow: [18], copiloto: [1, 3],
+      contactos: [3, 10], prompt: [5, 10, 20], sindicato: [30] };
+    let refund = 0;
+    for (const [id, lv] of Object.entries(om.tree || {})) (OLD[id] || []).slice(0, lv).forEach((c) => { refund += c; });
+    f.meta.tree = {};
+    f.meta.coins += refund;
+    if (refund > 0 || f.meta.minted > 0) f.flags.stonkVisit = 1;
+    const ou = o.ups || {};
+    if (ou.colchon) f.ups.cama = Math.min(3, ou.colchon);
+    if (ou.monitor) f.ups.pantallas = Math.min(3, ou.monitor);
+    if (ou.silla) f.ups.silla = Math.min(4, Math.ceil(ou.silla / 2.5));
+    if (ou.teclado2) f.ups.autocorrector = 1;
+    if (ou.refri) f.ups.clima = 3;
+    if (ou.sinergia) f.ups.internet = Math.max(f.ups.internet || 0, 2);
+    if (ou.standing) f.ups.escritorio = Math.max(f.ups.escritorio || 0, 3);
+    for (const k of ['colchon', 'monitor', 'teclado2', 'refri', 'sinergia', 'standing']) delete f.ups[k];
+    f.v = 4;
+  }
   f.bugs = (f.bugs || []).filter((b) => b && BUGS[b.t]);
   if (typeof f.pes !== 'number') f.pes = 0;
   if (typeof f.askPes !== 'number') f.askPes = 70;
@@ -1219,7 +1350,7 @@ let bugAcc = 0, revAcc = 0, acAcc = 0, acWait = 0, popAcc = 0, lastPopAt = 0, la
 let lastTick = performance.now();
 let askSel = 0, askUnlock = 0;
 
-function busy() { return titleOpen || !!sleeping || modalOpen || !!enc || asking || !!mg; }
+function busy() { return titleOpen || !!sleeping || modalOpen || !!enc || asking || !!mg || !!stonk || !!reboot; }
 function sleepiness() { const f = S.energy / maxEnergy(); return f < 0.35 ? (0.35 - f) / 0.35 : 0; }
 function clockMin() { return 9 * 60 + (S.spent / maxEnergy()) * 15 * 60 + (S.desvelo ? S.dKeys * 2 : 0); }
 function addLoc(n) { S.loc += n; S.total += n; }
@@ -1334,13 +1465,16 @@ const el = {
   slist: $('#slist'), buyAmt: $('#buyAmt'),
   titleOv: $('#titleOv'), startBtn: $('#startBtn'),
   askOv: $('#askOv'), askBox: $('#askBox'), askTxt: $('#askTxt'), askYes: $('#askYes'), askNo: $('#askNo'),
-  mgOv: $('#mgOv'), mgInfo: $('#mgInfo'), mgTxt: $('#mgTxt'), mgCv: $('#mgCv'), mgGo: $('#mgGo'), dpad: $('#dpad'),
+  mgOv: $('#mgOv'), mgTitle: $('#mgTitle'), mgKeys: $('#mgKeys'), mgInfo: $('#mgInfo'), mgTxt: $('#mgTxt'), mgCv: $('#mgCv'), mgGo: $('#mgGo'), dpad: $('#dpad'),
   encOv: $('#encOv'), battle: $('#battle'), encName: $('#encName'), encTxt: $('#encTxt'), encWord: $('#encWord'),
   encHp: $('#encHp'), encFlee: $('#encFlee'), encNext: $('#encNext'), encKb: $('#encKb'), encRetry: $('#encRetry'), encTime: $('#encTime'), encSecs: $('#encSecs'),
   sleepOv: $('#sleepOv'), sleepBox: $('#sleepBox'), slDay: $('#slDay'), slClock: $('#slClock'), slFill: $('#slFill'), slBar: $('#slBar'),
   slDream: $('#slDream'), slWake: $('#slWake'), die: $('#die'), rollName: $('#rollName'), rollFx: $('#rollFx'),
   slSum: $('#slSum'), slGo: $('#slGo'),
   modal: $('#modal'), modalBox: $('#modalBox'),
+  rbOv: $('#rbOv'), rbLog: $('#rbLog'), rbBar: $('#rbBar'), rbMarket: $('#rbMarket'), rbChart: $('#rbChart'), rbPrice: $('#rbPrice'), rbSell: $('#rbSell'),
+  stonk: $('#stonk'), stBal: $('#stBal'), stMint: $('#stMint'), stBonus: $('#stBonus'), stTape: $('#stTape'), stChart: $('#stChart'),
+  stPrice: $('#stPrice'), stDetail: $('#stDetail'), stTree: $('#stTree'), stMsg: $('#stMsg'), stGo: $('#stGo'),
   sndBtn: $('#sndBtn'), rstBtn: $('#rstBtn'),
 };
 const tabEls = {};
@@ -1569,7 +1703,7 @@ function tickPanes(dt) {
     const st = panes[g.id], n = S.gens[g.id] || 0;
     if (!st || !n || !st.body) continue;
     setT(st.name, g.name + ' ×' + n);
-    setT(st.rate, g.id === 'revisor' ? fmt(n / 25 * 60, true) + ' bugs/min' : '+' + fmt(g.rate * n * rm, true) + '/s');
+    setT(st.rate, g.id === 'revisor' ? fmt(n / reviewSecs() * 60, true) + ' bugs/min' : '+' + fmt(genRate(g) * n * rm, true) + '/s');
     if (st.pos >= st.txt.length) {
       st.wait += dt;
       if (st.wait > 0.9) { st.wait = 0; st.pos = 0; st.txt = st.queue.length ? st.queue.shift() : pick(PANE_TXT[g.id]); }
@@ -1720,7 +1854,7 @@ function answerAsk(yes) {
     updateHUD();
   } else {
     // Segundo NO: la pesadilla te atrapa.
-    openMinigame();
+    openNightmare();
   }
 }
 // Cada paso del desvelo: mensajes raros, segunda pregunta y, al final, la pesadilla.
@@ -1731,7 +1865,7 @@ function desveloStep() {
     S.pesSaid++;
   }
   if (S.pes >= S.askPes) { S.askPes = 999; askSleep(); return; }
-  if (S.pes >= 100) openMinigame();
+  if (S.pes >= 100) openNightmare();
 }
 
 /* ---------- Dormir y el dado de la mañana ---------- */
@@ -1822,7 +1956,7 @@ function endSleep() {
 }
 
 /* =====================================================================
-   MINIJUEGO: EL LABERINTO DE LA PESADILLA
+   PESADILLAS: tres minijuegos al azar (laberinto, ataque DDoS, ataque de bugs).
    Si pierdes, repites el día desde la mañana. Si ganas, por fin duermes.
    ===================================================================== */
 
@@ -1847,14 +1981,108 @@ const MG_PLAYER = ['.hhhh.', 'hhhhhh', 'shhhhs', 'skssks', 'ssssss', '.ssss.'];
 const MG_BUG = ['.k..k.', '..bb..', '.bbbb.', 'bwbbwb', 'bbbbbb', 'k.bb.k'];
 const MG_BUGCOL = ['#ff5263', '#ff8fd0', '#ff9a4d'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const LETTERS = 'asdfghjklqwertyuiopzxcvbnm';
+const LANES = [22, 52, 82];
+const NIGHT_KINDS = {
+  maze: { title: 'EL LABERINTO', lives: 2, keys: 'FLECHAS O WASD PARA MOVERTE', dpad: true,
+    intro: '* La pesadilla te atrapó en un laberinto. Junta todas las Z para poder dormir. Que no te alcancen los bugs.',
+    tip: '* Las Z son pedacitos de sueño. Las almohadas asustan a los bugs.',
+    win: '* Juntaste todo el sueño. La pesadilla se deshace. Por fin te duermes.', lose: '* Un bug te alcanzó. Todo se pone negro...' },
+  ddos: { title: 'ATAQUE DDOS', lives: 3, keys: 'ARRIBA / ABAJO (O W / S) PARA MOVER EL FIREWALL', dpad: true,
+    intro: '* ¡Te están haciendo DDoS en sueños! Mueve el firewall: bloquea los paquetes rojos y deja pasar a los usuarios azules. Aguanta 25 segundos.',
+    tip: '* Rojo: bloquéalo. Azul: es un usuario, déjalo pasar.',
+    win: '* El ataque se detuvo. Tu servidor sobrevivió. Por fin te duermes.', lose: '* Se cayó el servidor. Todo se pone negro...' },
+  bugs: { title: 'ATAQUE DE BUGS', lives: 3, keys: 'ESCRIBE LA LETRA DE CADA BUG', dpad: false,
+    intro: '* ¡Un enjambre de bugs va por tu laptop! Escribe la letra que trae cada bug para aplastarlo (o tócalo). Aguanta 25 segundos.',
+    tip: '* Escribe la letra de cada bug antes de que llegue a tu laptop.',
+    win: '* El enjambre se fue. Tu laptop sigue viva. Por fin te duermes.', lose: '* Los bugs se comieron tu laptop. Todo se pone negro...' },
+};
 const mgCtx = el.mgCv.getContext('2d');
+function mgScale(s) { el.mgCv.width = 152 * s; el.mgCv.height = 104 * s; mgCtx.imageSmoothingEnabled = false; }
+function P2(x, y, w, h, c) { mgCtx.fillStyle = c; mgCtx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h)); }
 
+function openNightmare() {
+  if (mg) return;
+  asking = false; el.askOv.hidden = true;
+  if (enc) { enc = null; el.encOv.hidden = true; }
+  const kind = pick(Object.keys(NIGHT_KINDS).filter((k) => k !== S.lastNight));
+  S.lastNight = kind;
+  const K = NIGHT_KINDS[kind];
+  mg = { kind, state: 'intro', last: performance.now(), lives: K.lives + nightLives(), pause: 0, flash: 0 };
+  mg.maxLives = mg.lives;
+  if (kind === 'maze') mazeInit(); else if (kind === 'ddos') ddosInit(); else bugsInit();
+  el.mgTitle.textContent = 'PESADILLA: ' + K.title;
+  el.mgTxt.textContent = K.intro;
+  el.mgKeys.textContent = K.keys;
+  el.dpad.classList.toggle('off', !K.dpad);
+  el.mgGo.textContent = 'EMPEZAR [ENTER]';
+  el.mgGo.hidden = false;
+  mgInfo();
+  el.mgOv.hidden = false;
+  sfx('creep');
+  try { el.mgGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  requestAnimationFrame(mgFrame);
+}
+function mgInfo() {
+  if (!mg) return;
+  if (mg.kind === 'maze') setT(el.mgInfo, 'Z ' + (mg.total - mg.dots) + '/' + mg.total + ' · VIDAS ' + mg.lives);
+  else setT(el.mgInfo, 'TIEMPO ' + Math.max(0, Math.ceil(mg.dur - mg.elapsed)) + ' s · ' + (mg.kind === 'ddos' ? 'SERVIDOR ' : 'LAPTOP ') + mg.lives);
+}
+function mgHurt(msg) {
+  mg.lives--; mg.flash = 0.35; sfx('err');
+  el.mgTxt.textContent = msg;
+  if (mg.lives <= 0) { mgInfo(); mgEnd(false); }
+}
+function mgGoPressed() {
+  if (!mg) return;
+  if (mg.state === 'intro') {
+    mg.state = 'play'; mg.last = performance.now();
+    el.mgGo.hidden = true;
+    el.mgTxt.textContent = NIGHT_KINDS[mg.kind].tip;
+  } else if (mg.state === 'end') {
+    const won = mg.won;
+    el.mgOv.hidden = true;
+    mg = null;
+    mgScale(1);
+    if (won) { S.pes = 0; S.desvelo = false; goSleep(); } else repeatDay();
+  }
+}
+function mgEnd(won) {
+  mg.state = 'end'; mg.won = won;
+  el.mgGo.hidden = false;
+  el.mgGo.textContent = 'CONTINUAR [ENTER]';
+  sfx(won ? 'win' : 'lose');
+  el.mgTxt.textContent = NIGHT_KINDS[mg.kind][won ? 'win' : 'lose'];
+  try { el.mgGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+}
+function mgDir(name) {
+  if (!mg || mg.state !== 'play') return;
+  if (mg.kind === 'maze') mgSetWant(name);
+  else if (mg.kind === 'ddos') { if (name === 'up') mg.lane = Math.max(0, mg.lane - 1); if (name === 'down') mg.lane = Math.min(2, mg.lane + 1); }
+}
+function mgFrame(now) {
+  if (!mg) return;
+  requestAnimationFrame(mgFrame);
+  const dt = Math.min(0.05, (now - mg.last) / 1000);
+  mg.last = now;
+  if (mg.flash > 0) mg.flash -= dt;
+  if (mg.state === 'play') {
+    if (mg.pause > 0) mg.pause -= dt;
+    else if (mg.kind === 'maze') mazeUpdate(dt);
+    else if (mg.kind === 'ddos') ddosUpdate(dt);
+    else bugsUpdate(dt);
+    mgInfo();
+  }
+  if (!mg) return;
+  if (mg.kind === 'maze') mazeDraw(now); else if (mg.kind === 'ddos') ddosDraw(now); else bugsDraw(now);
+}
+
+/* ---------- 1. El laberinto ---------- */
 function mgEnt(xy) { return { tx: xy[0], ty: xy[1], nx: xy[0], ny: xy[1], p: 0, dir: null }; }
 function mgOpen(x, y) { const r = mg.grid[y]; return !!r && r[x] !== undefined && r[x] !== '#'; }
 function mgPos(e) { return [e.tx + (e.nx - e.tx) * e.p, e.ty + (e.ny - e.ty) * e.p]; }
 function mgAdvance(e, speed, dt, decide, arrive) {
-  let d = speed * dt;
-  let guard = 0;
+  let d = speed * dt, guard = 0;
   while (d > 0 && guard++ < 8) {
     if (e.nx === e.tx && e.ny === e.ty) {
       const nd = decide(e);
@@ -1883,7 +2111,7 @@ function mgPlayerArrive(e) {
     if (mg.dots <= 0) mgEnd(true);
   } else if (c === 'o') {
     mg.grid[e.ty][e.tx] = ' '; mg.scared = 6; sfx('power');
-    setT(el.mgTxt, '* ¡Una almohada! Por unos segundos, los bugs te tienen miedo a ti.');
+    el.mgTxt.textContent = '* ¡Una almohada! Por unos segundos, los bugs te tienen miedo a ti.';
   }
 }
 function mgBugDecide(b) {
@@ -1901,7 +2129,6 @@ function mgBugDecide(b) {
   return best;
 }
 function mgSetWant(name) {
-  if (!mg || mg.state !== 'play') return;
   const d = DIRS[name];
   mg.want = d;
   const e = mg.p;
@@ -1909,53 +2136,15 @@ function mgSetWant(name) {
     [e.tx, e.nx] = [e.nx, e.tx]; [e.ty, e.ny] = [e.ny, e.ty]; e.p = 1 - e.p; e.dir = d;
   }
 }
-function mgResetPositions() {
-  mg.p = mgEnt(MG_START); mg.want = null;
-  mg.bugs.forEach((b) => Object.assign(b, mgEnt(b.home), { dead: 0 }));
-}
-function openMinigame() {
-  if (mg) return;
-  asking = false; el.askOv.hidden = true;
-  if (enc) { enc = null; el.encOv.hidden = true; }
+function mazeInit() {
+  mgScale(1);
   const grid = MAZE.map((r) => r.replace('P', ' ').split(''));
   let dots = 0;
   grid.forEach((r) => r.forEach((c) => { if (c === '.') dots++; }));
-  mg = { grid, dots, total: dots, lives: 2, scared: 0, state: 'intro', pause: 0, want: null,
-    p: mgEnt(MG_START), bugs: MG_HOMES.map((h, i) => Object.assign(mgEnt(h), { home: h, dead: 0, i })), last: performance.now() };
-  el.mgTxt.textContent = '* La pesadilla te atrapó. Junta todas las Z para poder dormir. Que no te alcancen los bugs.';
-  el.mgGo.textContent = 'EMPEZAR [ENTER]';
-  el.mgGo.hidden = false;
-  mgInfo();
-  el.mgOv.hidden = false;
-  sfx('creep');
-  try { el.mgGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
-  requestAnimationFrame(mgFrame);
+  Object.assign(mg, { grid, dots, total: dots, scared: 0, want: null, p: mgEnt(MG_START),
+    bugs: MG_HOMES.map((h, i) => Object.assign(mgEnt(h), { home: h, dead: 0, i })) });
 }
-function mgInfo() { setT(el.mgInfo, 'Z ' + (mg.total - mg.dots) + '/' + mg.total + ' · VIDAS ' + mg.lives); }
-function mgGoPressed() {
-  if (!mg) return;
-  if (mg.state === 'intro') {
-    mg.state = 'play'; mg.last = performance.now();
-    el.mgGo.hidden = true;
-    el.mgTxt.textContent = '* Las Z son pedacitos de sueño. Las almohadas asustan a los bugs.';
-  } else if (mg.state === 'end') {
-    const won = mg.won;
-    el.mgOv.hidden = true;
-    mg = null;
-    if (won) { S.pes = 0; S.desvelo = false; goSleep(); }
-    else repeatDay();
-  }
-}
-function mgEnd(won) {
-  mg.state = 'end'; mg.won = won;
-  el.mgGo.hidden = false;
-  el.mgGo.textContent = 'CONTINUAR [ENTER]';
-  if (won) { sfx('win'); el.mgTxt.textContent = '* Juntaste todo el sueño. La pesadilla se deshace. Por fin te duermes.'; }
-  else { sfx('lose'); el.mgTxt.textContent = '* Un bug te alcanzó. Todo se pone negro...'; }
-  try { el.mgGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
-}
-function mgUpdate(dt) {
-  if (mg.pause > 0) { mg.pause -= dt; return; }
+function mazeUpdate(dt) {
   if (mg.scared > 0) mg.scared -= dt;
   mgAdvance(mg.p, 5.5, dt, mgPlayerDecide, mgPlayerArrive);
   if (mg.state !== 'play') return;
@@ -1968,36 +2157,35 @@ function mgUpdate(dt) {
     if (b.dead > 0) continue;
     const bp = mgPos(b);
     if (Math.abs(bp[0] - pp[0]) + Math.abs(bp[1] - pp[1]) < 0.6) {
-      if (mg.scared > 0) { Object.assign(b, mgEnt(b.home)); b.dead = 2.5; sfx('hit'); }
-      else {
-        mg.lives--; sfx('err');
-        if (mg.lives <= 0) { mgInfo(); mgEnd(false); return; }
-        el.mgTxt.textContent = '* ¡Te alcanzó! Te queda ' + mg.lives + ' vida. Cuidado.';
-        mgResetPositions(); mg.pause = 1.2;
-        break;
+      if (mg.scared > 0) { Object.assign(b, mgEnt(b.home)); b.dead = 2.5; sfx('hit'); continue; }
+      const left = mg.lives - 1;
+      mgHurt('* ¡Te alcanzó! ' + (left === 1 ? 'Te queda 1 vida.' : 'Te quedan ' + left + ' vidas.') + ' Cuidado.');
+      if (mg.state === 'play') {
+        mg.p = mgEnt(MG_START); mg.want = null;
+        mg.bugs.forEach((x) => Object.assign(x, mgEnt(x.home), { dead: 0 }));
+        mg.pause = 1.2;
       }
+      return;
     }
   }
-  mgInfo();
 }
-function mgDraw(now) {
+function mazeDraw(now) {
   const c = mgCtx;
-  c.fillStyle = '#07030a'; c.fillRect(0, 0, 152, 104);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  P2(0, 0, 152, 104, '#07030a');
   const g = mg.grid, H = g.length, W = g[0].length;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const ch = g[y][x], px = x * 8, py = y * 8;
     if (ch === '#') {
-      c.fillStyle = '#240a1e'; c.fillRect(px, py, 8, 8);
-      c.fillStyle = '#9a1a44';
-      if (!g[y - 1] || g[y - 1][x] !== '#') c.fillRect(px, py, 8, 1);
-      if (!g[y + 1] || g[y + 1][x] !== '#') c.fillRect(px, py + 7, 8, 1);
-      if (g[y][x - 1] !== '#' && x > 0) c.fillRect(px, py, 1, 8);
-      if (g[y][x + 1] !== '#' && x < W - 1) c.fillRect(px + 7, py, 1, 8);
+      P2(px, py, 8, 8, '#240a1e');
+      if (!g[y - 1] || g[y - 1][x] !== '#') P2(px, py, 8, 1, '#9a1a44');
+      if (!g[y + 1] || g[y + 1][x] !== '#') P2(px, py + 7, 8, 1, '#9a1a44');
+      if (x > 0 && g[y][x - 1] !== '#') P2(px, py, 1, 8, '#9a1a44');
+      if (x < W - 1 && g[y][x + 1] !== '#') P2(px + 7, py, 1, 8, '#9a1a44');
     } else if (ch === '.') {
-      c.fillStyle = '#c9c3ff';
-      c.fillRect(px + 3, py + 3, 3, 1); c.fillRect(px + 4, py + 4, 1, 1); c.fillRect(px + 3, py + 5, 3, 1);
-    } else if (ch === 'o') {
-      if (reduce || Math.floor(now / 250) % 2) { c.fillStyle = '#f3f1ea'; c.fillRect(px + 1, py + 2, 6, 4); c.fillStyle = '#c9c5bb'; c.fillRect(px + 1, py + 5, 6, 1); }
+      P2(px + 3, py + 3, 3, 1, '#c9c3ff'); P2(px + 4, py + 4, 1, 1, '#c9c3ff'); P2(px + 3, py + 5, 3, 1, '#c9c3ff');
+    } else if (ch === 'o' && (reduce || Math.floor(now / 250) % 2)) {
+      P2(px + 1, py + 2, 6, 4, '#f3f1ea'); P2(px + 1, py + 5, 6, 1, '#c9c5bb');
     }
   }
   const pp = mgPos(mg.p);
@@ -2009,26 +2197,130 @@ function mgDraw(now) {
     if (mg.scared > 0) col = mg.scared < 1.5 && Math.floor(now / 150) % 2 ? '#f3f1ea' : '#5aa7ff';
     paintMap(c, MG_BUG, { b: col, w: '#ffffff', k: '#e8e8e8' }, Math.round(bp[0] * 8 + 1), Math.round(bp[1] * 8 + 1));
   }
-  if (mg.state === 'play' && !reduce) {
-    c.fillStyle = 'rgba(120,0,30,' + (0.05 + 0.04 * Math.sin(now / 300)).toFixed(3) + ')';
-    c.fillRect(0, 0, 152, 104);
+  if (mg.flash > 0) P2(0, 0, 152, 104, 'rgba(255,40,60,0.25)');
+  else if (mg.state === 'play' && !reduce) P2(0, 0, 152, 104, 'rgba(120,0,30,' + (0.05 + 0.04 * Math.sin(now / 300)).toFixed(3) + ')');
+}
+
+/* ---------- 2. Ataque DDoS: mueve el firewall entre tres carriles ---------- */
+function ddosInit() { mgScale(3); Object.assign(mg, { lane: 1, packets: [], spawn: 0.8, elapsed: 0, dur: 25, blocked: 0 }); }
+function ddosUpdate(dt) {
+  mg.elapsed += dt;
+  if (mg.elapsed >= mg.dur) { mgEnd(true); return; }
+  const k = mg.elapsed / mg.dur;
+  mg.spawn -= dt;
+  if (mg.spawn <= 0) {
+    mg.spawn = 0.85 - 0.45 * k + Math.random() * 0.25;
+    mg.packets.push({ x: 156, lane: Math.floor(Math.random() * 3), red: Math.random() < 0.72, v: 40 + 45 * k + Math.random() * 10 });
+  }
+  for (const p of mg.packets) {
+    const nx = p.x - p.v * dt;
+    if (p.x > 39 && nx <= 39 && p.lane === mg.lane) {
+      p.dead = true;
+      if (p.red) { mg.blocked++; sfx('hit'); }
+      else { mgHurt('* ¡Bloqueaste a un usuario de verdad! Se fue enojado.'); if (mg.state !== 'play') return; }
+      continue;
+    }
+    p.x = nx;
+    if (p.x < 22) {
+      p.dead = true;
+      if (p.red) { mgHurt('* ¡Un paquete del ataque llegó a tu servidor!'); if (mg.state !== 'play') return; }
+      else sfx('dot');
+    }
+  }
+  mg.packets = mg.packets.filter((p) => !p.dead);
+}
+function ddosDraw(now) {
+  const c = mgCtx;
+  c.setTransform(3, 0, 0, 3, 0, 0);
+  P2(0, 0, 152, 104, '#05060c');
+  for (let x = 44; x < 152; x += 8) P2(x, 0, 1, 104, '#0c1020');
+  P2(26, 37, 126, 1, '#1a2238'); P2(26, 67, 126, 1, '#1a2238');
+  P2(4, 8, 18, 88, '#1c2433'); P2(5, 9, 16, 86, '#0f1622');
+  const ok = Math.ceil(mg.lives / mg.maxLives * 9);
+  for (let i = 0; i < 9; i++) { P2(7, 12 + i * 9, 12, 6, '#1c2738'); P2(8, 14 + i * 9, 2, 2, i < ok ? ((Math.floor(now / 200) + i) % 3 ? '#5cff9d' : '#1c2738') : '#ff5263'); P2(12, 14 + i * 9, 5, 1, '#2a3548'); }
+  for (const p of mg.packets) {
+    const y = LANES[p.lane];
+    P2(p.x, y - 3, 9, 6, p.red ? '#ff5263' : '#5aa7ff'); P2(p.x + 1, y - 2, 7, 1, p.red ? '#ff9aa4' : '#bfe0ff');
+    if (p.red) { P2(p.x + 4, y - 1, 1, 2, '#ffffff'); P2(p.x + 4, y + 2, 1, 1, '#ffffff'); }
+    else { P2(p.x + 3, y - 1, 3, 2, '#f0c39e'); P2(p.x + 3, y + 1, 3, 1, '#2c3150'); }
+  }
+  const ly = LANES[mg.lane];
+  P2(31, ly - 14, 10, 28, 'rgba(127,212,255,0.18)'); P2(34, ly - 12, 4, 24, '#7fd4ff');
+  for (let i = 0; i < 24; i += 4) P2(34, ly - 12 + i, 4, 1, '#3a8fb8');
+  if (mg.flash > 0) P2(0, 0, 152, 104, 'rgba(255,40,60,0.25)');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/* ---------- 3. Ataque de bugs: escribe la letra de cada uno ---------- */
+function bugsInit() { mgScale(3); Object.assign(mg, { swarm: [], spawn: 0.6, elapsed: 0, dur: 25, squashed: 0, splats: [] }); }
+function bugsUpdate(dt) {
+  mg.elapsed += dt;
+  if (mg.elapsed >= mg.dur) { mgEnd(true); return; }
+  const k = mg.elapsed / mg.dur;
+  mg.spawn -= dt;
+  if (mg.spawn <= 0 && mg.swarm.length < 9) {
+    mg.spawn = 1.0 - 0.55 * k + Math.random() * 0.3;
+    const used = new Set(mg.swarm.map((b) => b.ch));
+    const side = Math.floor(Math.random() * 4);
+    const x = side === 0 ? -6 : side === 1 ? 158 : Math.random() * 152, y = side === 2 ? -6 : side === 3 ? 110 : Math.random() * 104;
+    mg.swarm.push({ x, y, ch: pick([...LETTERS].filter((ch) => !used.has(ch))), v: 10 + 9 * k + Math.random() * 3, c: pick(MG_BUGCOL) });
+  }
+  for (const b of mg.swarm) {
+    const dx = 76 - b.x, dy = 50 - b.y, d = Math.hypot(dx, dy);
+    if (d < 9) { b.dead = true; mgHurt('* ¡Un bug mordió tu laptop!'); if (mg.state !== 'play') return; continue; }
+    b.x += dx / d * b.v * dt; b.y += dy / d * b.v * dt;
+  }
+  mg.swarm = mg.swarm.filter((b) => !b.dead);
+  mg.splats = mg.splats.filter((s) => (s.t -= dt) > 0);
+}
+function bugsSquash(b) {
+  b.dead = true;
+  mg.swarm = mg.swarm.filter((x) => !x.dead);
+  mg.squashed++;
+  mg.splats.push({ x: b.x, y: b.y, t: 0.5, c: b.c });
+  sfx('hit');
+}
+function bugsKey(ch) {
+  const c = ch.toLowerCase();
+  const cands = mg.swarm.filter((b) => b.ch === c);
+  if (!cands.length) { sfx('err'); return; }
+  cands.sort((a, b) => Math.hypot(76 - a.x, 50 - a.y) - Math.hypot(76 - b.x, 50 - b.y));
+  bugsSquash(cands[0]);
+}
+function bugsTap(x, y) {
+  let best = null, bd = 12;
+  for (const b of mg.swarm) { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } }
+  if (best) bugsSquash(best);
+}
+function bugsDraw(now) {
+  const c = mgCtx;
+  c.setTransform(3, 0, 0, 3, 0, 0);
+  P2(0, 0, 152, 104, '#06040a');
+  for (let x = 0; x < 152; x += 8) P2(x, 0, 1, 104, '#120a16');
+  for (let y = 0; y < 104; y += 8) P2(0, y, 152, 1, '#120a16');
+  P2(68, 40, 16, 11, '#2a2d35'); P2(69, 41, 14, 8, '#0a1020'); P2(66, 51, 20, 3, '#9aa0aa');
+  for (let i = 0; i < 3; i++) P2(70, 42 + i * 2, 4 + ((i * 5 + Math.floor(now / 300)) % 8), 1, BAR_COLS[i]);
+  for (const s of mg.splats) { P2(s.x - 4, s.y, 8, 2, s.c); P2(s.x - 2, s.y - 1, 4, 1, s.c); }
+  for (const b of mg.swarm) paintMap(c, MG_BUG, { b: b.c, w: '#ffffff', k: '#e8e8e8' }, Math.round(b.x - 3), Math.round(b.y - 3));
+  if (mg.flash > 0) P2(0, 0, 152, 104, 'rgba(255,40,60,0.25)');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.font = '24px VT323, ui-monospace, monospace';
+  c.textAlign = 'center'; c.textBaseline = 'bottom';
+  for (const b of mg.swarm) {
+    const X = Math.round(b.x * 3), Y = Math.round((b.y - 4) * 3);
+    c.fillStyle = 'rgba(0,0,0,0.75)'; c.fillRect(X - 10, Y - 22, 20, 22);
+    c.fillStyle = '#ffd447'; c.fillText(b.ch.toUpperCase(), X, Y);
   }
 }
-function mgFrame(now) {
-  if (!mg) return;
-  requestAnimationFrame(mgFrame);
-  const dt = Math.min(0.05, (now - mg.last) / 1000);
-  mg.last = now;
-  if (mg.state === 'play') mgUpdate(dt);
-  if (mg) mgDraw(now);
-}
-// Perder la pesadilla: vuelves a la mañana de este mismo día.
+
+// Perder una pesadilla: vuelves a la mañana de este mismo día.
 function repeatDay() {
-  const m = S.meta, snd = S.sound, snap = S.snap, tab = S.tab, amt = S.amt;
+  const m = S.meta, snd = S.sound, snap = S.snap, tab = S.tab, amt = S.amt, last = S.lastNight;
   if (snap) {
     try { S = merge(JSON.parse(snap)); } catch (e) { /* snapshot dañado: se queda el estado actual */ }
     S.meta = m; S.snap = snap; S.sound = snd; S.tab = tab; S.amt = amt;
   }
+  S.lastNight = last;
   S.desvelo = false; S.pes = 0; S.dKeys = 0; S.pesSaid = 0; S.askPes = 70;
   if (!snap) { S.energy = maxEnergy(); S.spent = 0; }
   m.nightmares++;
@@ -2059,7 +2351,7 @@ function encLimit(chars) {
   const per = [1.0, 1.0, 0.9, 0.85, 0.8, 0.75, 0.7][S.zone] || 0.7;
   let s = 3 + chars * per;
   if (touch) s *= 1.6;
-  if (tl('ojo')) s *= 1.3;
+  s *= 1 + 0.25 * tl('mentor');
   if (S.desvelo) s *= 0.85;
   return s;
 }
@@ -2202,18 +2494,17 @@ function closeModal() {
 el.modalBox.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.node) { buyNode(b.dataset.node); return; }
   if (b.dataset.close !== undefined) closeModal();
   const act = b.dataset.act;
   if (act === 'reset') doReset();
-  if (act === 'rebirth') endRun('rebirth');
-  if (act === 'grass') endRun('grass');
+  if (act === 'reboot') startReboot('reboot');
+  if (act === 'grass') startReboot('grass');
 });
 
 function moveZone() {
   if (!canMove()) { sfx('err'); return; }
   const n = S.zone + 1, Z = ZONES[n];
-  S.loc -= Z.cost; S.zone = n;
+  S.loc -= zoneCost(n); S.zone = n;
   sfx('zone'); save(); buildShop(); updateHUD();
   openModal(
     '<div class="m-eyebrow">ZONA ' + (n + 1) + ' DE ' + ZONES.length + '</div>' +
@@ -2224,81 +2515,32 @@ function moveZone() {
   say('* Nueva zona, nuevos problemas. Revisa la tienda.');
 }
 
-/* ---------- Árbol de desbloqueos ---------- */
+/* ---------- REINICIAR SISTEMA y el StonkCenter ---------- */
+let stonk = null, reboot = null, stChartIv = 0, stHist = [];
 function nodeState(t) {
   const l = tl(t.id);
   if (l >= t.max) return 'maxed';
   if (!nodeReqOk(t)) return 'locked';
   return S.meta.coins >= nodeCost(t) ? 'afford' : 'avail';
 }
-function treeHTML() {
-  let h = '<div class="tree-top"><div><div class="m-eyebrow">ARBOL DE DESBLOQUEOS</div><h2 class="m-title" style="color:var(--coin)">Cartera cripto</h2></div>' +
-    '<div class="coins-big">' + coinsTxt(S.meta.coins) + '</div></div>' +
-    '<p class="pd">Cada nodo se compra con CuackCoins y algunos piden que el anterior tenga cierto nivel. Lo que compras aquí se queda para siempre, aunque renuncies.</p>' +
-    '<div class="tree-scroll"><div class="tree"><div class="troot">TU PORTAFOLIO</div><div class="tstem"></div><div class="tcols">';
-  for (const br of BRANCHES) {
-    h += '<div class="tcol"><div class="tbranch">' + br.name + '</div>';
-    TREE.filter((t) => t.br === br.id).forEach((t, i) => {
-      const st = nodeState(t), l = tl(t.id);
-      if (i > 0) h += '<div class="tlink' + (st !== 'locked' ? ' on' : '') + '"></div>';
-      const cls = 'tnode ' + (st === 'afford' ? 'avail afford' : st) + (l > 0 ? ' owned' : '');
-      let foot;
-      if (st === 'maxed') foot = 'COMPLETO';
-      else if (st === 'locked') foot = 'Requiere ' + t.req.filter(([id, lv]) => tl(id) < lv).map(([id, lv]) => TNODE[id].name + ' Nv.' + lv).join(' y ');
-      else foot = nodeCost(t) + ' CQK';
-      h += '<button type="button" class="' + cls + '" data-node="' + t.id + '"' + (st === 'locked' || st === 'maxed' ? ' aria-disabled="true"' : '') + '>' +
-        '<span class="tn-n">' + esc(caps(t.name)) + '</span><span class="tn-l">Nv ' + l + '/' + t.max + '</span>' +
-        '<span class="tn-d">' + esc(t.desc) + '</span><span class="tn-c">' + esc(foot) + '</span></button>';
-    });
-    h += '</div>';
-  }
-  h += '</div></div></div><div class="m-btns"><button class="btn" type="button" data-close>CERRAR</button></div>';
-  return h;
-}
-function openTree() {
-  if (busy()) return;
-  openModal(treeHTML(), { wide: true, tree: true });
-  if (!S.flags.tree1) { S.flags.tree1 = 1; say('* Este es tu árbol. Te recomiendo la Cafetera: sin ella no hay café.'); }
-}
-function buyNode(id) {
-  const t = TNODE[id];
-  if (!t || nodeState(t) !== 'afford') { sfx('err'); return; }
-  S.meta.coins -= nodeCost(t);
-  S.meta.tree[id] = tl(id) + 1;
-  applyStartPerks();
-  sfx('coin');
-  status('Desbloqueaste: ' + t.name + ' Nv.' + tl(id));
-  if (id === 'cafetera' && tl(id) === 1) say('* ¡Desbloqueaste el café! Aparece junto a DORMIR. Úsalo con cuidado: se cobra al día siguiente.', true);
-  save();
-  const scroller = el.modalBox.querySelector('.tree-scroll');
-  const sx = scroller ? scroller.scrollLeft : 0, sy = el.modalBox.scrollTop;
-  el.modalBox.innerHTML = treeHTML();
-  const sc2 = el.modalBox.querySelector('.tree-scroll');
-  if (sc2) sc2.scrollLeft = sx;
-  el.modalBox.scrollTop = sy;
-  const again = el.modalBox.querySelector('[data-node="' + id + '"]');
-  if (again) try { again.focus({ preventScroll: true }); } catch (e) { /* nada */ }
-  syncPanes(); buildShop(); updateHUD();
-}
-
-function askRebirth() {
+function askReboot() {
   const g = coinGain();
   if (g < 1 || busy()) return;
   openModal(
-    '<div class="m-eyebrow">RENUNCIAR (REBIRTH)</div>' +
-    '<p class="m-txt">* ¿Renunciar? Vendes tus acciones, te pagan en CuackCoins y empiezas otra vez desde tu cuarto.</p>' +
-    '<p class="m-fx" style="color:var(--coin)">Te llevas ' + coinsTxt(g) + '. Las monedas minadas suben tu producción para siempre (las primeras valen más) y sirven para el árbol.</p>' +
+    '<div class="m-eyebrow">REINICIAR SISTEMA</div>' +
+    '<p class="m-txt">* ¿Reiniciar el sistema? Vendes tus muebles, tus IAs y tu casa. Todo se convierte en CuackCoins y vuelves a empezar en un cuartito de azotea.</p>' +
+    '<p class="m-fx" style="color:var(--coin)">Te llevas ' + coinsTxt(g) + (tl('mercado') ? ' (o más, si vendes en buen momento)' : '') + '. Las inviertes en el StonkCenter.</p>' +
     '<div class="m-btns"><button class="btn" type="button" data-close>CANCELAR</button>' +
-    '<button class="btn coinbtn" type="button" data-act="rebirth">RENUNCIAR</button></div>');
+    '<button class="btn coinbtn" type="button" data-act="reboot">REINICIAR SISTEMA</button></div>');
 }
 function touchGrass() {
   if (!planDone() || busy()) return;
-  const g = coinGain() + 25;
+  const g = Math.floor(coinBase()) + rigCoins() + 25;
   sfx('grass');
   openModal(
     '<canvas id="grassCv" width="160" height="90" aria-label="Tú tocando pasto"></canvas>' +
     '<p class="m-txt">* Claudio escribe el código, Grokcito aplasta los bugs, Géminis contesta correos, la Llama va a las reuniones y la Ballena hace deploy.<br>' +
-    '* Tu clon le dice a tu jefe que vas al 90%.<br>* Abres la puerta. Hay un cielo. No tiene modo oscuro.<br>' +
+    '* Tu clon le dice a tu jefe que vas al 90%.<br>* Abres la puerta del jardín. Hay un cielo. No tiene modo oscuro.<br>' +
     '* Tocas el pasto. Se siente en altísima resolución.</p>' +
     '<h2 class="m-title green">TOCASTE PASTO</h2>' +
     '<dl class="end-stats">' +
@@ -2308,8 +2550,8 @@ function touchGrass() {
     '<div><dt>CAFES</dt><dd>' + fmt(S.coffees) + '</dd></div>' +
     '<div><dt>LINEAS</dt><dd>' + fmt(S.total) + '</dd></div>' +
     '<div><dt>VECES AFUERA</dt><dd>' + (S.meta.grass + 1) + '</dd></div></dl>' +
-    '<p class="m-fx">Ganas ' + coinsTxt(g) + ' y Vitamina D: +100% de producción para siempre.</p>' +
-    '<div class="m-btns"><button class="btn grassbtn" type="button" data-act="grass">VOLVER A LA COMPU (REBIRTH)</button></div>',
+    '<p class="m-fx">Ganas unas ' + coinsTxt(g) + ' y Vitamina D: +100% de producción para siempre.</p>' +
+    '<div class="m-btns"><button class="btn grassbtn" type="button" data-act="grass">VOLVER ADENTRO (REINICIAR SISTEMA)</button></div>',
     { lock: true });
   const cv2 = $('#grassCv');
   if (cv2) {
@@ -2317,6 +2559,182 @@ function touchGrass() {
     drawGrass(ctx, 0);
     if (!reduce) { let t = 0; grassTimer = setInterval(() => { t++; drawGrass(ctx, t); }, 160); }
   }
+}
+// Lo que se vende, línea por línea, al reiniciar el sistema.
+function rebootLines() {
+  const out = [];
+  for (const u of UPS) if (u.names && up(u.id) > 0) { const n = upName(u, up(u.id)); out.push('vendiendo ' + n.charAt(0).toLowerCase() + n.slice(1) + '... listo'); }
+  for (const g of GENS) {
+    const n = S.gens[g.id];
+    if (n) out.push('apagando ' + n + ' × ' + g.name + ({ revisor: ' (se queja)', senior: ' (pide permiso)', junior: ' (dice que todo está bien)' }[g.id] || '') + '...');
+  }
+  out.push('entregando las llaves de: ' + ZONES[S.zone].name.toLowerCase());
+  out.push('formateando disco... adiós, tarea_final_v2_AHORASI.js');
+  out.push('convirtiendo todo a CuackCoins...');
+  return out;
+}
+function startReboot(kind) {
+  closeModal();
+  if (enc) closeEnc(false);
+  reboot = { kind, lines: rebootLines(), i: 0, base: Math.floor(coinBase()), rig: rigCoins(), mult: 1, phase: 'log' };
+  el.rbLog.textContent = '> REINICIAR SISTEMA\n';
+  el.rbBar.style.width = '0%';
+  el.rbMarket.hidden = true;
+  el.rbOv.hidden = false;
+  sfx('ask');
+  rebootStep();
+}
+function rebootStep() {
+  if (!reboot || reboot.phase !== 'log') return;
+  if (reboot.i < reboot.lines.length) {
+    el.rbLog.textContent += '> ' + reboot.lines[reboot.i] + '\n';
+    reboot.i++;
+    el.rbBar.style.width = Math.round(reboot.i / reboot.lines.length * 100) + '%';
+    el.rbLog.scrollTop = el.rbLog.scrollHeight;
+    sfx('dot');
+    setTimeout(rebootStep, reduce ? 50 : 200);
+    return;
+  }
+  if (reboot.kind === 'reboot' && tl('mercado')) startMarket(); else finishReboot();
+}
+// Momento del mercado: el precio sube y baja 8 segundos y tú eliges cuándo vender.
+function startMarket() {
+  reboot.phase = 'market'; reboot.price = 1; reboot.hist = [1]; reboot.left = 8;
+  el.rbMarket.hidden = false;
+  drawMarket();
+  try { el.rbSell.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  reboot.iv = setInterval(() => {
+    if (!reboot) return;
+    reboot.price = Math.max(0.8, Math.min(1.6, reboot.price + (Math.random() - 0.47) * 0.14));
+    reboot.hist.push(reboot.price);
+    if (reboot.hist.length > 50) reboot.hist.shift();
+    reboot.left -= 0.15;
+    drawMarket();
+    if (reboot.left <= 0) sellNow();
+  }, 150);
+}
+function drawMarket() {
+  const c = el.rbChart.getContext('2d'), W = el.rbChart.width, H = el.rbChart.height, h = reboot.hist;
+  c.fillStyle = '#020604'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#10241a'; c.fillRect(0, Math.round(H - 4 - 0.25 * (H - 8)), W, 1);
+  h.forEach((v, i) => { const y = Math.round(H - 4 - (v - 0.8) / 0.8 * (H - 8)); c.fillStyle = i && v < h[i - 1] ? '#ff5263' : '#5cd67a'; c.fillRect(i * 4, y, 4, 2); });
+  setT(el.rbPrice, 'x' + reboot.price.toFixed(2) + ' · ' + Math.max(0, reboot.left).toFixed(1) + ' s');
+}
+function sellNow() {
+  if (!reboot || reboot.phase !== 'market') return;
+  clearInterval(reboot.iv);
+  reboot.mult = reboot.price;
+  finishReboot();
+}
+function finishReboot() {
+  const r = reboot;
+  reboot = null;
+  el.rbOv.hidden = true;
+  const m = S.meta;
+  m.life.keys += S.keys; m.life.squashed += S.squashed; m.life.coffees += S.coffees; m.life.lines += S.total; m.life.days += S.day;
+  const gain = Math.max(1, Math.round(r.base * r.mult) + r.rig + (r.kind === 'grass' ? 25 : 0));
+  m.coins += gain; m.minted += gain; m.rebirths++;
+  if (r.kind === 'grass') m.grass++;
+  startRun(m, S.sound);
+  openStonk('reboot', gain, r);
+}
+const TAPE = ['CQK', 'PATO', 'GROK', 'CLAUD', 'CHATITO', 'CAFE', 'SUEÑO', 'PASTO', 'RAM', 'BUGS', 'LLAMA', 'BALLENA', 'STONKS'];
+function fillTape() {
+  const items = TAPE.map((n) => {
+    const upv = n === 'STONKS' || (n !== 'SUEÑO' && Math.random() < 0.6);
+    return '<span class="' + (upv ? 'up' : 'dn') + '">' + n + ' ' + (upv ? '+' : '-') + (Math.random() * 9 + 0.1).toFixed(1) + '%</span>';
+  }).join(' · ');
+  el.stTape.innerHTML = items + ' · ' + items + ' · ';
+}
+function stonkChart() {
+  const c = el.stChart.getContext('2d'), W = el.stChart.width, H = el.stChart.height;
+  const last = stHist[stHist.length - 1] || 1;
+  const next = Math.max(0.3, last * (1 + (Math.random() - 0.44) * 0.07));
+  stHist.push(next);
+  if (stHist.length > W / 2) stHist.shift();
+  c.fillStyle = '#0a1020'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#141c33'; for (let y = 10; y < H; y += 15) c.fillRect(0, y, W, 1);
+  const mn = Math.min(...stHist), mx = Math.max(...stHist);
+  stHist.forEach((v, i) => { const y = Math.round(H - 5 - (v - mn) / (mx - mn || 1) * (H - 10)); c.fillStyle = i && v < stHist[i - 1] ? '#ff5263' : '#5cd67a'; c.fillRect(i * 2, y, 2, 2); });
+  setT(el.stPrice, next.toFixed(2) + (next >= last ? ' (sube)' : ' (baja)'));
+}
+function stonkTree() {
+  let h = '';
+  for (const br of BRANCHES) {
+    h += '<div class="st-col" style="--brc:' + br.col + '"><div class="st-br">' + br.name + '</div>';
+    TREE.filter((t) => t.br === br.id).forEach((t, i) => {
+      const st = nodeState(t), l = tl(t.id);
+      if (i > 0) h += '<div class="st-link' + (st !== 'locked' ? ' on' : '') + '"></div>';
+      h += '<button type="button" class="snode ' + st + (l > 0 ? ' owned' : '') + (stonk.sel === t.id ? ' sel' : '') + '" data-snode="' + t.id + '">' +
+        '<span class="sn-n">' + esc(caps(t.name)) + '</span><span class="sn-l">Nv ' + l + '/' + t.max + '</span>' +
+        '<span class="sn-c">' + (st === 'maxed' ? 'COMPLETO' : st === 'locked' ? 'BLOQUEADO' : nodeCost(t) + ' CQK') + '</span></button>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+function stonkDetail() {
+  const t = TNODE[stonk.sel], st = nodeState(t), l = tl(t.id), br = BRANCHES.find((b) => b.id === t.br);
+  let h = '<h3 style="color:' + br.col + '">' + br.name + '</h3><div class="sd-n">' + esc(t.name) + '</div>' +
+    '<div class="sd-l">Nivel ' + l + ' de ' + t.max + '</div><p class="sd-d">' + esc(t.desc) + '</p>';
+  if (t.req) h += '<p class="sd-req' + (nodeReqOk(t) ? ' ok' : '') + '">Requiere: ' + t.req.map(([id, lv]) => esc(TNODE[id].name) + ' Nv.' + lv + (tl(id) >= lv ? ' (listo)' : '')).join(' y ') + '</p>';
+  if (st === 'maxed') h += '<p class="sd-req ok">Ya lo tienes completo.</p>';
+  else {
+    h += '<button type="button" class="btn coinbtn" data-sbuy="' + t.id + '"' + (st === 'afford' ? '' : ' disabled') + '>COMPRAR · ' + nodeCost(t) + ' CQK</button>';
+    if (st === 'afford') h += '<p class="sd-tip">También puedes tocar el nodo otra vez para comprarlo.</p>';
+    else if (st === 'avail') h += '<p class="sd-tip">Te faltan ' + (nodeCost(t) - S.meta.coins) + ' CQK.</p>';
+  }
+  return h;
+}
+function renderStonk() {
+  setT(el.stBal, coinsTxt(S.meta.coins));
+  setT(el.stMint, String(S.meta.minted));
+  setT(el.stBonus, '+' + Math.round(coinBonus() * 100) + '%' + (S.meta.grass ? ' · x' + (1 + S.meta.grass) + ' VITAMINA D' : ''));
+  const sc = el.stTree.parentElement, sx = sc.scrollLeft;
+  el.stTree.innerHTML = stonkTree();
+  sc.scrollLeft = sx;
+  el.stDetail.innerHTML = stonkDetail();
+}
+function openStonk(mode, gain, r) {
+  const first = TREE.find((t) => nodeState(t) === 'afford');
+  stonk = { mode, sel: (first || TNODE.cafetera).id };
+  el.stMsg.textContent = mode === 'reboot'
+    ? '¡Sistema reiniciado! Vendiste todo por ' + coinsTxt(gain) + (r && r.mult !== 1 ? ' (vendiste a x' + r.mult.toFixed(2) + ')' : '') + (r && r.rig ? ', ' + r.rig + ' de ellas del rig' : '') + '. Invierte y empieza una nueva vida.'
+    : 'El StonkCenter cambió sus reglas: te devolvimos tus CuackCoins para que las vuelvas a invertir.';
+  el.stGo.textContent = mode === 'reboot' ? 'EMPEZAR NUEVA VIDA' : 'VOLVER A MI VIDA';
+  stHist = [1];
+  for (let i = 0; i < 70; i++) stonkChart();
+  fillTape();
+  renderStonk();
+  el.stonk.hidden = false;
+  el.stonk.scrollTop = 0;
+  clearInterval(stChartIv);
+  if (!reduce) stChartIv = setInterval(stonkChart, 600);
+  sfx('coin');
+  try { el.stGo.focus({ preventScroll: true }); } catch (e) { /* nada */ }
+}
+function stonkBuy(id) {
+  const t = TNODE[id];
+  if (!stonk || !t || nodeState(t) !== 'afford') { sfx('err'); return; }
+  S.meta.coins -= nodeCost(t);
+  S.meta.tree[id] = tl(id) + 1;
+  if (stonk.mode === 'reboot') applyStartPerks();
+  sfx('buy');
+  save();
+  renderStonk();
+}
+function closeStonk() {
+  if (!stonk) return;
+  const mode = stonk.mode;
+  stonk = null;
+  el.stonk.hidden = true;
+  clearInterval(stChartIv); stChartIv = 0;
+  if (mode === 'reboot') {
+    takeSnap();
+    resetPanes(); renderCode(); buildShop(); updateHUD(); save();
+    say('* Sistema reiniciado. Otra vez un colchón, una caja y una laptop. Pero tus ' + S.meta.minted + ' CuackCoins minadas te dan +' + Math.round(coinBonus() * 100) + '% de producción.');
+    if (tl('cafetera') && !S.flags.cafe1) { S.flags.cafe1 = 1; say('* Tienes Cafetera: el botón de CAFÉ ya aparece junto a DORMIR.'); }
+  } else { buildShop(); updateHUD(); save(); }
 }
 function startRun(meta, snd) {
   S = fresh();
@@ -2331,22 +2749,6 @@ function startRun(meta, snd) {
   clearDialog();
   resetPanes();
   renderCode(); buildShop(); updateHUD(); save();
-}
-function endRun(kind) {
-  const m = S.meta;
-  m.life.keys += S.keys; m.life.squashed += S.squashed; m.life.coffees += S.coffees; m.life.lines += S.total; m.life.days += S.day;
-  const gain = coinGain() + (kind === 'grass' ? 25 : 0);
-  m.coins += gain; m.minted += gain; m.rebirths++;
-  if (kind === 'grass') m.grass++;
-  closeModal();
-  startRun(m, S.sound);
-  sfx('coin');
-  if (kind === 'rebirth') {
-    say('* Renunciaste. Te pagaron ' + coinsTxt(gain) + '. Tu nuevo jefe te sentó junto al baño.');
-    say('* Gasta tus CuackCoins en el ÁRBOL (pestaña PASTO). La Cafetera desbloquea el café.');
-  } else {
-    say('* Volviste a la compu. Pero ahora sabes que afuera existe. Tu producción se duplicó para siempre.');
-  }
 }
 function askReset() {
   if (enc || sleeping || asking || mg) return;
@@ -2405,7 +2807,7 @@ function buildGens() {
       const n = S.amt === 'max' ? Math.max(1, gmax(g)) : S.amt;
       const c = gcost(g, n), ok = S.loc + 1e-6 >= c;
       setT(it.cnt, 'x' + S.gens[g.id]);
-      setT(it.fx, g.id === 'revisor' ? '1 bug cada 25 s c/u' : '+' + fmt(g.rate * rateMult(), true) + '/s c/u');
+      setT(it.fx, g.id === 'revisor' ? '1 bug cada 25 s c/u' : '+' + fmt(genRate(g) * rateMult(), true) + '/s c/u');
       setT(it.pr, (n > 1 ? 'x' + n + ' · ' : '') + fmt(Math.ceil(c)) + ' lín');
       if (pl) setT(it.plan, 'PLAN PASTO: ' + caps(pl.task) + ' ' + Math.min(S.gens[g.id], pl.n) + '/' + pl.n);
       it.b.classList.toggle('ok', ok);
@@ -2413,20 +2815,30 @@ function buildGens() {
     });
   }
 }
+function zoneForLevel(u, l) {
+  for (let z = S.zone + 1; z < ZONES.length; z++) if (Math.min(u.max, (u.cap[z] || 0) + tl('espacio')) > l) return ZONES[z].name;
+  return '';
+}
 function buildUps() {
   let teased = false;
   for (const u of UPS) {
-    if (u.zone > S.zone) { if (!teased) { teaser(u.zone); teased = true; } continue; }
-    const it = makeItem();
+    if (!u.cap && (u.zone || 0) > S.zone) { if (!teased) { teaser(u.zone); teased = true; } continue; }
+    const it = makeItem({ plan: true });
     it.nm.textContent = u.name;
     it.b.addEventListener('click', () => buyUp(u));
     el.slist.appendChild(it.b);
     shopRefs.push(() => {
-      const l = up(u.id), maxed = l >= u.max, c = maxed ? 0 : u.cost(l), ok = !maxed && S.loc + 1e-6 >= c;
+      const l = up(u.id), cap = ucap(u), maxed = l >= u.max, capped = !maxed && l >= cap;
+      const c = maxed ? 0 : ucost(u, l), ok = !maxed && !capped && S.loc + 1e-6 >= c;
       setT(it.cnt, u.max > 1 ? l + '/' + u.max : (l ? 'LISTO' : ''));
-      setT(it.ds, typeof u.desc === 'function' ? u.desc(l) : u.desc);
+      const d = typeof u.desc === 'function' ? u.desc(l) : u.desc;
+      setT(it.ds, u.names ? 'Tienes: ' + upName(u, l) + (maxed ? '. ' : '. Siguiente: ' + upName(u, l + 1) + '. ') + d : d);
+      const zn = capped ? zoneForLevel(u, l) : '';
+      setT(it.plan, capped ? 'NO CABE AQUI' + (zn ? ': MUDATE A ' + caps(zn) : '') : '');
+      it.plan.hidden = !capped;
+      it.plan.classList.toggle('cap', capped);
       setT(it.fx, '');
-      setT(it.pr, maxed ? (u.max > 1 ? 'MÁX' : 'COMPRADO') : fmt(Math.ceil(c)) + ' lín');
+      setT(it.pr, maxed ? (u.max > 1 ? 'MÁX' : 'COMPRADO') : capped ? 'NO CABE' : fmt(Math.ceil(c)) + ' lín');
       it.b.classList.toggle('ok', ok);
       it.b.classList.toggle('maxed', maxed);
       it.b.setAttribute('aria-disabled', String(!ok));
@@ -2450,11 +2862,11 @@ function buildZones() {
       btn.addEventListener('click', moveZone);
       const rl = d.querySelector('[data-r="loc"]'), rb = d.querySelector('[data-r="bug"]');
       shopRefs.push(() => {
-        const pl = Math.min(1, S.loc / Z.cost), pb = Math.min(1, S.squashed / Z.bugs);
+        const pl = Math.min(1, S.loc / zoneCost(i)), pb = Math.min(1, S.squashed / Z.bugs);
         rl.querySelector('i').style.width = (pl * 100) + '%';
         rb.querySelector('i').style.width = (pb * 100) + '%';
         rl.classList.toggle('done', pl >= 1); rb.classList.toggle('done', pb >= 1);
-        setT(rl.querySelector('.rv'), fmt(Math.min(S.loc, Z.cost)) + '/' + fmt(Z.cost));
+        setT(rl.querySelector('.rv'), fmt(Math.min(S.loc, zoneCost(i))) + '/' + fmt(zoneCost(i)));
         setT(rb.querySelector('.rv'), Math.min(S.squashed, Z.bugs) + '/' + Z.bugs);
         btn.disabled = !canMove();
       });
@@ -2467,21 +2879,17 @@ function buildZones() {
   }
 }
 function buildGrass() {
-  // 1. CuackCoins y árbol
+  // 1. CuackCoins
   const cw = addDiv('psec gold', '<div class="ph">CUACKCOINS</div><div class="pgain"></div><p class="pd"></p>');
   const cwv = cw.querySelector('.pgain'), cwd = cw.querySelector('.pd');
-  const tb = document.createElement('button');
-  tb.className = 'btn coinbtn'; tb.type = 'button'; tb.textContent = 'ABRIR ARBOL DE DESBLOQUEOS';
-  tb.addEventListener('click', openTree);
-  cw.appendChild(tb);
   shopRefs.push(() => {
-    setT(cwv, 'Tienes ' + coinsTxt(S.meta.coins) + '.');
+    setT(cwv, 'Tienes ' + coinsTxt(S.meta.coins) + ' sin gastar.');
     setT(cwd, 'Has minado ' + S.meta.minted + ' en total: +' + Math.round(coinBonus() * 100) + '% de producción para siempre' +
-      (S.meta.grass ? ' y x' + (1 + S.meta.grass) + ' por la Vitamina D.' : '.') + ' Las ganas al renunciar.');
+      (S.meta.grass ? ' y x' + (1 + S.meta.grass) + ' por la Vitamina D' : '') + '. Se gastan en el StonkCenter cuando reinicias el sistema.');
   });
 
   // 2. Plan para tocar pasto
-  const plan = addDiv('psec green', '<div class="ph">PLAN PARA TOCAR PASTO</div><p class="pd">Para salir sin que nadie lo note, tus IAs tienen que hacer todo tu trabajo. Cada tarea necesita un agente específico.</p>');
+  const plan = addDiv('psec green', '<div class="ph">PLAN PARA TOCAR PASTO</div><p class="pd">Para salir al jardín sin que nadie lo note, tus IAs tienen que hacer todo tu trabajo. Cada tarea necesita un agente específico.</p>');
   for (const p of PLAN) {
     const g = GEN[p.gen];
     const row = document.createElement('div');
@@ -2503,26 +2911,26 @@ function buildGrass() {
   plan.appendChild(gb);
   shopRefs.push(() => { gb.disabled = !planDone(); });
 
-  // 3. Rebirth
-  const reb = addDiv('psec', '<div class="ph">RENUNCIAR (REBIRTH)</div><p class="pd">Vuelves a empezar desde tu cuarto. Te llevas CuackCoins según las líneas que produjiste en esta partida. El árbol y las monedas no se pierden.</p><div class="pgain"></div>');
+  // 3. REINICIAR SISTEMA
+  const reb = addDiv('psec', '<div class="ph">REINICIAR SISTEMA</div><p class="pd">Vendes tus muebles, tus IAs y tu casa. Todo se convierte en CuackCoins según las líneas de esta vida, las inviertes en el StonkCenter y empiezas otra vez en un cuartito.</p><div class="pgain"></div>');
   const gainEl = reb.querySelector('.pgain');
   const rb = document.createElement('button');
-  rb.className = 'btn coinbtn'; rb.type = 'button'; rb.textContent = 'RENUNCIAR';
-  rb.addEventListener('click', askRebirth);
+  rb.className = 'btn coinbtn'; rb.type = 'button'; rb.textContent = 'REINICIAR SISTEMA';
+  rb.addEventListener('click', askReboot);
   reb.appendChild(rb);
   shopRefs.push(() => {
-    const g = coinGain();
+    const g = coinGain(), rg = rigCoins();
     setT(gainEl, g >= 1
-      ? 'Ganarías ' + coinsTxt(g) + '. La siguiente llega a las ' + fmt(nextCoinAt()) + ' líneas de esta partida.'
-      : 'Tu primera CuackCoin llega a las ' + fmt(nextCoinAt()) + ' líneas de esta partida (llevas ' + fmt(S.total) + ').');
+      ? 'Ganarías ' + coinsTxt(g) + (rg ? ' (' + rg + ' del rig)' : '') + '. La siguiente llega a las ' + fmt(nextCoinAt()) + ' líneas de esta vida.'
+      : 'Tu primera CuackCoin llega a las ' + fmt(nextCoinAt()) + ' líneas de esta vida (llevas ' + fmt(S.total) + ').');
     rb.disabled = g < 1;
   });
 }
 function updateShop() {
   for (const f of shopRefs) f();
   const anyGen = GENS.some((g) => g.zone <= S.zone && S.loc >= gcost(g, 1));
-  const anyUp = UPS.some((u) => u.zone <= S.zone && up(u.id) < u.max && S.loc >= u.cost(up(u.id)));
-  const anyGrass = planDone() || TREE.some((t) => nodeState(t) === 'afford');
+  const anyUp = UPS.some((u) => up(u.id) < ucap(u) && S.loc >= ucost(u, up(u.id)));
+  const anyGrass = planDone() || coinGain() >= 1;
   tabEls.gens.classList.toggle('has', anyGen && S.tab !== 'gens');
   tabEls.ups.classList.toggle('has', anyUp && S.tab !== 'ups');
   tabEls.zones.classList.toggle('has', canMove() && S.tab !== 'zones');
@@ -2547,15 +2955,16 @@ function buyGen(g) {
 }
 function buyUp(u) {
   const l = up(u.id);
-  if (l >= u.max) return;
-  const c = u.cost(l);
+  if (l >= ucap(u)) { sfx('err'); return; }
+  const c = ucost(u, l);
   if (S.loc + 1e-6 < c) { sfx('err'); return; }
   audioUnlock();
   S.loc -= c; S.ups[u.id] = l + 1;
-  if (u.id === 'silla') S.energy += 50;
+  if (u.id === 'silla') S.energy += SILLA_E[l + 1] - SILLA_E[l];
   sfx('buy');
-  status('Mejora: ' + u.name);
+  status(u.names ? 'Compraste: ' + upName(u, l + 1) : 'Mejora: ' + u.name);
   if (u.id === 'ram' && l === 0) say('* Descargaste RAM. De un sitio muy confiable. Funciona, no preguntes.');
+  if (u.names && !S.flags.mueble1) { S.flags.mueble1 = 1; say('* ¡Tu primer mueble! Míralo en tu cuarto. Algunos no caben hasta que te mudas a un lugar más grande.'); }
   updateShop(); updateHUD(); renderCode();
 }
 
@@ -2610,12 +3019,12 @@ function checkHints() {
   if (nz && !F['z' + (S.zone + 1)] && canMove()) { F['z' + (S.zone + 1)] = 1; say('* ¡Ya puedes mudarte a ' + nz.name + '! Abre la pestaña ZONAS.'); }
   if (!F.many && S.bugs.length >= 8) { F.many = 1; say('* Tu código ya parece queso suizo. Debuguea o contrata a GROKCITO.'); }
   if (!F.grass1 && S.zone >= 2) { F.grass1 = 1; say('* Tu meta real es salir a tocar pasto. En la pestaña PASTO está el plan: cada IA tiene un trabajo.'); }
-  if (!F.coin1 && coinGain() >= 1 && S.meta.rebirths === 0) { F.coin1 = 1; say('* Ya podrías RENUNCIAR (pestaña PASTO) y cobrar en CuackCoins. Con ellas desbloqueas el café y más.'); }
+  if (!F.coin1 && coinGain() >= 1 && S.meta.rebirths === 0) { F.coin1 = 1; say('* Ya podrías REINICIAR SISTEMA (pestaña PASTO): vendes todo, cobras en CuackCoins y las inviertes en el StonkCenter. Ahí está el café.'); }
   if (!F.planok && planDone()) { F.planok = 1; say('* Tus IAs ya hacen todo tu trabajo. Pestaña PASTO. Es hora de salir.', true); }
 }
 function intro() {
-  say('* Hola. Soy Pato, tu patito de goma de confianza.');
-  say('* Tienes un proyecto que entregar y cero ganas. Tu meta: que las IAs hagan tu trabajo para salir a tocar pasto.');
+  say('* Hola. Soy Pato. Llegué en la caja de la mudanza.');
+  say('* Te fuiste a vivir solo: un colchón, una laptop y una caja de cartón. Tu meta: que las IAs hagan tu trabajo y salir a tocar pasto.');
   say(touch
     ? '* Toca TECLEAR para programar. Con teclado es más rápido: cualquier tecla sirve.'
     : '* Escribe en el teclado para programar. Cualquier tecla sirve. Nadie lo va a notar.');
@@ -2655,9 +3064,10 @@ function tick() {
   if (dt > 7200) dt = 7200;
   const boost = sleeping && sleeping.phase === 'sleep' ? SLEEP_BOOST : 1;
   addLoc(perSecond() * dt * boost);
+  if (tl('interes')) S.loc += S.loc * interestRate() * dt;
   const br = agentBugRate();
   if (br > 0) { bugAcc += br * dt; while (bugAcc >= 1) { bugAcc -= 1; spawnBug('agent'); } }
-  const rv = (S.gens.revisor || 0) / 25;
+  const rv = (S.gens.revisor || 0) / reviewSecs();
   if (rv > 0) {
     revAcc = Math.min(revAcc + rv * dt, 50);
     while (revAcc >= 1 && S.bugs.length) {
@@ -2723,168 +3133,247 @@ function drawSky(x, y, w, h, hr) {
     R(x, y0, w, y1 - y0, lerpC(a, b, i / (n - 1)));
   }
 }
-function drawWindow(x, y, w, h, hr, frame) {
+// Lo que ves por la ventana: el pasto se acerca con cada mudanza.
+function drawView(kind, x, y, w, h, hr) {
+  const night = isNight(hr);
   drawSky(x, y, w, h, hr);
-  if (isNight(hr)) {
-    R(x + w - 10, y + 4, 5, 5, S.desvelo ? '#ff4050' : '#f3f1ea'); R(x + w - 8, y + 3, 4, 4, skyCols(hr)[0]);
-    for (let i = 0; i < 5; i++) R(x + 2 + Math.floor(hsh(i * 7 + 3) * (w - 4)), y + 2 + Math.floor(hsh(i * 13 + 1) * (h - 6)), 1, 1, '#ffffff');
-  } else {
-    R(x + 5, y + 5, 6, 6, '#ffe27a');
+  const G = night ? '#27522c' : '#4c9a3c', G2 = night ? '#356b3a' : '#6cc04f', BLD = night ? '#141a2b' : '#6f7f9a';
+  if (kind !== 'wall') {
+    if (night) { R(x + w - 9, y + 3, 4, 4, S.desvelo ? '#ff4050' : '#f3f1ea'); R(x + w - 7, y + 2, 3, 3, skyCols(hr)[0]); }
+    else R(x + 3, y + 3, 5, 5, '#ffe27a');
   }
-  R(x - 2, y - 2, w + 4, 2, frame); R(x - 2, y + h, w + 4, 2, frame);
-  R(x - 2, y, 2, h, frame); R(x + w, y, 2, h, frame);
-  R(x + Math.floor(w / 2) - 1, y, 2, h, frame); R(x, y + Math.floor(h / 2) - 1, w, 2, frame);
+  if (kind === 'wall') {
+    const b = night ? '#3a2620' : '#8a5440', m = night ? '#2a1a16' : '#6a3c2c';
+    R(x, y + 4, w, h - 4, b);
+    for (let yy = y + 6, r = 0; yy < y + h; yy += 3, r++) {
+      R(x, yy, w, 1, m);
+      for (let xx = x + (r % 2 ? 0 : 3); xx < x + w; xx += 6) R(xx, yy - 2, 1, 2, m);
+    }
+  } else if (kind === 'parking') {
+    R(x, y + h * 0.38, w, h * 0.24, BLD);
+    for (let i = 1; i < w; i += 4) if (hsh(i + 7) < 0.45) R(x + i, y + h * 0.44, 1, 2, night ? '#ffd76a' : '#a9c4e8');
+    R(x, y + h * 0.62, w, h * 0.38, night ? '#26262a' : '#5a5a60');
+    for (let i = 4; i < w; i += 8) R(x + i, y + h * 0.66, 1, h * 0.3, '#d8d8d0');
+    R(x + 2, y + h * 0.74, 6, 3, '#d1495b'); R(x + w - 10, y + h * 0.74, 6, 3, '#5aa7ff');
+  } else if (kind === 'street') {
+    R(x, y + h * 0.34, w, h * 0.36, BLD);
+    for (let i = 1; i < w; i += 4) if (hsh(i * 3) < 0.4) R(x + i, y + h * 0.42, 1, 2, night ? '#ffd76a' : '#a9c4e8');
+    R(x, y + h * 0.7, w, h * 0.3, night ? '#3a3a3e' : '#9a9aa0');
+    const tx = x + Math.floor(w * 0.62);
+    R(tx, y + h * 0.46, 2, h * 0.28, '#6b432b'); R(tx - 4, y + h * 0.3, 10, 7, G); R(tx - 2, y + h * 0.25, 6, 3, G2);
+  } else if (kind === 'parkfar') {
+    for (let i = 0, xx = x; xx < x + w; i++) { const bw = 4 + Math.floor(hsh(i * 5) * 5), bh = h * (0.2 + hsh(i * 9) * 0.35); R(xx, y + h * 0.8 - bh, bw - 1, bh, BLD); xx += bw; }
+    R(x, y + h * 0.8, w, h * 0.2, G);
+    for (let i = 2; i < w; i += 5) R(x + i, y + h * 0.75, 2, 2, G2);
+  } else if (kind === 'parknear') {
+    R(x, y + h * 0.48, w, h * 0.14, BLD);
+    R(x, y + h * 0.6, w, h * 0.4, G);
+    for (const f of [0.2, 0.55, 0.85]) { const tx = x + Math.floor(w * f); R(tx, y + h * 0.5, 2, h * 0.2, '#6b432b'); R(tx - 3, y + h * 0.36, 8, 7, G2); }
+    R(x, y + h * 0.84, w, 2, night ? '#5a5040' : '#c9b48a');
+  } else if (kind === 'gardens') {
+    const tw = Math.floor(w / 3);
+    for (let i = 0; i < 3; i++) { const hx = x + i * tw; R(hx + 1, y + h * 0.42, tw - 2, h * 0.22, night ? '#3a3040' : '#d8c0a0'); R(hx, y + h * 0.36, tw, 3, night ? '#4a2020' : '#b04a3a'); R(hx + 3, y + h * 0.48, 2, 3, night ? '#ffd76a' : '#5fb0e8'); }
+    R(x, y + h * 0.64, w, h * 0.36, G);
+    for (let i = 0; i < w; i += 3) R(x + i, y + h * 0.62, 1, 2, '#f3f1ea');
+  } else if (kind === 'garden') {
+    R(x, y + h * 0.45, w, h * 0.55, G);
+    for (let i = 0; i < w; i += 2) R(x + i, y + h * 0.45 - Math.floor(hsh(i * 3) * 3), 1, 3, G2);
+    for (let i = 0; i < 7; i++) R(x + 2 + Math.floor(hsh(i * 13) * (w - 4)), y + h * 0.55 + Math.floor(hsh(i * 7) * h * 0.4), 2, 2, ['#ffffff', '#ffd447', '#ff8fd0'][i % 3]);
+    R(x + w - 9, y + h * 0.2, 3, h * 0.27, '#6b432b'); R(x + w - 15, y + h * 0.07, 15, 12, G2); R(x + w - 13, y + h * 0.04, 11, 4, G2);
+  }
+}
+function drawFrame(x, y, w, h, frame, door) {
+  R(x - 2, y - 2, w + 4, 2, frame); R(x - 2, y, 2, h, frame); R(x + w, y, 2, h, frame);
+  R(x + Math.floor(w / 2) - 1, y, 2, h, frame);
+  if (door) { R(x + Math.floor(w / 2) + 3, y + Math.floor(h / 2), 2, 5, '#c9a64a'); return; }
+  R(x - 2, y + h, w + 4, 2, frame); R(x, y + Math.floor(h / 2) - 1, w, 2, frame);
   R(x - 4, y + h + 2, w + 8, 2, frame);
 }
-const ZP = [
-  { wall: '#2a2238', floor: '#4a3426', edge: '#664832', plank: '#3e2b1f', desk: '#8a5a3b', deskD: '#6b432b' },
-  { wall: '#5a3324', floor: '#2e211a', edge: '#4a3326', plank: '#3a2a20', desk: '#c8a06a', deskD: '#9c7a4c' },
-  { wall: '#1e3b39', floor: '#b89a6a', edge: '#d4b986', plank: '#a3875a', desk: '#e8e4da', deskD: '#b9b4a8' },
-  { wall: '#45454d', floor: '#5b5b60', edge: '#707076', plank: '#505055', desk: '#9a7b55', deskD: '#77603f' },
-  { wall: '#1a2236', floor: '#2a2e3a', edge: '#3c4252', plank: '#252935', desk: '#f1f1f1', deskD: '#c4c4c4' },
-  { wall: '#0c131e', floor: '#141c29', edge: '#26344a', plank: '#1d2738', desk: '#3a4458', deskD: '#2a3242' },
-  { wall: '#6fb7e8', floor: '#eef1ff', edge: '#ffffff', plank: '#dfe4fb', desk: '#ffffff', deskD: '#d8def5' },
+// Cada casa: paredes, piso y ventana. La última tiene una puerta de vidrio al jardín.
+const HOME = [
+  { wall: '#3b3542', floor: '#4a4a4f', edge: '#5e5e64', plank: '#3e3e44', fk: 'concrete', win: [6, 14, 22, 16], frame: '#8a8a90' },
+  { wall: '#2f3a4a', floor: '#6b4a32', edge: '#7e5a3e', plank: '#5a3e2a', fk: 'wood', win: [6, 10, 28, 22], frame: '#d9c9a8' },
+  { wall: '#3d302a', floor: '#7a5636', edge: '#8e6844', plank: '#664828', fk: 'wood', win: [6, 9, 30, 25], frame: '#e0d4bc' },
+  { wall: '#28353a', floor: '#9aa0a8', edge: '#b4b8bf', plank: '#868c94', fk: 'tiles', win: [5, 8, 32, 28], frame: '#e8e8ee' },
+  { wall: '#1f2a3a', floor: '#4a4f66', edge: '#5c627a', plank: '#40455a', fk: 'carpet', win: [4, 7, 34, 32], frame: '#d8e2dc' },
+  { wall: '#2e2a24', floor: '#c8c0b0', edge: '#ddd6c8', plank: '#a8a090', fk: 'checker', win: [4, 8, 34, 30], frame: '#f0ead8' },
+  { wall: '#24302a', floor: '#8a6440', edge: '#9e7650', plank: '#74532f', fk: 'wood', win: [2, 6, 36, 74], frame: '#f0ead8', door: true },
 ];
-function cloud(x, y, w) {
-  const c = 'rgba(255,255,255,0.85)';
-  R(x, y + 4, w, 6, c); R(x + 4, y + 1, w * 0.4, 4, c); R(x + w * 0.45, y, w * 0.35, 5, c);
-}
-const BG = [
-  // 0 Tu cuarto
-  (W, bx, now, hr) => {
-    drawWindow(6, 12, 28, 22, hr, '#d9c9a8');
-    R(0, 56, 4, 24, '#5a4130');
-    R(2, 64, 32, 9, '#6c5b9c'); R(2, 62, 10, 5, '#f0ece2'); R(13, 63, 21, 2, '#7d6bb0');
-    R(2, 73, 32, 3, '#4a3626'); R(4, 76, 2, 4, '#3a2a1e'); R(30, 76, 2, 4, '#3a2a1e');
-    R(bx + 20, 22, 26, 2, '#6b432b');
-    R(bx + 21, 15, 3, 7, '#4f8fbf'); R(bx + 24, 16, 3, 6, '#d1495b'); R(bx + 27, 14, 2, 8, '#e9c46a'); R(bx + 30, 17, 4, 5, '#2a9d8f');
-    const px = bx + 100;
-    if (px + 18 < W) { R(px, 14, 18, 24, '#efe4c4'); R(px + 2, 16, 14, 12, '#d1495b'); R(px + 5, 19, 8, 6, '#ffd447'); R(px + 3, 31, 12, 2, '#2b2d42'); R(px + 3, 34, 8, 1, '#2b2d42'); }
-  },
-  // 1 Cafetería
-  (W, bx, now) => {
-    for (let y = 0, r = 0; y < 80; y += 6, r++) {
-      R(0, y + 5, W, 1, '#4a2a1e');
-      for (let x = (r % 2 ? 0 : 6); x < W; x += 12) R(x, y, 1, 5, '#4a2a1e');
-    }
-    R(0, 58, 34, 22, '#6b3f26'); R(0, 56, 36, 3, '#b07a46'); R(0, 63, 34, 1, '#5a3420');
-    R(6, 42, 16, 14, '#b9bcc6'); R(8, 45, 12, 4, '#2a2a30'); R(12, 49, 4, 4, '#3a3a40'); R(13, 53, 3, 3, '#f3f1ea');
-    if (!reduce) { const s = Math.floor(now / 260) % 3; R(14 + (s % 2), 50 - s * 2, 1, 1, 'rgba(255,255,255,.6)'); }
-    for (const lx of [20, bx + 30, bx + 112]) {
-      if (lx > W - 6) continue;
-      R(lx, 0, 1, 12, '#1a1a1a'); R(lx - 4, 12, 9, 4, '#e0a93b'); R(lx - 2, 16, 5, 1, '#fff3b0');
-      R(lx - 10, 17, 21, 12, 'rgba(255,220,120,0.07)');
-    }
-    const mx = bx + 100;
-    if (mx + 30 < W) {
-      R(mx, 18, 30, 20, '#8a6a43'); R(mx + 2, 20, 26, 16, '#22302a');
-      for (let i = 0; i < 4; i++) R(mx + 4, 23 + i * 3, 9 + ((i * 7) % 8), 1, '#e8e8e0');
-      R(mx + 21, 23, 4, 1, '#ffd447'); R(mx + 21, 29, 4, 1, '#ffd447');
-    }
-  },
-  // 2 Coworking
-  (W, bx, now, hr) => {
-    drawWindow(4, 10, 32, 28, hr, '#d8e2dc');
-    const nx = bx + 100;
-    if (nx + 34 < W) {
-      const on = Math.floor(now / 1700) % 7 !== 0 || reduce;
-      const c = on ? '#ff5fa2' : '#5a2a42';
-      R(nx, 14, 34, 1, c); R(nx, 25, 34, 1, c); R(nx, 14, 1, 12, c); R(nx + 33, 14, 1, 12, c);
-      for (let i = 0; i < 5; i++) R(nx + 4 + i * 6, 18, 4, 4, c);
-    }
-    R(4, 70, 9, 10, '#c96f4a'); R(3, 68, 11, 2, '#a85a3a'); R(8, 56, 2, 12, '#2f7a46');
-    R(3, 58, 5, 3, '#3f9a5a'); R(10, 60, 6, 3, '#3f9a5a'); R(5, 52, 5, 4, '#4fb36a'); R(9, 54, 5, 3, '#4fb36a');
-    R(16, 72, 18, 8, '#e08a3c'); R(18, 69, 14, 4, '#e08a3c'); R(20, 68, 9, 2, '#f0a050');
-  },
-  // 3 Garage
-  (W, bx) => {
-    for (let y = 1; y < 80; y += 4) R(0, y, W, 1, '#3c3c44');
-    R(0, 18, 34, 62, '#80858f');
-    for (let y = 22; y < 80; y += 6) R(0, y, 34, 1, '#666b75');
-    R(14, 70, 6, 2, '#3a3d44'); R(0, 16, 36, 2, '#2e2f35');
-    const lx = bx + 36;
-    R(lx, 0, 1, 9, '#1a1a1a'); R(lx - 1, 9, 3, 3, '#ffe27a'); R(lx - 8, 12, 17, 14, 'rgba(255,226,122,0.06)');
-    const px = bx + 100;
-    if (px + 30 < W) {
-      R(px, 14, 30, 22, '#a9845a');
-      for (let y = 16; y < 36; y += 3) for (let x = px + 2; x < px + 30; x += 3) R(x, y, 1, 1, '#8a6a45');
-      R(px + 4, 17, 2, 12, '#c0c3c9'); R(px + 3, 17, 4, 2, '#c0c3c9');
-      R(px + 11, 18, 6, 2, '#d14b4b'); R(px + 13, 20, 2, 10, '#3a3a3a');
-      R(px + 21, 17, 2, 14, '#e0b040');
-    }
-  },
-  // 4 Rascacielos
-  (W, bx, now, hr) => {
-    drawSky(0, 0, W, 80, hr);
-    const night = isNight(hr);
-    if (night) R(W - 26, 8, 6, 6, S.desvelo ? '#ff4050' : '#f3f1ea'); else R(W - 28, 8, 8, 8, '#ffe27a');
-    let x = 0, i = 0;
-    while (x < W) {
-      const bw = 10 + Math.floor(hsh(i * 3 + 1) * 14), bh = 18 + Math.floor(hsh(i * 7 + 2) * 44), top = 80 - bh;
-      R(x, top, bw - 1, bh, night ? '#121829' : '#4f5f82');
-      for (let wy = top + 3; wy < 78; wy += 4) for (let wx = x + 2; wx < x + bw - 3; wx += 3) {
-        if (hsh(wx * 31 + wy * 17 + i) < (night ? 0.35 : 0.5)) R(wx, wy, 1, 2, night ? '#ffd76a' : '#9fc4e8');
-      }
-      x += bw; i++;
-    }
-    for (let mx = 0; mx < W; mx += 48) R(mx, 0, 2, 80, '#0b0f1a');
-    R(0, 0, W, 3, '#0b0f1a'); R(0, 40, W, 1, '#0b0f1a');
-  },
-  // 5 Data Center
-  (W, bx, now) => {
-    const t = reduce ? 0 : Math.floor(now / 350);
-    for (let x = 2; x < W; x += 20) {
-      R(x, 8, 16, 72, '#1a2434'); R(x + 1, 9, 14, 70, '#0f1622');
-      for (let y = 12; y < 76; y += 5) {
-        R(x + 2, y, 12, 3, '#1c2738');
-        const v = hsh(x * 13 + y * 7 + t * (1 + (x % 3)));
-        R(x + 3, y + 1, 1, 1, v < 0.5 ? '#5cff9d' : v < 0.75 ? '#4dd4ff' : v < 0.85 ? '#ffb347' : '#1c2738');
-        R(x + 5, y + 1, 1, 1, hsh(x + y + t) < 0.5 ? '#5cff9d' : '#1c2738');
-      }
-    }
-    R(0, 0, W, 80, 'rgba(60,140,255,0.06)');
-  },
-  // 6 La Nube
-  (W, bx, now, hr) => {
-    drawSky(0, 0, W, 108, hr);
-    if (isNight(hr)) {
-      for (let i = 0; i < 30; i++) R(Math.floor(hsh(i * 5 + 1) * W), Math.floor(hsh(i * 9 + 4) * 70), 1, 1, (Math.floor(now / 400) + i) % 5 ? '#ffffff' : '#9fb4ff');
-    } else R(W - 30, 10, 8, 8, '#ffe27a');
-    for (let i = 0; i < 5; i++) {
-      const cw = 24 + Math.floor(hsh(i * 11) * 20), cy = 8 + Math.floor(hsh(i * 17) * 44), sp = 2 + hsh(i * 23) * 3;
-      const x = (((reduce ? 0 : now / 1000) * sp + hsh(i * 29) * W * 2) % (W + cw * 2)) - cw;
-      cloud(x, cy, cw);
-    }
-  },
-];
-function floorDraw(W, P, z) {
-  R(0, 80, W, 28, P.floor); R(0, 80, W, 1, P.edge);
-  if (z === 0 || z === 2) {
-    for (let y = 86, r = 0; y < 108; y += 6, r++) {
-      R(0, y, W, 1, P.plank);
-      for (let x = (r % 2 ? 8 : 22); x < W; x += 28) R(x, y - 5, 1, 5, P.plank);
-    }
-  } else if (z === 1) {
-    for (let y = 81, r = 0; y < 108; y += 6, r++) for (let x = (r % 2 ? 0 : 6); x < W; x += 12) R(x, y, 6, 6, P.plank);
-  } else if (z === 3) {
-    for (let i = 0; i < 8; i++) R(Math.floor(hsh(i * 3) * W), 84 + Math.floor(hsh(i * 5) * 20), 6, 2, P.plank);
-  } else if (z === 4) {
-    R(0, 84, W, 1, P.edge); R(0, 92, W, 1, P.plank);
-  } else if (z === 5) {
-    for (let y = 88; y < 108; y += 8) R(0, y, W, 1, P.plank);
-    for (let x = 0; x < W; x += 12) R(x, 81, 1, 27, P.plank);
+function floorDraw(W, Hm) {
+  R(0, 80, W, 28, Hm.floor); R(0, 80, W, 1, Hm.edge);
+  const k = Hm.fk, c = Hm.plank;
+  if (k === 'wood') {
+    for (let y = 86, r = 0; y < 108; y += 6, r++) { R(0, y, W, 1, c); for (let x = (r % 2 ? 8 : 22); x < W; x += 28) R(x, y - 5, 1, 5, c); }
+  } else if (k === 'concrete') {
+    for (let i = 0; i < 10; i++) R(Math.floor(hsh(i * 3) * W), 84 + Math.floor(hsh(i * 5) * 20), 3 + Math.floor(hsh(i * 7) * 6), 1, c);
+  } else if (k === 'tiles') {
+    for (let y = 88; y < 108; y += 8) R(0, y, W, 1, c);
+    for (let x = 0; x < W; x += 12) R(x, 81, 1, 27, c);
+  } else if (k === 'carpet') {
+    for (let i = 0; i < W * 2; i++) R(Math.floor(hsh(i * 11) * W), 81 + Math.floor(hsh(i * 17) * 27), 1, 1, c);
+  } else if (k === 'checker') {
+    for (let y = 81, r = 0; y < 108; y += 6, r++) for (let x = (r % 2 ? 0 : 6); x < W; x += 12) R(x, y, 6, 6, c);
   }
 }
-function cloudFloor(W) {
-  R(0, 84, W, 24, '#eef1ff');
-  for (let x = -4; x < W; x += 12) { R(x, 80, 10, 5, '#eef1ff'); R(x + 3, 78, 5, 3, '#eef1ff'); }
-  R(0, 94, W, 1, '#d8def5');
-}
+const DECOR = [
+  // 0 Cuartito: manchas, una grieta y las cajas de la mudanza
+  (W, bx) => {
+    R(bx + 64, 18, 7, 4, 'rgba(0,0,0,0.18)'); R(bx + 66, 22, 3, 2, 'rgba(0,0,0,0.18)');
+    for (let i = 0; i < 10; i++) R(bx + 100 + i, 4 + i + (i % 3 === 0 ? 1 : 0), 1, 1, '#2a2530');
+    const x = W - 32;
+    if (x > bx + 96) {
+      R(x, 66, 16, 14, '#b58a5a'); R(x + 7, 66, 2, 14, '#d9b98a'); R(x + 3, 70, 6, 1, '#6b4a2b');
+      R(x + 4, 55, 13, 11, '#c49a68'); R(x + 10, 55, 2, 11, '#d9b98a');
+    }
+  },
+  // 1 Cuarto más grande: repisa con libros y un póster
+  (W, bx) => {
+    R(bx + 20, 22, 26, 2, '#6b432b');
+    R(bx + 21, 15, 3, 7, '#4f8fbf'); R(bx + 24, 16, 3, 6, '#d1495b'); R(bx + 27, 14, 2, 8, '#e9c46a'); R(bx + 30, 17, 4, 5, '#2a9d8f');
+    const px = bx + 104;
+    if (px + 18 < W) { R(px, 14, 18, 24, '#efe4c4'); R(px + 2, 16, 14, 12, '#d1495b'); R(px + 5, 19, 8, 6, '#ffd447'); R(px + 3, 31, 12, 2, '#2b2d42'); R(px + 3, 34, 8, 1, '#2b2d42'); }
+  },
+  // 2 Estudio: repisa y cocineta
+  (W, bx, now) => {
+    R(bx + 20, 22, 26, 2, '#6b432b'); R(bx + 22, 16, 3, 6, '#d1495b'); R(bx + 26, 15, 2, 7, '#4f8fbf');
+    const kx = Math.max(bx + 100, W - 52);
+    if (kx + 30 < W) {
+      R(kx, 58, W - kx, 22, '#7a5a3e'); R(kx, 56, W - kx, 3, '#d8d0c0');
+      R(kx + 4, 53, 10, 3, '#3a3a40'); R(kx + 6, 52, 2, 1, '#ff7a5a'); R(kx + 10, 52, 2, 1, '#ff7a5a');
+      R(kx + 4, 30, 18, 10, '#8a6a4a'); R(kx + 4, 40, 18, 1, '#5a4130');
+      if (W - kx > 40) { R(W - 14, 40, 12, 40, '#e8e8ee'); R(W - 14, 56, 12, 1, '#b8b8c0'); R(W - 4, 46, 1, 6, '#9aa0a8'); }
+      if (!reduce) { const st = Math.floor(now / 300) % 3; R(kx + 7 + (st % 2), 49 - st, 1, 1, 'rgba(255,255,255,.5)'); }
+    }
+  },
+  // 3 Depa de una recámara: pizarrón y la puerta a la recámara
+  (W, bx) => {
+    const wx = bx + 104;
+    if (wx + 30 < W) { R(wx, 14, 30, 18, '#9aa0a8'); R(wx + 1, 15, 28, 16, '#eef0f2'); R(wx + 3, 18, 12, 1, '#5a8fd8'); R(wx + 3, 21, 18, 1, '#d1495b'); R(wx + 3, 24, 9, 1, '#2a9d8f'); R(wx + 18, 18, 8, 6, '#ffd447'); }
+    if (W - 20 > bx + 140) { R(W - 20, 32, 16, 48, '#5a4130'); R(W - 18, 34, 12, 46, '#7d5a38'); R(W - 8, 56, 2, 2, '#c9a64a'); }
+  },
+  // 4 Depa de dos recámaras: un cuadro con pasto y repisas
+  (W, bx) => {
+    R(bx + 20, 14, 18, 13, '#c9a64a'); R(bx + 22, 16, 14, 9, '#5fb0e8'); R(bx + 22, 21, 14, 4, '#4c9a3c');
+    const sx = bx + 104;
+    if (sx + 30 < W) {
+      R(sx, 22, 30, 2, '#5a4130'); R(sx + 2, 15, 3, 7, '#d1495b'); R(sx + 6, 16, 3, 6, '#ffd447'); R(sx + 10, 14, 2, 8, '#4f8fbf'); R(sx + 20, 17, 6, 5, '#3f9a5a');
+      R(sx, 36, 30, 2, '#5a4130'); R(sx + 4, 30, 8, 6, '#9aa3b5'); R(sx + 16, 31, 10, 5, '#2a2d35');
+    }
+  },
+  // 5 Casa: la cocina también es oficina (azulejos, ollas y refri)
+  (W, bx) => {
+    const tx = bx + 100;
+    if (tx < W) {
+      R(tx, 26, W - tx, 30, '#3e3830');
+      for (let x = tx; x < W; x += 6) R(x, 26, 1, 30, '#4e463a');
+      for (let y = 26; y <= 56; y += 6) R(tx, y, W - tx, 1, '#4e463a');
+      R(tx + 6, 14, 1, 8, '#1a1a1a'); R(tx + 3, 22, 7, 4, '#5a5f6a'); R(tx + 16, 14, 1, 6, '#1a1a1a'); R(tx + 14, 20, 5, 3, '#8a5a3b');
+      if (W - 16 > tx + 30) { R(W - 16, 30, 14, 50, '#d8d8de'); R(W - 16, 46, 14, 1, '#a8a8b0'); R(W - 5, 34, 1, 8, '#7a7f88'); R(W - 5, 50, 1, 10, '#7a7f88'); }
+    }
+  },
+  // 6 Casa con jardín: cables por todas partes
+  (W, bx) => {
+    for (let x = 42; x < W; x++) { R(x, 12 + Math.round(Math.sin(x / 6) * 2), 1, 1, '#121218'); R(x, 19 + Math.round(Math.sin(x / 9 + 1) * 2), 1, 1, '#4a2020'); }
+    for (let y = 12; y < 80; y++) R(bx + 96 + Math.round(Math.sin(y / 5)), y, 1, 1, '#121218');
+  },
+];
 const HOOD = '#4f5fb8', HOOD_D = '#3a4790', SKIN = '#f0c39e', HAIR = '#2a1a14', PANTS = '#2c3150';
-function drawDesk(bx, P) {
-  R(bx + 16, 60, 76, 3, P.desk); R(bx + 16, 63, 76, 1, P.deskD);
-  R(bx + 18, 64, 2, 16, P.deskD); R(bx + 88, 64, 2, 16, P.deskD);
-  R(bx + 18, 58, 13, 2, '#d9d9de'); R(bx + 18, 58, 13, 1, '#f3f3f6');
+function upName(u, l) { return typeof u.names === 'function' ? u.names(l) : u.names[l]; }
+function deskTop() { return [66, 62, 60, 59, 59][up('escritorio')]; }
+function handX() { return up('escritorio') === 0 ? 24 : 19; }
+// La cama: en el cuarto mientras cabe, y al final en el pasillo.
+function drawBed(z, W, bx) {
+  let x0;
+  if (z <= 2) x0 = 2;
+  else if (z === 6 && W - 40 > bx + 120) x0 = W - 40;
+  else return;
+  const l = up('cama');
+  if (l === 0) {
+    R(x0, 74, 32, 6, '#e8e2d0'); for (let i = 4; i < 32; i += 6) R(x0 + i, 74, 1, 6, '#d0c8b0');
+    R(x0 + 1, 71, 9, 4, '#ffffff'); R(x0 + 11, 72, 20, 3, '#6c5b9c'); R(x0 + 14, 71, 8, 2, '#7d6bb0');
+  } else if (l === 1) {
+    R(x0, 76, 32, 4, '#6b4a2b'); R(x0, 70, 32, 6, '#e8e2d0'); R(x0 + 1, 67, 9, 4, '#ffffff'); R(x0 + 11, 68, 21, 3, '#6c5b9c');
+  } else {
+    R(x0 === 2 ? 0 : x0 + 30, 56, 4, 24, '#5a4130');
+    R(x0, 64, 32, 9, l === 3 ? '#4f5fb8' : '#6c5b9c'); R(x0 + (x0 === 2 ? 0 : 22), 62, 10, 5, '#f0ece2');
+    if (l === 3) R(x0 + (x0 === 2 ? 10 : 12), 62, 8, 4, '#f0ece2');
+    R(x0, 73, 32, 3, '#4a3626'); R(x0 + 2, 76, 2, 4, '#3a2a1e'); R(x0 + 28, 76, 2, 4, '#3a2a1e');
+  }
+}
+// Iluminación: foco pelón, lámpara colgante, luz cálida o tira LED.
+function drawLight(bx, now, glow) {
+  const x = bx + 46, l = up('luz'), t = reduce ? 0 : now;
+  if (!glow) {
+    if (l === 0) { R(x, 0, 1, 12, '#1a1a1a'); R(x - 1, 12, 3, 3, '#fff3b0'); }
+    else if (l === 1) { R(x, 0, 1, 10, '#1a1a1a'); R(x - 4, 10, 9, 3, '#d1495b'); R(x - 5, 13, 11, 1, '#a83a48'); R(x - 1, 14, 3, 1, '#fff3b0'); }
+    else if (l === 2) { R(x - 8, 0, 17, 3, '#f3e3c0'); R(x - 6, 3, 13, 1, '#fff6e0'); }
+    else for (let i = 0; i < SW; i += 2) R(i, 0, 2, 1, 'hsl(' + Math.floor((i * 4 + t / 10) % 360) + ',90%,60%)');
+    return;
+  }
+  if (l === 0) for (let i = 0; i < 4; i++) R(x - 3 - i * 4, 15 + i * 6, 7 + i * 8, 6, 'rgba(255,240,180,0.02)');
+  else if (l === 1) for (let i = 0; i < 4; i++) R(x - 5 - i * 4, 14 + i * 6, 11 + i * 8, 6, 'rgba(255,200,170,0.022)');
+  else if (l === 2) R(0, 0, SW, 80, 'rgba(255,200,120,0.06)');
+  else R(0, 0, SW, 80, 'hsla(' + Math.floor((t / 10) % 360) + ',80%,60%,0.05)');
+}
+// Internet: datos del celular, un cable robado al vecino, router o fibra.
+function drawInternet(bx, T, now, Hm) {
+  const l = up('internet'), blink = reduce || Math.floor(now / 400) % 2;
+  if (l === 0) {
+    const x = bx + handX() - 6;
+    R(x, T - 4, 3, 4, '#222228'); R(x + 1, T - 3, 1, 2, '#7fd4ff');
+    if (blink) { R(x - 1, T - 7, 5, 1, '#7fd4ff'); R(x, T - 9, 3, 1, '#7fd4ff'); }
+  } else if (l === 1) {
+    // Un cable robado al vecino: entra por la ventana, baja por la pared y cruza el piso hasta tu escritorio.
+    const [wx, wy, ww, wh] = Hm.win, x1 = wx + ww + 2, y1 = Hm.door ? wy + 20 : wy + wh - 4, xd = bx + handX() + 4;
+    R(x1, y1, 1, 79 - y1, '#1a1a1a'); R(x1, 79, xd - x1, 1, '#1a1a1a'); R(xd, T, 1, 79 - T, '#1a1a1a');
+  } else {
+    const x = bx + 60, y = 14;
+    R(x, y, 9, 4, '#2a2a33'); R(x + 1, y - 4, 1, 4, '#2a2a33'); R(x + 7, y - 4, 1, 4, '#2a2a33');
+    R(x + 2, y + 1, 1, 1, blink ? '#5cff9d' : '#1c2a22'); R(x + 4, y + 1, 1, 1, '#5cff9d'); R(x + 6, y + 1, 1, 1, blink ? '#1c2a22' : '#ffb347');
+    if (l === 3) R(x + 4, y + 4, 1, T - y - 4, '#ff9a4d');
+  }
+}
+// Clima: ventilador de techo, aire acondicionado o tubos de enfriamiento líquido.
+function drawClima(W, bx, now, front) {
+  const l = up('clima'), t = reduce ? 0 : now;
+  if (!front) {
+    if (l === 1) {
+      const x = bx + 86;
+      R(x, 0, 1, 5, '#2a2a2a'); R(x - 2, 5, 5, 2, '#3a3a3a');
+      if (Math.floor(t / 90) % 2) R(x - 12, 6, 25, 1, '#4a4a4a'); else { R(x - 7, 5, 6, 1, '#4a4a4a'); R(x + 2, 7, 6, 1, '#4a4a4a'); }
+    } else if (l >= 2) {
+      const x = bx + 74;
+      R(x, 6, 24, 8, '#e8e8ee'); R(x, 12, 24, 2, '#c4c4cc'); R(x + 20, 8, 2, 1, '#5cff9d');
+      for (let i = 0; i < 3; i++) R(x + 4 + i * 7, 16 + ((Math.floor(t / 120) + i * 3) % 9), 3, 1, 'rgba(200,230,255,0.5)');
+    }
+    return;
+  }
+  if (l === 3) { const x0 = bx + 92; R(x0, 78, W - x0, 2, '#4dd4ff'); R(x0 + (Math.floor(t / 40) % Math.max(1, W - x0)), 78, 3, 1, '#e8fbff'); }
+}
+// Escritorio: caja de cartón, mesa plegable, escritorio, escritorio en L o con RGB.
+function drawDesk(bx, T, now) {
+  const l = up('escritorio');
+  if (l === 0) {
+    R(bx + 20, T, 40, 80 - T, '#b58a5a'); R(bx + 20, T, 40, 2, '#c99c68'); R(bx + 39, T, 2, 80 - T, '#d9b98a'); R(bx + 20, T + 6, 40, 1, '#9a7448');
+    return;
+  }
+  if (l === 1) {
+    R(bx + 16, T, 62, 2, '#a8adb5');
+    const n = 80 - T - 2;
+    for (let i = 0; i < n; i++) { const dx = Math.floor(i * 0.6); for (const [a, s] of [[20, 1], [32, -1], [62, 1], [74, -1]]) R(bx + a + s * dx, T + 2 + i, 1, 1, '#7a7f88'); }
+    return;
+  }
+  const top = ['', '', '#8a5a3b', '#5a5f6a', '#24242c'][l], side = ['', '', '#6b432b', '#454a54', '#16161c'][l], th = l >= 3 ? 4 : 3;
+  R(bx + 16, T, 76, th, top); R(bx + 16, T + th, 76, 1, side);
+  R(bx + 18, T + th + 1, 2, 80 - T - th - 1, side); R(bx + 88, T + th + 1, 2, 80 - T - th - 1, side);
+  if (l >= 3) { R(bx + 66, T + th + 1, 20, 80 - T - th - 1, side); for (let yy = T + th + 6; yy < 78; yy += 6) R(bx + 68, yy, 16, 1, top); }
+  if (l >= 4) for (let i = 0; i < 74; i += 2) R(bx + 17 + i, T + th + 1, 2, 1, 'hsl(' + Math.floor((i * 6 + (reduce ? 0 : now / 8)) % 360) + ',90%,60%)');
+}
+function drawKeyboard(bx, T) {
+  const k = up('teclado'), x = bx + handX() - 1;
+  R(x, T - 2, 13, 2, k < 3 ? '#d9d9de' : k < 9 ? '#3a3a46' : '#8a5a3b');
+  if (k >= 3) for (let i = 0; i < 12; i += 2) R(x + i, T - 2, 1, 1, k >= 9 ? ['#ffd447', '#ff8fd0', '#7fd4ff'][i % 3] : k >= 6 ? 'hsl(' + (i * 30) + ',90%,60%)' : '#5a5a66');
+  else R(x, T - 2, 13, 1, '#f3f3f6');
 }
 const BAR_COLS = ['#ff9be0', '#ffd447', '#7fd4ff', '#f3f1ea', '#a6e3c4'];
 function screenBars(x, y, w, rows, lines, step) {
@@ -2894,25 +3383,39 @@ function screenBars(x, y, w, rows, lines, step) {
     if (len > 0) R(x + ind, y + i * 3, len, 1, S.desvelo && S.pes > 30 ? '#ff4050' : BAR_COLS[(i + S.code.run) % 5]);
   });
 }
-function drawMonitor(bx, now) {
-  R(bx + 43, 52, 4, 8, '#2b2b31'); R(bx + 39, 59, 12, 1, '#2b2b31');
-  R(bx + 32, 32, 26, 21, '#1c1c22'); R(bx + 34, 34, 22, 16, '#0a1020');
-  const lines = curLines();
-  screenBars(bx + 35, 35, 20, 5, lines, 3);
-  if (Math.floor(now / 500) % 2 || reduce) R(bx + 35, 49, 2, 1, '#f3f1ea');
-  const m = up('monitor');
-  if (m >= 1) { R(bx + 66, 51, 2, 9, '#2b2b31'); R(bx + 60, 38, 14, 13, '#1c1c22'); R(bx + 61, 39, 12, 11, '#0a1020'); screenBars(bx + 62, 40, 10, 3, lines, 6); }
-  if (m >= 2) { R(bx + 66, 36, 2, 2, '#2b2b31'); R(bx + 60, 24, 14, 12, '#1c1c22'); R(bx + 61, 25, 12, 10, '#0a1020'); R(bx + 62, 27, 8, 1, '#7fd4ff'); R(bx + 62, 30, 5, 1, '#ffd447'); }
-  if (m >= 3) { R(bx + 23, 52, 2, 6, '#2b2b31'); R(bx + 17, 42, 14, 10, '#1c1c22'); R(bx + 18, 43, 12, 8, '#0a1020'); R(bx + 19, 45, 7, 1, '#ff9be0'); R(bx + 19, 48, 9, 1, '#a6e3c4'); }
-  const a = Math.min(3, S.gens.autocomplete || 0);
-  for (let i = 0; i < a; i++) {
-    if (reduce || (Math.floor(now / 300) + i) % 3) { const x = bx + 34 + i * 6, y = 28 - (i % 2); R(x, y - 1, 1, 3, '#a6e3c4'); R(x - 1, y, 3, 1, '#a6e3c4'); }
+// Pantallas: solo la laptop, un monitor viejo, dos o tres monitores. Devuelve dónde se para Pato.
+function drawScreens(bx, T, now) {
+  const p = up('pantallas'), lines = curLines(), hx = bx + handX();
+  let sx, sy;
+  if (p === 0) {
+    R(hx - 1, T - 2, 18, 2, '#9aa0aa'); R(hx + 1, T - 14, 15, 12, '#2a2d35'); R(hx + 2, T - 13, 13, 9, '#0a1020');
+    screenBars(hx + 3, T - 12, 11, 3, lines, 4);
+    sx = hx + 2; sy = T - 14;
+  } else {
+    drawKeyboard(bx, T);
+    if (p === 1) {
+      const x = bx + 36;
+      R(x, T - 22, 22, 20, '#d8cfb8'); R(x + 2, T - 20, 16, 13, '#0a1a10'); R(x + 19, T - 18, 2, 14, '#c4bba4'); R(x + 4, T - 4, 14, 2, '#c4bba4');
+      screenBars(x + 3, T - 19, 14, 4, lines, 3);
+      sx = x + 2; sy = T - 22;
+    } else {
+      R(bx + 43, T - 8, 4, 8, '#2b2b31'); R(bx + 39, T - 1, 12, 1, '#2b2b31');
+      R(bx + 32, T - 28, 26, 21, '#1c1c22'); R(bx + 34, T - 26, 22, 16, '#0a1020');
+      screenBars(bx + 35, T - 25, 20, 5, lines, 3);
+      if (Math.floor(now / 500) % 2 || reduce) R(bx + 35, T - 11, 2, 1, '#f3f1ea');
+      R(bx + 66, T - 9, 2, 9, '#2b2b31'); R(bx + 60, T - 22, 14, 13, '#1c1c22'); R(bx + 61, T - 21, 12, 11, '#0a1020'); screenBars(bx + 62, T - 20, 10, 3, lines, 6);
+      if (p >= 3) { R(bx + 66, T - 24, 2, 2, '#2b2b31'); R(bx + 60, T - 36, 14, 12, '#1c1c22'); R(bx + 61, T - 35, 12, 10, '#0a1020'); R(bx + 62, T - 33, 8, 1, '#7fd4ff'); R(bx + 62, T - 30, 5, 1, '#ffd447'); }
+      sx = bx + 34; sy = T - 28;
+    }
   }
+  const a = Math.min(3, S.gens.autocomplete || 0);
+  for (let i = 0; i < a; i++) if (reduce || (Math.floor(now / 300) + i) % 3) { const x = sx + i * 4, y = sy - 4 - (i % 2); R(x, y - 1, 1, 3, '#a6e3c4'); R(x - 1, y, 3, 1, '#a6e3c4'); }
+  return [sx + 14, sy - 5];
 }
-function drawMugs(bx, now) {
-  const n = Math.min(6, S.coffeesToday);
+function drawMugs(bx, T, now) {
+  const n = Math.min(6, S.coffeesToday), floor = up('escritorio') === 0;
   for (let i = 0; i < n; i++) {
-    const x = bx + 77 + (i % 3) * 5, y = 55 - Math.floor(i / 3) * 6;
+    const x = (floor ? bx + 64 : bx + 77) + (i % 3) * 5, y = (floor ? 75 : T - 5) - Math.floor(i / 3) * 6;
     R(x, y, 4, 5, '#f3f1ea'); R(x + 4, y + 1, 1, 2, '#f3f1ea'); R(x + 1, y, 2, 1, '#6b4226');
     if (i === n - 1 && !reduce) { const s = Math.floor(now / 250) % 3; R(x + 1 + (s % 2), y - 2 - s, 1, 1, 'rgba(255,255,255,.6)'); }
   }
@@ -2926,17 +3429,37 @@ function drawZ(x, y, now) {
     sg.globalAlpha = 1;
   }
 }
-function drawDev(bx, now) {
+// Silla: cubeta volteada, plegable, de oficina, gamer o ergonómica.
+function drawChair(bx) {
+  const l = up('silla');
+  if (l === 0) { R(bx - 3, 67, 15, 2, '#5a9ad8'); R(bx - 2, 69, 13, 11, '#3d7ab8'); R(bx - 2, 72, 13, 1, '#2d5a8a'); return; }
+  if (l === 1) {
+    R(bx - 6, 48, 2, 18, '#9aa0a8'); R(bx - 6, 66, 18, 2, '#9aa0a8');
+    for (let i = 0; i < 12; i++) { R(bx - 4 + Math.floor(i * 0.8), 68 + i, 1, 1, '#7a7f88'); R(bx + 8 - Math.floor(i * 0.8), 68 + i, 1, 1, '#7a7f88'); }
+    return;
+  }
+  if (l === 2) { R(bx - 6, 46, 3, 30, '#2a2a2a'); R(bx - 6, 66, 18, 3, '#333338'); R(bx + 2, 69, 2, 10, '#2a2a2a'); R(bx - 3, 79, 12, 1, '#222226'); return; }
+  if (l === 3) {
+    R(bx - 8, 38, 6, 30, '#1a1a1a'); R(bx - 7, 40, 4, 26, '#d1495b'); R(bx - 8, 36, 6, 3, '#1a1a1a');
+    R(bx - 6, 66, 18, 3, '#1a1a1a'); R(bx - 6, 66, 18, 1, '#d1495b'); R(bx + 2, 69, 2, 9, '#2a2a2a'); R(bx - 4, 78, 14, 2, '#1a1a1a');
+    return;
+  }
+  R(bx - 8, 40, 5, 28, '#2a2d35'); for (let yy = 41; yy < 66; yy += 2) R(bx - 7, yy, 3, 1, '#4a4f5a');
+  R(bx - 8, 35, 5, 4, '#2a2d35'); R(bx - 6, 66, 18, 3, '#2a2d35'); R(bx + 2, 69, 2, 9, '#5a5f6a');
+  R(bx - 4, 78, 14, 1, '#5a5f6a'); R(bx - 4, 79, 2, 1, '#111111'); R(bx + 8, 79, 2, 1, '#111111');
+}
+function drawDev(bx, T, now) {
   const typing = now - lastKeyAt < 160;
   const fr = S.energy / maxEnergy();
   const out = !S.desvelo && S.energy < energyPerKey();
-  R(bx - 6, 46, 3, 30, '#2a2a2a'); R(bx - 6, 66, 18, 3, '#333338'); R(bx + 2, 69, 2, 10, '#2a2a2a'); R(bx - 3, 79, 12, 1, '#222226');
+  const hx = bx + handX(), fy = T - 4;
+  drawChair(bx);
   R(bx + 6, 63, 12, 5, PANTS); R(bx + 15, 63, 4, 15, PANTS); R(bx + 15, 78, 6, 2, '#eeeeee');
   R(bx, 50, 10, 15, HOOD); R(bx - 1, 52, 2, 10, HOOD_D);
   if (out) {
-    R(bx + 5, 52, 4, 6, HOOD); R(bx + 8, 57, 14, 3, HOOD);
-    R(bx + 12, 50, 10, 8, SKIN); R(bx + 11, 48, 11, 4, HAIR);
-    drawZ(bx + 16, 44, now);
+    R(bx + 5, 52, 4, 6, HOOD); R(bx + 8, fy + 1, hx - bx - 6, 3, HOOD);
+    R(hx - 8, fy - 6, 10, 8, SKIN); R(hx - 9, fy - 8, 11, 4, HAIR);
+    drawZ(hx - 4, fy - 12, now);
     return;
   }
   const droop = fr < 0.25 || S.desvelo ? 2 : 0;
@@ -2950,14 +3473,14 @@ function drawDev(bx, now) {
   if (up('lentes')) { R(bx + 7, hy + 3, 4, 1, '#111111'); R(bx + 7, hy + 6, 4, 1, '#111111'); R(bx + 7, hy + 3, 1, 4, '#111111'); R(bx + 10, hy + 3, 1, 4, '#111111'); R(bx + 4, hy + 4, 3, 1, '#111111'); }
   if (up('audifonos')) { R(bx + 2, hy - 3, 7, 2, '#222222'); R(bx + 2, hy + 3, 3, 4, '#d1495b'); }
   const o = typing && !reduce ? Math.floor(now / 70) % 2 : 0;
-  R(bx + 5, 52, 4, 7, HOOD); R(bx + 7, 56 + o, 12, 3, HOOD); R(bx + 19, 56 + o, 3, 3, SKIN);
+  R(bx + 5, 52, 4, Math.max(7, fy - 51), HOOD); R(bx + 7, fy + o, hx - bx - 7, 3, HOOD); R(hx, fy + o, 3, 3, SKIN);
 }
 function drawMiniDuck(x, y) {
   const c = S.desvelo && S.pes > 40 ? '#6b6b73' : '#ffd447';
   R(x + 1, y, 3, 2, c); R(x + 3, y, 1, 1, S.desvelo && S.pes > 40 ? '#ff2030' : '#111111'); R(x + 4, y + 1, 2, 1, '#ff8a3d');
   R(x, y + 2, 5, 3, c); R(x - 1, y + 2, 1, 1, c);
 }
-// Tus IAs paradas junto al escritorio, cada una con su monito.
+// Tus IAs junto a tu escritorio. Desde el depa, cada una tiene su escritorito.
 const UNIT_ORDER = [['clon', 2], ['datacenter', 3], ['gpu', 3], ['devops', 3], ['swarm', 3], ['avatar', 3], ['senior', 3], ['correo', 3], ['revisor', 3], ['junior', 4]];
 const HARDWARE = new Set(['gpu', 'datacenter']);
 function drawUnits(ax, W, now) {
@@ -2966,14 +3489,16 @@ function drawUnits(ax, W, now) {
   const maxR = Math.max(0, ...counts);
   for (let r = 0; r < maxR; r++) UNIT_ORDER.forEach((o, i) => { if (counts[i] > r) units.push(o[0]); });
   const scary = S.desvelo && S.pes > 30 ? { k: '#ff2030', s: '#ff2030' } : null;
+  const desks = S.zone >= 3;
   let x = ax;
   for (let i = 0; i < units.length; i++) {
     if (x + 10 > W) break;
-    const id = units[i], s = SPR[id];
-    const bob = HARDWARE.has(id) || reduce ? 0 : (Math.floor(now / 320) + i) % 2;
+    const id = units[i], s = SPR[id], hw = HARDWARE.has(id);
+    const bob = hw || reduce ? 0 : (Math.floor(now / 320) + i) % 2;
     paintMap(sg, s.m, s.p, x, 68 - bob, scary);
+    if (desks && !hw) { R(x - 1, 74, 12, 2, '#8a5a3b'); R(x - 1, 76, 1, 4, '#6b432b'); R(x + 10, 76, 1, 4, '#6b432b'); R(x + 2, 72, 6, 2, '#2a2d35'); R(x + 4, 72, 2, 1, '#9aa3b5'); }
     if (id === 'datacenter' && !reduce && (Math.floor(now / 300) + i) % 2) R(x + 3, 70, 1, 1, '#1c2433');
-    x += 11;
+    x += desks ? 12 : 11;
   }
 }
 function drawCrawlers(W, now) {
@@ -2994,27 +3519,39 @@ function bigDuck(x, y, col) {
   }
 }
 function drawScene(now) {
-  const W = SW, cx = W >> 1, z = S.zone, P = ZP[z];
-  const hr = (clockMin() / 60) % 24;
-  const night = isNight(hr);
-  const bx = Math.max(44, cx - 52);
+  const W = SW, cx = W >> 1, z = S.zone, Hm = HOME[z];
+  const hr = (clockMin() / 60) % 24, night = isNight(hr);
+  const bx = Math.max(44, cx - 52), T = deskTop();
   let jx = 0, jy = 0;
   const shaky = (S.coffeesToday >= 3 && now - lastKeyAt < 200) || (S.desvelo && S.pes > 55);
   if (shaky && !reduce) { jx = Math.round(Math.random() * 2 - 1); jy = Math.round(Math.random() * 2 - 1); }
   sg.setTransform(1, 0, 0, 1, jx, jy);
-  R(-2, -2, W + 4, SH + 4, P.wall);
-  BG[z](W, bx, now, hr, P);
-  if (z !== 6) floorDraw(W, P, z); else cloudFloor(W);
-  if (night && z !== 4 && z !== 6) R(-2, -2, W + 4, SH + 4, 'rgba(6,8,32,0.32)');
+  R(-2, -2, W + 4, SH + 4, Hm.wall);
+  const [wx, wy, ww, wh] = Hm.win;
+  drawView(ZONES[z].view, wx, wy, ww, wh, hr);
+  drawFrame(wx, wy, ww, wh, Hm.frame, Hm.door);
+  DECOR[z](W, bx, now, hr);
+  floorDraw(W, Hm);
+  if (up('plantita')) {
+    const px = Hm.door ? wx + ww - 9 : wx + 3, py = Hm.door ? 80 : wy + wh + 2;
+    R(px, py - 4, 5, 4, '#c96f4a'); R(px + 2, py - 9, 1, 5, '#2f7a46'); R(px, py - 8, 2, 2, '#4fb36a'); R(px + 3, py - 7, 2, 2, '#4fb36a'); R(px + 1, py - 11, 3, 2, '#5fc47a');
+  }
+  drawBed(z, W, bx);
+  drawClima(W, bx, now, false);
+  drawLight(bx, now, false);
+  if (night) R(-2, -2, W + 4, SH + 4, 'rgba(6,8,32,0.32)');
+  drawLight(bx, now, true);
   if (S.desvelo && S.pes > 40 && !reduce && Math.floor(now / 1400) % 3 === 0) bigDuck(Math.max(0, bx - 40), 14, '#1a0508');
-  drawDesk(bx, P);
-  drawMonitor(bx, now);
-  drawMugs(bx, now);
-  drawDev(bx, now);
-  drawMiniDuck(bx + 50, 27);
+  drawInternet(bx, T, now, Hm);
+  drawDesk(bx, T, now);
+  const duck = drawScreens(bx, T, now);
+  drawMugs(bx, T, now);
+  drawDev(bx, T, now);
+  drawMiniDuck(duck[0], duck[1]);
   drawUnits(bx + 98, W, now);
+  drawClima(W, bx, now, true);
   drawCrawlers(W, now);
-  if (night && z !== 6) R(bx + 26, 28, 40, 32, 'rgba(140,190,255,0.08)');
+  if (night) R(bx + 26, T - 32, 40, 32, 'rgba(140,190,255,0.08)');
   if (S.desvelo) {
     const p = S.pes / 100;
     R(-2, -2, W + 4, SH + 4, 'rgba(110,0,20,' + (0.08 + p * 0.3).toFixed(2) + ')');
@@ -3169,9 +3706,15 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey) return;
   const k = e.key || '';
   if (titleOpen) { if (!IGN.has(k)) { e.preventDefault(); startGame(); } return; }
+  if (reboot) { if (reboot.phase === 'market' && (k === 'Enter' || k === ' ')) { e.preventDefault(); sellNow(); } return; }
+  if (stonk) return;
   if (mg) {
-    if (MG_KEYS[k]) { e.preventDefault(); mgSetWant(MG_KEYS[k]); }
-    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (mg.state !== 'play') mgGoPressed(); }
+    if (mg.state === 'play') {
+      if (mg.kind === 'bugs') { if (k.length === 1 && !e.altKey) { e.preventDefault(); if (!e.repeat) bugsKey(k); } return; }
+      if (MG_KEYS[k]) { e.preventDefault(); mgDir(MG_KEYS[k]); }
+      return;
+    }
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); mgGoPressed(); }
     return;
   }
   if (modalOpen) { if (k === 'Escape' && !modalLock) closeModal(); return; }
@@ -3226,16 +3769,32 @@ el.slGo.addEventListener('click', endSleep);
 el.askYes.addEventListener('click', () => { setAskSel(0); answerAsk(true); });
 el.askNo.addEventListener('click', () => { setAskSel(1); answerAsk(false); });
 el.mgGo.addEventListener('click', mgGoPressed);
-el.dpad.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); mgSetWant(b.dataset.d); }));
+el.dpad.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); mgDir(b.dataset.d); }));
 let swipe = null;
-el.mgCv.addEventListener('pointerdown', (e) => { swipe = [e.clientX, e.clientY]; });
+el.mgCv.addEventListener('pointerdown', (e) => {
+  if (!mg || mg.state !== 'play') return;
+  const r = el.mgCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 152, y = (e.clientY - r.top) / r.height * 104;
+  if (mg.kind === 'bugs') { e.preventDefault(); bugsTap(x, y); return; }
+  if (mg.kind === 'ddos') { e.preventDefault(); mg.lane = Math.max(0, Math.min(2, Math.floor(y / 104 * 3))); return; }
+  swipe = [e.clientX, e.clientY];
+});
 el.mgCv.addEventListener('pointerup', (e) => {
   if (!swipe) return;
   const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1];
   swipe = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-  mgSetWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  mgDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 });
+el.rbSell.addEventListener('click', sellNow);
+el.stTree.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-snode]');
+  if (!b || !stonk) return;
+  const id = b.dataset.snode;
+  if (stonk.sel === id && nodeState(TNODE[id]) === 'afford') { stonkBuy(id); return; }
+  stonk.sel = id; renderStonk();
+});
+el.stDetail.addEventListener('click', (e) => { const b = e.target.closest('[data-sbuy]'); if (b) stonkBuy(b.dataset.sbuy); });
+el.stGo.addEventListener('click', closeStonk);
 el.startBtn.addEventListener('click', startGame);
 el.titleOv.addEventListener('click', startGame);
 el.sndBtn.addEventListener('click', () => { S.sound = !S.sound; if (S.sound) audioUnlock(); updateHUD(); save(); });
@@ -3263,6 +3822,7 @@ function startGame() {
   try { window.focus(); } catch (e) { /* nada */ }
   if (isNew) intro();
   else say(pendingWelcome || ('* Bienvenido de vuelta. Día ' + S.day + '. Tus bugs te extrañaron.'));
+  if (S.flags.stonkVisit) { delete S.flags.stonkVisit; openStonk('visit', 0); }
 }
 
 /* =====================================================================

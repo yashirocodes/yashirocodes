@@ -10,7 +10,7 @@ const api = new Function('let S;\n' + block + `
 return { ZONES, GENS, UPS, TREE, PLAN, fresh, freshMeta, set: (s) => { S = s; },
   locPerKey, perSecond, maxEnergy, energyPerKey, charsPerKey, sleepSecs, coffeeMax, coffeeGain, coffeeCost, coffeeDebt,
   bugChance, agentBugRate, commitBonus, bugReward, gcost, canMove, coinGain, planDone, nodeReqOk, nodeCost,
-  applyStartPerks, diceBonus, rateMult, up, tl, SLEEP_BOOST, TNODE, coinBonus };`)();
+  applyStartPerks, diceBonus, rateMult, up, tl, SLEEP_BOOST, TNODE, coinBonus, ucost, ucap, zoneCost, coinBase, rigCoins, reviewSecs, interestRate };`)();
 
 const HOURS = Number(process.argv[2] || 3);
 const RUNS = Number(process.argv[3] || 4);
@@ -18,9 +18,10 @@ const K = 5;             // teclas por segundo cuando teclea
 const ENC_SECS = 9;      // segundos por bug aplastado a mano (secuencia de palabras con tiempo)
 const FILE_CHARS = 380;  // largo promedio de un archivo
 // Orden en que una persona razonable gasta CuackCoins en el árbol.
-const TREE_PRIORITY = ['cafetera', 'memoria', 'copiloto', 'almohada', 'snippets', 'contactos', 'cafetera', 'almohada', 'prompt',
-  'snippets', 'barista', 'lucido', 'memoria', 'cafetera', 'prompt', 'cortinas', 'ojo', 'copiloto', 'almohada', 'espresso', 'contactos',
-  'snippets', 'lucido', 'cortinas', 'prompt', 'espresso', 'flow', 'especialidad', 'despertador', 'sindicato'];
+const TREE_PRIORITY = ['copiloto', 'cafetera', 'prompt', 'almohada', 'pico', 'ahorro', 'prompt', 'mayoreo', 'contexto', 'cafetera',
+  'segunda', 'pico', 'contratos', 'almohada', 'prompt', 'lucido', 'condicion', 'rig', 'mayoreo', 'aval', 'mentor', 'ballena', 'contratos',
+  'espacio', 'interes', 'aprenden', 'mercado', 'cafetera', 'herencia', 'condicion', 'segunda', 'ballena', 'lucido', 'insomnio', 'aprenden',
+  'mayoreo', 'espacio', 'interes', 'pico', 'halving', 'herencia', 'clonacion', 'sindicato', 'aprenden', 'ahorro', 'segunda', 'condicion'];
 
 function eff(S) {
   const typeT = api.maxEnergy() / api.energyPerKey() / K;
@@ -52,7 +53,8 @@ function simulate(meta, maxT, opts) {
     add(api.perSecond() * dt * (sleepLeft > 0 ? api.SLEEP_BOOST : 1));
     bugAcc += api.agentBugRate() * dt;
     while (bugAcc >= 1) { bugAcc--; if (S.bugs.length < 15) S.bugs.push(1); }
-    revAcc += S.gens.revisor / 25 * dt;
+    revAcc += S.gens.revisor / api.reviewSecs() * dt;
+    if (api.tl('interes')) S.loc += S.loc * api.interestRate() * dt;
     while (revAcc >= 1 && S.bugs.length) { revAcc--; S.bugs.pop(); S.squashed++; }
     if (!S.bugs.length) revAcc = Math.min(revAcc, 1);
     if (sleepLeft > 0) {
@@ -105,15 +107,15 @@ function simulate(meta, maxT, opts) {
           }
         }
         for (const u of api.UPS) {
-          if (u.zone > S.zone || api.up(u.id) >= u.max) continue;
-          const c = u.cost(api.up(u.id));
+          if (api.up(u.id) >= api.ucap(u)) continue;
+          const c = api.ucost(u, api.up(u.id));
           S.ups[u.id]++; const d = eff(S) - base; S.ups[u.id]--;
           consider(c, d, () => { S.ups[u.id]++; });
         }
         const nz = api.ZONES[S.zone + 1];
         if (nz && S.squashed >= nz.bugs) {
           S.zone++; const d = eff(S) - base; S.zone--;
-          consider(nz.cost, d, () => { S.zone++; zoneT[S.zone] = t; });
+          consider(api.zoneCost(S.zone + 1), d, () => { S.zone++; zoneT[S.zone] = t; });
         }
         const rv = api.GENS.find((g) => g.id === 'revisor');
         if (rv.zone <= S.zone && (S.bugs.length >= 3 || (opts.plan && S.gens.revisor < 10)) && S.loc >= api.gcost(rv, 1) * 1.5) { S.loc -= api.gcost(rv, 1); S.gens.revisor++; }
@@ -126,7 +128,8 @@ function simulate(meta, maxT, opts) {
     if (!planT && api.planDone()) planT = t;
     if (!rebirthT && cg >= Math.max(4, meta.minted)) { rebirthT = t; if (opts.stopAtRebirth) break; }
   }
-  return { zoneT, coinT, coins: api.coinGain(), total: S.total, day: S.day, planT, rebirthT, zone: S.zone, S };
+  const coins = Math.round(Math.floor(api.coinBase()) * (api.tl('mercado') ? 1.2 : 1)) + api.rigCoins();
+  return { zoneT, coinT, coins, total: S.total, day: S.day, planT, rebirthT, zone: S.zone, S };
 }
 const mm = (s) => (s / 60).toFixed(1) + 'm';
 function bestRebirthTime(res) {
