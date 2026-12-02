@@ -1,8 +1,23 @@
-# 404: Sueño No Encontrado
+# Sin Límites: Una historia de IA
 
-Un juego incremental en el navegador. Te fuiste a vivir solo y no tienes nada: un colchón en el piso, una laptop sobre una caja de cartón y un patito de goma. Tecleas para programar, compras muebles, contratas IAs y te mudas a lugares más grandes. Poco a poco tu casa se vuelve oficina, hasta que lo único que no es oficina es el jardín. El final es salir a **tocar pasto**.
+Un juego incremental en el navegador. Alberto era programador en CloseAI, la compañía de tecnología más grande de Estados Unidos, hasta que las IAs se quedaron con su puesto y su esposa lo dejó. Ahora vive solo y no tiene nada: un colchón en el piso, una laptop sobre una caja de cartón y un patito de goma. Tecleas para programar, compras muebles, contratas IAs y te mudas a lugares más grandes. Poco a poco tu casa se vuelve oficina, hasta que lo único que no es oficina es el jardín. El final es salir a **tocar pasto**.
 
 Es un solo archivo, `index.html`, sin dependencias. Ábrelo en el navegador y listo.
+
+## La intro
+
+La primera vez que abres el juego, una intro en pixel art cuenta la historia de Alberto, con el texto escribiéndose letra por letra y una musiquita en La menor:
+
+1. *Ninguna historia comienza bien.* Una calle de noche, lloviendo.
+2. *Mi nombre es Alberto.* Su retrato en la oficina, en los buenos tiempos.
+3. *Trabajaba como programador en la más grande compañía de tecnología de los Estados Unidos: CloseAI.* La torre de vidrio.
+4. *Pero las inteligencias artificiales se tomaron mi puesto de trabajo...* Un robot en su silla; Alberto con su caja (y Pato adentro).
+5. *...y me hundí.* Sentado en la banqueta bajo la lluvia, mientras el agua sube.
+6. *Mi esposa me dejó.* Un taxi se aleja de la casa.
+7. *Y ahora necesito comenzar de nuevo.* Amanece frente al cuartito de azotea.
+8. *Bienvenidos a...* y aparece el título.
+
+Cualquier tecla o toque avanza, **SALTAR INTRO** (o Esc) la salta, y en la pantalla de título está **VER INTRO** para verla otra vez. Los textos y escenas están en `INTRO` (una función de dibujo por cuadro: `iP0` ... `iP7`).
 
 ## Cómo se juega
 
@@ -100,6 +115,7 @@ Todo está en `index.html`:
 - Datos y fórmulas (bloque `==SIM:START==`): `ZONES` (casas), `GENS` (IAs), `PLAN`, `UPS` (muebles con su tope `cap` por casa), `TREE` (StonkCenter) y las funciones de balance.
 - La escena: `HOME` (paredes, piso y ventana de cada casa), `drawView` (lo que se ve por la ventana), `DECOR` y una función por mueble (`drawDesk`, `drawChair`, `drawBed`, `drawLight`...).
 - Pesadillas: `NIGHT_KINDS` y las funciones `maze*`, `ddos*` y `bugs*`.
+- Intro: `INTRO`, `iP0` ... `iP7` y `musicStart`.
 - Textos: `BUGS`, `FILES`, `PANE_TXT`, `CREEPY`, `QUIPS`, `DREAMS`, `ZONE_LINES`.
 
 La partida se guarda sola en el navegador. Las partidas de versiones anteriores se convierten solas: las mejoras pasan a muebles y las CuackCoins gastadas en el árbol viejo se devuelven para reinvertirlas en el StonkCenter.
